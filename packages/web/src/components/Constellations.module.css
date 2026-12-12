@@ -120,3 +120,11 @@
     transform: none;
   }
 }
+.starMap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--green-deep);
+  min-height: 44px;
+  text-underline-offset: 4px;
+}

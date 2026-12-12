@@ -17,11 +17,16 @@ export default function GardenLibraryShell({
         <header className={styles.header}>
           <h1 className={styles.title}>Your gardens.</h1>
           {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
-          {!hideWriteLink && (
-            <a href="/" className={styles.writeLink}>
-              write a note
+          <div className={styles.actions}>
+            <a className={styles.almanacLink} href="/mine?almanac=calendar">
+              Garden almanac <span aria-hidden>↗</span>
             </a>
-          )}
+            {!hideWriteLink && (
+              <a href="/" className={styles.writeLink}>
+                write a note
+              </a>
+            )}
+          </div>
         </header>
         {children}
         <p className={styles.subtitle}>Removing a garden from your library leaves its shared link working.</p>

@@ -24,3 +24,12 @@
     display: none;
   }
 }
+@media (max-width: 465px) {
+  [data-almanac] .brand {
+    font-size: clamp(19px, 6vw, 23px);
+    gap: 4px;
+  }
+  [data-almanac] .brand span {
+    font-size: clamp(15px, 4.65vw, 18px);
+  }
+}

@@ -27,6 +27,9 @@ export function Constellations({ entries }: { entries: FlowerJournalEntry[] }) {
       <div className={styles.heading}>
         <strong id="constellations-heading">what keeps coming back</strong>
         <small>found on this device, from what you wrote</small>
+        <a className={styles.starMap} href="/mine?almanac=stars">
+          View constellations <span aria-hidden>↗</span>
+        </a>
       </div>
 
       <ul className={styles.threads}>

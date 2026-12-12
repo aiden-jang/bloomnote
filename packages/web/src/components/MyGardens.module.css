@@ -31,14 +31,31 @@
   font-size: 14px;
   line-height: 1.6;
 }
+.actions {
+  grid-area: 1/2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 8px;
+}
+.almanacLink {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  color: var(--green-deep);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
 .writeLink {
-  grid-area: 1 / 2;
   align-self: start;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 50px;
-  margin-top: 8px;
   padding: 12px 24px;
   border-radius: 999px;
   background: var(--green-deep);
@@ -414,8 +431,8 @@
   .title {
     font-size: 43px;
   }
-  .writeLink {
-    margin-top: 20px;
+  .actions {
+    margin-top: 16px;
   }
   .list {
     grid-template-columns: minmax(0, 1fr);

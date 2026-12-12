@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { fetchResponsesBatch, hasWatered, rememberedFeeling, sendFeeling } from './water'
+import { loadResponses, fetchResponsesBatch, hasWatered, rememberedFeeling, sendFeeling } from './water'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -97,3 +97,27 @@ it.each([new Response('', { status: 503 }), new Response('invalid json')])(
     expect(setItem).not.toHaveBeenCalled()
   },
 )
+
+it('distinguishes an empty recap from an incomplete one', async () => {
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ responses: {} }))
+    .mockResolvedValueOnce(Response.json({ responses: { AbCdEf: { waters: 9, feelings: {} } } }))
+    .mockResolvedValueOnce(new Response('', { status: 503 }))
+    .mockResolvedValueOnce(Response.json({}))
+  vi.stubGlobal('fetch', request)
+  expect(await loadResponses(['AbCdEf'])).toEqual({})
+  expect(await loadResponses(Array.from({ length: 41 }, (_, j) => String(j)))).toBeNull()
+  expect(await loadResponses(['AbCdEf'])).toBeNull()
+})
+
+it.each([
+  { waters: 2 },
+  { waters: -1, feelings: {} },
+  { waters: 3, feelings: [] },
+  { waters: 0, feelings: { joy: 0.5 } },
+  { waters: 0, feelings: { unknown: 1 } },
+])('offers a retry instead of rendering malformed counts for %j', async (entry) => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ responses: { AbCdEf: entry } })))
+  expect(await loadResponses(['AbCdEf'])).toBeNull()
+})

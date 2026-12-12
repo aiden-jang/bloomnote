@@ -93,30 +93,50 @@ export async function sendFeeling(id: string, feeling: Feeling): Promise<GardenR
   }
 }
 
-export async function fetchResponsesBatch(
+function validResponse(value: unknown): value is GardenResponse {
+  if (!value || typeof value !== 'object') return false
+  const { waters, feelings } = value as Partial<GardenResponse>
+  const count = (n: unknown) => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0
+  if (!count(waters) || !feelings || typeof feelings !== 'object' || Array.isArray(feelings)) return false
+  return Object.entries(feelings).every(
+    ([kind, n]) => ['love', 'comfort', 'joy', 'hug'].includes(kind) && count(n),
+  )
+}
+
+export async function loadResponses(
   ids: string[],
   signal?: AbortSignal,
-): Promise<Record<string, GardenResponse>> {
+): Promise<Record<string, GardenResponse> | null> {
   const unique = [...new Set(ids)]
   const responses: Record<string, GardenResponse> = {}
   try {
     // The API accepts 40 ids per lookup. Keep the entire library, including older gifts.
     for (let offset = 0; offset < unique.length; offset += 40) {
-      if (signal?.aborted) return {}
+      if (signal?.aborted) return null
       const batch = unique.slice(offset, offset + 40)
       const response = await fetch(`/api/responses?ids=${encodeURIComponent(batch.join(','))}`, {
         signal: signal ?? null,
       })
-      if (!response.ok) return {}
-      Object.assign(
-        responses,
-        ((await response.json()) as { responses?: Record<string, GardenResponse> }).responses ?? {},
-      )
+      if (!response.ok) return null
+      const page = (await response.json()) as { responses?: Record<string, unknown> }
+      if (!page.responses || typeof page.responses !== 'object' || Array.isArray(page.responses)) return null
+      for (const [id, entry] of Object.entries(page.responses)) {
+        if (!batch.includes(id)) continue
+        if (!validResponse(entry)) return null
+        responses[id] = entry
+      }
     }
-    return signal?.aborted ? {} : responses
+    return signal?.aborted ? null : responses
   } catch {
-    return {}
+    return null
   }
+}
+
+export async function fetchResponsesBatch(
+  ids: string[],
+  signal?: AbortSignal,
+): Promise<Record<string, GardenResponse>> {
+  return (await loadResponses(ids, signal)) ?? {}
 }
 
 export async function sendWater(id: string): Promise<number | null> {

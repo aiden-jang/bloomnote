@@ -56,3 +56,20 @@
     margin-right: 0;
   }
 }
+@media (max-width: 800px) {
+  [data-almanac] .links .navigation {
+    display: flex;
+  }
+  [data-almanac] .navigation a:first-child {
+    display: none;
+  }
+}
+@media (max-width: 465px) {
+  [data-almanac] .links {
+    gap: clamp(4px, 4vw - 8px, 8px);
+    font-size: clamp(11px, 3.1vw, 12px);
+  }
+  [data-almanac] .account {
+    max-width: clamp(26px, 55vw - 150px, 7rem);
+  }
+}

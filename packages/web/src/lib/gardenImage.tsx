@@ -20,7 +20,7 @@ import {
 
 export type { GardenDuetImageOpts, GardenImageOpts, GardenImageSaveResult }
 
-async function rasterize(
+export async function rasterize(
   content: ReactElement,
   w: number,
   h: number,
@@ -51,7 +51,7 @@ async function renderGardenPng(opts: GardenImageOpts): Promise<Blob> {
   return rasterize(<ShareImage {...opts} />, W, H)
 }
 
-function downloadBlob(blob: Blob, filename: string): void {
+export function downloadBlob(blob: Blob, filename: string): void {
   const href = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.download = filename

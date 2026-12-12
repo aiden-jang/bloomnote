@@ -68,6 +68,14 @@ precede the list. Recaps, backup and restore follow the gardens in reading and k
 Empty sent, received and device-only libraries share the potted seedling. Each has its own
 copy and actions. Empty libraries do not mount a garden scene.
 
+The Garden almanac opens from the library. Its calendar groups gardens by local send or
+receipt date. Seasonal postcards lead with anniversaries. Both views load the full note
+only for the selected garden and skip gifts that are still sealed. Constellations connect
+recurring subjects in the journal on this device. Responses group sent gardens by gesture.
+Each illustrated recap shows the gardens sent in one month and the responses received so
+far. Its export includes the month, artwork and optional totals. Names, notes and garden
+links stay private.
+
 On wide screens the sealed envelope sits beside the exact local opening date, countdown
 and calendar reminders. On phones the opening information follows the envelope. The
 date includes the year and the countdown shows at most two units. Legal pages share the

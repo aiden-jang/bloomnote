@@ -1,0 +1,146 @@
+.wrap {
+  max-width: var(--letter-width);
+  margin: 0 auto;
+  padding: 0 var(--folio-gutter) 32px;
+}
+.body {
+  max-width: 1024px;
+  margin: 18px auto 0;
+}
+.head,
+.head nav,
+.head button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.head {
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 26px;
+}
+.head h1 {
+  font: 400 clamp(32px, 3.6vw, 44px)/1.12 var(--serif);
+  letter-spacing: -0.058em;
+}
+.head h1 em {
+  font-weight: 350;
+  color: #536f54;
+}
+.head nav {
+  gap: clamp(5px, 1vw, 19px);
+  align-self: end;
+}
+.head button {
+  gap: 7px;
+  padding: 10px 5px;
+  font: 500 14px var(--sans);
+  color: #506451;
+  background: none;
+  border-bottom: 2px solid transparent;
+  min-height: 44px;
+}
+.head button[aria-current],
+.head button:hover {
+  color: #214632;
+  border-bottom-color: #215534;
+}
+.notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 340px;
+  padding: 28px;
+  border: 1px solid var(--letter-line);
+  border-radius: 18px;
+  background: var(--letter-paper);
+  text-align: center;
+}
+.notice svg {
+  width: 165px;
+  height: 120px;
+}
+.notice p {
+  font: 400 24px/1.4 var(--serif);
+  max-width: 32ch;
+}
+.notice a,
+.notice button,
+.error button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  background: none;
+  color: var(--green-deep);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.error {
+  font-size: 14px;
+  margin: 10px 0;
+}
+@media (max-width: 1000px) {
+  .body {
+    margin-top: 5px;
+  }
+  .head {
+    flex-direction: column;
+    gap: 13px;
+  }
+  .head nav {
+    align-self: center;
+    gap: 22px;
+  }
+}
+@media (max-width: 740px) {
+  .wrap {
+    padding-inline: 16px;
+    padding-bottom: 15px;
+  }
+  .head {
+    margin-bottom: 15px;
+    gap: 9px;
+  }
+  .head h1 {
+    font-size: 32px;
+  }
+  .head nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+    border-bottom: 1px solid #cfdacc;
+  }
+  .head button {
+    flex-direction: column;
+    gap: 4px;
+    padding: 5px 3px 9px;
+    min-width: 44px;
+    font-size: 11.5px;
+    margin-bottom: -1px;
+  }
+  .head svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+@media (max-width: 465px) {
+  .body {
+    margin-top: 12px;
+  }
+  .head {
+    margin-bottom: 19px;
+  }
+}
+@media (max-width: 360px) {
+  .head button {
+    font-size: 10px;
+    min-width: 40px;
+    padding-inline: 1px;
+  }
+  .head h1 {
+    font-size: 28px;
+  }
+}

@@ -39,3 +39,13 @@
     display: none;
   }
 }
+@media (max-width: 465px) {
+  [data-almanac] .header {
+    min-height: 70px;
+    padding: 12px 0;
+    gap: 5px;
+  }
+  [data-almanac] .controls {
+    gap: clamp(4px, 4vw - 8px, 8px);
+  }
+}

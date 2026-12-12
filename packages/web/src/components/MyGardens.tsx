@@ -4,6 +4,7 @@ import GardenRows from './GardenRows'
 import LibraryTabs from './LibraryTabs'
 import { GardenImpactCard, MemoryLane } from './GardenLibraryHighlights'
 import { useState } from 'react'
+import { lazyWithReload } from '../lib/lazyWithReload'
 import { useAuth } from '../auth/AuthContext'
 import { loadSentGardens, removeSentGarden, type MineRecord } from '../lib/mine'
 import { useAccountGardens } from '../lib/useAccountGardens'
@@ -12,6 +13,8 @@ import { useGardenResponses } from '../lib/useGardenResponses'
 import styles from './MyGardens.module.css'
 import BackupRestore from './BackupRestore'
 import type { CardData, GardenSort, Tab } from '../lib/gardenList'
+
+const GardenAlmanac = lazyWithReload(() => import('./GardenAlmanac'))
 
 export default function MyGardens() {
   const { user, loading } = useAuth()
@@ -24,6 +27,8 @@ export default function MyGardens() {
         </p>
       </Shell>
     )
+  const almanac = new URLSearchParams(window.location.search).get('almanac')
+  if (almanac) return <GardenAlmanac key={user?.id} initial={almanac} />
   return user ? <AccountGardens key={user.id} /> : <LocalGardens />
 }
 
