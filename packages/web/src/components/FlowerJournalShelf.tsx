@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef, type CSSProperties } from 'react'
 import {
   FLOWER_JOURNAL_EVENT,
   loadFlowerJournal,
   removeFlowerJournalEntry,
-  setEntryMeaning,
-  setEntryShelves,
+  setJournalDetails,
   type FlowerJournalEntry,
 } from '../lib/flowerJournal'
 import { entriesOn, isOn, MAX_MEANING, meaningOf, SHELVES, toggled, type ShelfId } from '../lib/shelves'
@@ -12,11 +11,11 @@ import styles from './FlowerJournalShelf.module.css'
 import { Constellations } from './Constellations'
 import { gardenRecap } from '../lib/gardenRecap'
 import { isQuiet, QUIET_MODE_EVENT, toggleQuiet } from '../lib/quietMode'
-import { VoiceRing } from './VoiceRing'
+import { VoiceRecording, VoiceRing } from './VoiceRing'
 import { canRecord } from '../lib/voiceMemory'
 import { useJournalVoice } from '../lib/useJournalVoice'
 import FlowerSVG from './FlowerSVG'
-import { cardBloom } from '../lib/cardBloom'
+import { journalBloom } from '../lib/journalBloom'
 
 const JOURNAL_PREVIEW = 8
 
@@ -24,11 +23,15 @@ export default function FlowerJournalShelf({ currentGardenId }: { currentGardenI
   const [entries, setEntries] = useState<FlowerJournalEntry[]>(() => loadFlowerJournal())
   const [showAll, setShowAll] = useState(false)
   const [quiet, setQuietState] = useState(isQuiet)
-  const voice = useJournalVoice(entries.map((entry) => entry.id))
   const [journalError, setJournalError] = useState<string | null>(null)
   const [shelf, setShelf] = useState<ShelfId | null>(null)
-  const [editing, setEditing] = useState<string | null>(null)
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState<Pick<FlowerJournalEntry, 'id' | 'mine' | 'shelves'> | null>(null)
+
+  const editorTrigger = useRef<HTMLButtonElement | null>(null)
+  const shown = shelf ? entriesOn(entries, shelf) : entries
+  const visible = showAll ? shown : shown.slice(0, JOURNAL_PREVIEW)
+  // Filtering can hide the stop button while permission is still pending.
+  const voice = useJournalVoice(visible.map((entry) => entry.id))
 
   useEffect(() => {
     const refresh = (): void => setEntries(loadFlowerJournal())
@@ -50,201 +53,250 @@ export default function FlowerJournalShelf({ currentGardenId }: { currentGardenI
   // Describes subjects, never cadence, which is why quiet mode leaves it alone. See gardenRecap.ts.
   const recapLine = gardenRecap(entries).line
 
-  function saveMeaning(id: string): void {
-    if (!setEntryMeaning(id, draft)) {
+  function closeEditor() {
+    setDraft(null)
+    setJournalError(null)
+    editorTrigger.current?.focus()
+  }
+
+  function toggleEditor(entry: FlowerJournalEntry, trigger: HTMLButtonElement) {
+    if (draft?.id === entry.id) return closeEditor()
+    editorTrigger.current = trigger
+    setJournalError(null)
+    setDraft({ id: entry.id })
+  }
+
+  function saveDetails(): void {
+    if (!draft) return
+    if (!setJournalDetails(draft.id, draft)) {
       setJournalError(
         'could not save on this device. Your words are still here. Try again after freeing storage.',
       )
       return
     }
-    setJournalError(null)
-    setEditing(null)
-    setEntries(loadFlowerJournal())
+    closeEditor()
   }
 
-  const shown = shelf ? entriesOn(entries, shelf) : entries
-  const visible = showAll ? shown : shown.slice(0, JOURNAL_PREVIEW)
-  const emptyShelf = shelf ? SHELVES.find((option) => option.id === shelf)?.empty : null
-
   return (
-    <section ref={voice.root} className={styles.shelf} aria-labelledby="flower-journal-heading">
+    <section ref={voice.root} className={styles.shelf} aria-label="my flower journal">
       <div className={styles.heading}>
-        <span>
-          <strong id="flower-journal-heading">my flower journal</strong>
-          <small>kept only on this device</small>
-        </span>
-        {!quiet && <span className={styles.count}>{entries.length}</span>}
+        <h2 id="flower-journal-heading">My flower journal</h2>
+        {!quiet && (
+          <span>
+            {entries.length} {entries.length === 1 ? 'flower' : 'flowers'}
+          </span>
+        )}
       </div>
-      {journalError && (
-        <p className={styles.voiceNote} role="alert">
-          {journalError}
-        </p>
-      )}
-      {recapLine && <p className={styles.recap}>{recapLine}</p>}
-      <div className={styles.shelfRow} role="group" aria-label="Shelves">
-        <button type="button" aria-pressed={shelf === null} onClick={() => setShelf(null)}>
-          everything
-        </button>
-        {SHELVES.map((option) => (
+      <p className={styles.privateNote}>
+        <svg
+          viewBox="0 0 16 16"
+          width="13"
+          height="13"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          aria-hidden
+        >
+          <rect x="3" y="7" width="10" height="8" rx="2" />
+          <path d="M5 7V5a3 3 0 0 1 6 0v2M8 10v2" />
+        </svg>
+        Kept only on this device
+      </p>
+      <div className={styles.tabs} role="group" aria-label="Shelves">
+        {([null, 'remember', 'survived'] as const).map((id) => (
           <button
-            key={option.id}
             type="button"
-            aria-pressed={shelf === option.id}
-            onClick={() => setShelf(shelf === option.id ? null : option.id)}
+            key={id ?? 'all'}
+            aria-pressed={shelf === id}
+            onClick={() => setShelf(shelf === id ? null : id)}
+            title={SHELVES.find((option) => option.id === id)?.label ?? 'Everything'}
           >
-            {option.label}
-            {!quiet && entriesOn(entries, option.id).length > 0 && (
-              <i> {entriesOn(entries, option.id).length}</i>
-            )}
+            {id === 'remember' ? 'To remember' : id === 'survived' ? 'I survived' : 'All'}
+            {!quiet && <small>{id ? entriesOn(entries, id).length : entries.length}</small>}
           </button>
         ))}
       </div>
-      {shown.length === 0 && emptyShelf && <p className={styles.recap}>{emptyShelf}</p>}
+      {shown.length === 0 && (
+        <p className={styles.recap}>{SHELVES.find((option) => option.id === shelf)?.empty}</p>
+      )}
       <ul className={styles.entries}>
-        {visible.map((entry) => (
-          <li key={entry.id} className={entry.gardenId === currentGardenId ? styles.current : undefined}>
-            {/* Keyed on the garden and the flower's place in it, so a re-rolled garden never inherits the
-                kept flower from the one it replaced. */}
-            <span className={styles.swatches} aria-hidden>
-              <FlowerSVG
-                flower={cardBloom(entry.colors[0] ?? '#cbd6c2', entry.gardenId, entry.flowerIndex)}
-                index={entry.flowerIndex}
-                bloomed
-                staticRender
-              />
-            </span>
-            <span className={styles.copy}>
-              <a href={`/g/${entry.gardenId}`}>{entry.flowerName}</a>
-              <small>{entry.from ? `from ${entry.from}` : 'from a bloomnote'}</small>
-              {entry.memory && <em>“{entry.memory}”</em>}
-              {editing === entry.id ? (
-                <span className={styles.meaningEdit}>
-                  <input
-                    // Editing replaces the row's memory with this field, so focus belongs where
-                    // the words just were.
-                    // eslint-disable-next-line jsx-a11y/no-autofocus
-                    autoFocus
-                    value={draft}
-                    maxLength={MAX_MEANING}
-                    aria-label={`What ${entry.flowerName} means to you`}
-                    onChange={(event) => setDraft(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter') saveMeaning(entry.id)
-                      if (event.key === 'Escape') setEditing(null)
-                    }}
-                  />
-                  <button type="button" onClick={() => saveMeaning(entry.id)}>
-                    save
+        {visible.map((entry) => {
+          const flower = journalBloom(entry)
+          const open = draft?.id === entry.id
+          const shelves = open && draft.shelves ? draft : entry
+          const meaning = meaningOf(entry)
+          const memory = voice.loaded[entry.id]
+          return (
+            <li key={entry.id} className={styles.entry}>
+              <div
+                className={styles.art}
+                aria-hidden
+                style={{ '--journal-tint': flower.petalColors[0] } as CSSProperties}
+              >
+                <FlowerSVG flower={flower} index={entry.flowerIndex} bloomed staticRender />
+              </div>
+              <div className={styles.copy}>
+                <div className={styles.title}>
+                  <a
+                    href={'/g/' + entry.gardenId}
+                    aria-current={entry.gardenId === currentGardenId ? 'page' : undefined}
+                  >
+                    {entry.flowerName}
+                  </a>
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-label={'Manage ' + entry.flowerName}
+                    className={styles.more}
+                    onClick={(event) => toggleEditor(entry, event.currentTarget)}
+                  >
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden>
+                      {[5, 12, 19].map((x) => (
+                        <circle key={x} cx={x} cy="12" r="1.65" />
+                      ))}
+                    </svg>
                   </button>
-                  <button type="button" onClick={() => setEditing(null)}>
-                    cancel
-                  </button>
-                </span>
-              ) : (
+                </div>
+                <p className={styles.from}>{entry.from ? 'From ' + entry.from : 'From a bloomnote'}</p>
+                {entry.memory && <p className={styles.memory}>“{entry.memory}”</p>}
                 <button
                   type="button"
                   className={styles.meaning}
-                  onClick={() => {
-                    setEditing(entry.id)
-                    setDraft(entry.mine ?? '')
-                  }}
+                  aria-expanded={open}
+                  aria-label={
+                    meaning.mine
+                      ? undefined
+                      : meaning.text + ' · what would you like to remember about this flower?'
+                  }
+                  onClick={(event) => toggleEditor(entry, event.currentTarget)}
                 >
-                  {meaningOf(entry).text}
-                  {!meaningOf(entry).mine && <i> · what would you like to remember about this flower?</i>}
+                  {meaning.text || 'what would you like to remember about this flower?'}
                 </button>
-              )}
-              <span className={styles.shelfChips}>
-                {SHELVES.map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    aria-pressed={isOn(entry, option.id)}
-                    onClick={() => {
-                      setJournalError(
-                        setEntryShelves(entry.id, toggled(entry, option.id))
-                          ? null
-                          : 'could not save this shelf on this device. Try again.',
-                      )
-                      setEntries(loadFlowerJournal())
-                    }}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </span>
-              {voice.recordingFor === entry.id ? (
-                <span className={styles.voiceRow}>
-                  <VoiceRing seconds={0} liveStream={voice.recording.current?.stream} />
-                  <button type="button" onClick={() => void voice.finish(entry.id)}>
-                    stop recording
-                  </button>
-                </span>
-              ) : voice.loaded[entry.id] ? (
-                <span className={styles.voiceRow}>
+              </div>
+              <div className={styles.voice}>
+                {voice.recordingFor === entry.id ? (
+                  <VoiceRecording onStop={() => void voice.finish(entry.id)} />
+                ) : memory ? (
                   <VoiceRing
-                    blob={voice.loaded[entry.id]!.blob}
-                    seconds={voice.loaded[entry.id]!.seconds}
+                    blob={memory.blob}
+                    seconds={memory.seconds}
                     onDelete={() => void voice.remove(entry.id)}
                   />
-                </span>
-              ) : voice.withVoice.has(entry.id) ? (
-                <button type="button" className={styles.voiceLink} onClick={() => void voice.play(entry.id)}>
-                  a voice memory is kept here
-                </button>
-              ) : (
-                canRecord() && (
+                ) : voice.withVoice.has(entry.id) ? (
                   <button
                     type="button"
                     className={styles.voiceLink}
-                    disabled={voice.pending || voice.recordingFor !== null}
-                    onClick={() => void voice.begin(entry.id)}
+                    onClick={() => void voice.play(entry.id)}
                   >
-                    {voice.pending ? 'waiting for microphone…' : 'record a memory'}
+                    a voice memory is kept here
                   </button>
-                )
+                ) : (
+                  canRecord() && (
+                    <button
+                      type="button"
+                      className={styles.voiceLink}
+                      disabled={voice.pending || voice.recordingFor !== null}
+                      onClick={() => void voice.begin(entry.id)}
+                    >
+                      <svg
+                        width="17"
+                        height="17"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.65"
+                        strokeLinecap="round"
+                        aria-hidden
+                      >
+                        <rect x="9" y="2" width="6" height="13" rx="3" />
+                        <path d="M5 10v1a7 7 0 0 0 14 0v-1m-7 8v4m-4 0h8" />
+                      </svg>
+                      {voice.pending ? 'waiting for microphone…' : 'record a memory'}
+                    </button>
+                  )
+                )}
+                {voice.error?.id === entry.id && (
+                  <p className={styles.error} role="status">
+                    {voice.error.text}
+                  </p>
+                )}
+              </div>
+              {open && (
+                <div className={styles.manage}>
+                  <label>
+                    What {entry.flowerName} means to you
+                    <textarea
+                      // Focus follows the meaning or menu button that opened this editor.
+                      // eslint-disable-next-line jsx-a11y/no-autofocus
+                      autoFocus
+                      rows={2}
+                      value={draft.mine ?? entry.mine ?? ''}
+                      maxLength={MAX_MEANING}
+                      placeholder={entry.meaning}
+                      onChange={(event) => setDraft({ ...draft, mine: event.target.value })}
+                      onKeyDown={(event) => {
+                        if (event.nativeEvent.isComposing) return
+                        if (event.key === 'Escape') closeEditor()
+                        if (event.key === 'Enter' && !event.shiftKey) {
+                          event.preventDefault()
+                          saveDetails()
+                        }
+                      }}
+                    />
+                  </label>
+                  {SHELVES.map((option) => (
+                    <label key={option.id}>
+                      <input
+                        type="checkbox"
+                        checked={isOn(shelves, option.id)}
+                        onChange={() => setDraft({ ...draft, shelves: toggled(shelves, option.id) })}
+                      />
+                      {option.label}
+                    </label>
+                  ))}
+                  {journalError && (
+                    <p role="alert" className={styles.error}>
+                      {journalError}
+                    </p>
+                  )}
+                  <div>
+                    <button
+                      type="button"
+                      aria-label={'Remove ' + entry.flowerName + ' from flower journal'}
+                      onClick={() => {
+                        if (removeFlowerJournalEntry(entry.id)) closeEditor()
+                        else setJournalError('could not remove this flower on this device. Try again.')
+                      }}
+                    >
+                      Remove flower
+                    </button>
+                    <button type="button" onClick={closeEditor}>
+                      cancel
+                    </button>
+                    <button type="button" onClick={saveDetails}>
+                      save
+                    </button>
+                  </div>
+                </div>
               )}
-              {voice.error?.id === entry.id && (
-                <small className={styles.voiceNote} role="status">
-                  {voice.error.text}
-                </small>
-              )}
-            </span>
-            <button
-              type="button"
-              className={styles.remove}
-              onClick={() =>
-                setJournalError(
-                  removeFlowerJournalEntry(entry.id)
-                    ? null
-                    : 'could not remove this flower on this device. Try again.',
-                )
-              }
-              aria-label={`Remove ${entry.flowerName} from flower journal`}
-            >
-              ×
-            </button>
-          </li>
-        ))}
+            </li>
+          )
+        })}
       </ul>
       {shown.length > JOURNAL_PREVIEW && (
-        <p className={styles.more}>
-          <button type="button" className={styles.moreBtn} onClick={() => setShowAll((open) => !open)}>
-            {showAll
-              ? 'tuck them back'
-              : quiet
-                ? 'more flowers are tucked away. show them all'
-                : `${shown.length - JOURNAL_PREVIEW} more flowers are tucked away. show them all`}
-          </button>
-        </p>
+        <button type="button" className={styles.sub} onClick={() => setShowAll(!showAll)}>
+          {showAll ? 'Show fewer' : 'Show all flowers'}
+        </button>
       )}
+      {recapLine && <p className={styles.recap}>{recapLine}</p>}
       <Constellations entries={entries} />
       <button
         type="button"
-        className={styles.quietToggle}
+        className={styles.sub}
         aria-pressed={quiet}
         onClick={() => setQuietState(toggleQuiet())}
       >
-        {quiet ? 'show the tallies' : 'hide the tallies'}
+        {quiet ? 'Show the tallies' : 'Hide the tallies'}
       </button>
     </section>
   )

@@ -1,3 +1,4 @@
+import { MAX_OG_BYTES } from '../../../shared/linkPreview.js'
 import type { Env } from './env.js'
 
 // The short code IS the primary key; KV stores work this way. 6 chars of a 57-character
@@ -150,10 +151,6 @@ async function putIndex(env: Env, key: string, summary: GardenSummary): Promise<
   const fits = new TextEncoder().encode(body).length <= KV_METADATA_LIMIT
   await env.GARDENS.put(key, body, fits ? { metadata: summary } : {})
 }
-
-/* Rendered in the sender's browser, not here: the Worker has no canvas, and the sender is
-   already holding the garden it needs to draw. */
-const MAX_OG_BYTES = 400 * 1024
 
 export type OgResult = { ok: true } | { ok: false; status: 400 | 409 | 413; message: string }
 

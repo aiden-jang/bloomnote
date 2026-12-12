@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import KeepsakeActions from './KeepsakeActions'
 import StationeryArt from './StationeryArt'
 import FlowerJournalShelf from './FlowerJournalShelf'
 import { buildRemixUrl, type GardenData } from '../garden'
@@ -16,18 +18,10 @@ export default function RecipientActions({
   msgVisible: boolean
   onReplay: () => void
 }) {
-  const { from, message, previous } = gardenData
-  const {
-    shareStatus,
-    imageStatus,
-    duetStatus,
-    noteCopied,
-    shareError,
-    handleSaveImage,
-    handleSaveDuet,
-    handleShareGarden,
-    handleCopyNote,
-  } = useRecipientKeepsakes(gardenData)
+  const { from } = gardenData
+  const keepsakes = useRecipientKeepsakes(gardenData)
+  const { shareStatus, shareError, handleShareGarden } = keepsakes
+  const [showActions, setShowActions] = useState(false)
   const remixHref = buildRemixUrl(gardenId)
   const handleReplyClick = () => trackReplyStarted()
   return (
@@ -62,59 +56,17 @@ export default function RecipientActions({
               ? 'link copied'
               : 'share this garden'}
       </button>
-      <details className={styles.keepsake}>
+      <details
+        className={styles.keepsake}
+        onToggle={(event) => {
+          if (event.currentTarget === event.target) setShowActions(event.currentTarget.open)
+        }}
+      >
         <summary>
           <StationeryArt kind="bookmark" />
-          <span>keep this garden</span>
+          <span>Keep this garden</span>
         </summary>
-        <div className={styles.keepsakeActions}>
-          {previous && (
-            <button
-              type="button"
-              className={styles.keepsakeAction}
-              onClick={() => void handleSaveDuet()}
-              disabled={duetStatus !== null}
-            >
-              {duetStatus === 'saving'
-                ? 'making image…'
-                : duetStatus === 'shared'
-                  ? 'share sheet closed'
-                  : duetStatus === 'downloaded'
-                    ? 'download started'
-                    : 'save both gardens as an image'}
-            </button>
-          )}
-          <button
-            type="button"
-            className={styles.keepsakeAction}
-            onClick={() => void handleSaveImage()}
-            disabled={imageStatus !== null}
-          >
-            {imageStatus === 'saving'
-              ? 'making image…'
-              : imageStatus === 'shared'
-                ? 'share sheet closed'
-                : imageStatus === 'downloaded'
-                  ? 'download started'
-                  : 'save it as an image'}
-          </button>
-          {message && (
-            <button
-              type="button"
-              className={styles.keepsakeAction}
-              onClick={() => void handleCopyNote()}
-              disabled={noteCopied}
-            >
-              {noteCopied ? 'note copied' : 'copy the note'}
-            </button>
-          )}
-          <button type="button" className={styles.keepsakeAction} onClick={() => window.print()}>
-            print the garden
-          </button>
-          <button type="button" className={styles.keepsakeAction} onClick={onReplay}>
-            watch it bloom again
-          </button>
-        </div>
+        {showActions && <KeepsakeActions garden={gardenData} actions={keepsakes} onReplay={onReplay} />}
         <FlowerJournalShelf currentGardenId={gardenId} />
       </details>
       <p className={styles.ctaSub}>

@@ -4,6 +4,7 @@ import {
   loadFlowerJournal,
   saveFlowerJournalEntry,
   setEntryMeaning,
+  setJournalDetails,
   setEntryShelves,
   type FlowerJournalEntry,
 } from './flowerJournal'
@@ -126,6 +127,24 @@ describe('the shelves are named, not typed in', () => {
 })
 
 describe('storing it', () => {
+  it('publishes the shelves and meaning in a single change and preserves both if a write fails', () => {
+    const key = 'bloomnote.flower-journal.v1'
+    window.localStorage.setItem(key, JSON.stringify([entry({ shelves: ['remember'] })]))
+    const write = vi.spyOn(window.localStorage, 'setItem')
+    write.mockImplementationOnce(() => {
+      throw new Error('Storage full')
+    })
+    expect(setJournalDetails('g1:0', { mine: 'home', shelves: ['survived'] })).toBe(false)
+    expect(loadFlowerJournal()[0]).toEqual(entry({ shelves: ['remember'] }))
+    expect(window.dispatchEvent).not.toHaveBeenCalled()
+    expect(setJournalDetails('g1:0', { mine: 'home', shelves: ['survived'] })).toBe(true)
+    expect(write).toHaveBeenCalledTimes(2)
+    expect(window.dispatchEvent).toHaveBeenCalledTimes(1)
+    expect(loadFlowerJournal()[0]).toEqual(entry({ mine: 'home', shelves: ['survived'] }))
+    expect(setJournalDetails('g1:0', { shelves: [] })).toBe(true)
+    expect(loadFlowerJournal()[0]).toEqual(entry({ mine: 'home', shelves: [] }))
+  })
+
   /*
    * The trap this whole feature could have shipped with.
    *

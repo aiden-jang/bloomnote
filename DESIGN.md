@@ -41,15 +41,19 @@ the meadow. On phones the garden leads, followed by the letter and meanings. The
 a soft atmospheric ground and a thin baseline. Flower geometry and growth, sway, bee,
 watering, mood and time-of-day behavior remain in the live scene. Reduced motion and keyboard
 focus remain available. Flower tools and their journal editor open in paper panels below the
-meadow. Flower details and journal entries use static full-plant art. Device storage, voice
-memories, keyboard controls and quiet shelves retain their existing behavior.
+meadow. Flower details and journal entries use static full-plant art. The journal keeps
+counts hidden until the reader asks for them. A reader can change a flower's meaning and shelves
+together. The entry stays visible until Save, even when the edit removes it from the active shelf.
+Voice controls show elapsed recording time and remaining playback time.
 
 The recipient heading addresses the recipient directly. The sender's note sits on a paper sheet,
 with its signature, reading-size control, generated explanation and optional secret. Recipients can
 send love, comfort, joy or a hug immediately after reading, independently of watering. These controls follow the note; sending a feeling confirms only after the write succeeds.
 Sympathy and get-well gardens offer love, comfort and a hug without joy or entrance motion.
-Replying and sharing follow a quiet rule below the letter, with a filled main action and readable secondary tools. The keepsake disclosure retains image saving, copying, printing,
-replaying, the flower journal and voice memories. Flower meanings and reply history remain below.
+Replying and sharing follow a quiet rule below the letter, with a filled main action and readable secondary tools. Opening the keepsake reveals
+illustrated choices for saving a single garden or the pair, followed by copy, print, replay and the
+private journal. The original note sits beside the reply form on desktop and above it on phones.
+Both gardens opens a pair of facing pages that stack in reading order on narrow screens.
 
 Normal routes share the in-flow letter header with the wordmark, account controls and sound.
 Desktop navigation links to writing and the garden library. On phones the wordmark returns

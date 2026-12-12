@@ -53,7 +53,12 @@ export default function GardenRow({
     try {
       const data = await (gardenRef.current ?? (gardenRef.current = fetchGarden(id)))
       if (data?.flowers?.length) {
-        const result = await saveGardenImage({ flowers: data.flowers, from: data.from, to: data.to })
+        const result = await saveGardenImage({
+          flowers: data.flowers,
+          from: data.from,
+          to: data.to,
+          occasion: data.occasion,
+        })
         if (result === 'dismissed') {
           setImageStatus(null)
           return

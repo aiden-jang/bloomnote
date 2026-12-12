@@ -1,197 +1,148 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { prefersReducedMotion } from '../lib/motion'
+import { useEffect, useRef, useState } from 'react'
+import { MAX_SECONDS } from '../lib/voiceMemory'
 import styles from './VoiceRing.module.css'
 
-const PETALS = 24
-const RADIUS = 30
-const CENTRE = 40
+// Decorative bars. Their fill tracks the audio element without connecting a second audio source.
+const bars = [
+  4, 8, 6, 13, 19, 12, 6, 9, 14, 10, 15, 20, 25, 17, 12, 18, 9, 5, 8, 12, 7, 4, 8, 15, 21, 15, 9, 7, 17, 24,
+  19, 12, 9, 5, 8, 6, 11, 20, 16, 8, 12, 5, 9, 4,
+]
 
-const REACH = 7
+function Clock({ seconds }: { seconds: number }) {
+  return (
+    <span role="timer">
+      {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
+    </span>
+  )
+}
 
-function petalPoints(level: number, seconds: number, phase: number, still: boolean): string[] {
-  // Longer recordings fill more of the ring, so a glance says "a sentence" or "a whole story".
-  const filled = Math.max(4, Math.min(PETALS, Math.round((seconds / 60) * PETALS) + 4))
-  return Array.from({ length: filled }, (_, i) => {
-    const angle = (i / PETALS) * Math.PI * 2 - Math.PI / 2
-    // A travelling wave rather than every petal moving together, which would read as a throb.
-    const wave = still ? 0.35 : (Math.sin(phase + i * 0.5) + 1) / 2
-    const reach = RADIUS + REACH * level * wave
-    const x = CENTRE + Math.cos(angle) * reach
-    const y = CENTRE + Math.sin(angle) * reach
-    return `${x.toFixed(1)},${y.toFixed(1)}`
-  })
+export function VoiceRecording({ onStop }: { onStop: () => void }) {
+  const [seconds, setSeconds] = useState(0)
+  useEffect(() => {
+    const start = Date.now()
+    const timer = setInterval(() => {
+      setSeconds(Math.min(MAX_SECONDS, Math.floor((Date.now() - start) / 1000)))
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [])
+
+  return (
+    <div className={styles.wrap}>
+      <button
+        type="button"
+        className={styles.stop}
+        aria-label="stop recording"
+        title="stop recording"
+        onClick={onStop}
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden>
+          <rect x="6" y="6" width="12" height="12" rx="2" />
+        </svg>
+      </button>
+      <span role="status">recording…</span>
+      <Clock seconds={seconds} />
+    </div>
+  )
 }
 
 export function VoiceRing({
   blob,
   seconds,
-  liveStream,
   onDelete,
 }: {
-  blob?: Blob | undefined
+  blob: Blob
   seconds: number
-  liveStream?: MediaStream | undefined
-  onDelete?: (() => void) | undefined
+  onDelete: () => void
 }) {
-  const [level, setLevel] = useState(0)
-  const [phase, setPhase] = useState(0)
-  const [playing, setPlaying] = useState(false)
   const audioRef = useRef<HTMLAudioElement | null>(null)
-  const [audioUrl, setAudioUrl] = useState<string | undefined>(undefined)
-  const stopAnalysis = useRef<(() => void) | null>(null)
-  const still = prefersReducedMotion()
-
-  // Torn down completely: an open AudioContext keeps the browser's mic indicator lit, which looks
-  // exactly like an app still listening to you.
-  const analyse = useCallback(
-    (source: MediaStream | HTMLAudioElement) => {
-      if (still) return () => undefined
-      const Ctor =
-        window.AudioContext ??
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-      if (!Ctor) return () => undefined
-      let ctx: AudioContext
-      try {
-        ctx = new Ctor()
-      } catch {
-        return () => undefined
-      }
-      const analyser = ctx.createAnalyser()
-      analyser.fftSize = 256
-      const node =
-        source instanceof MediaStream
-          ? ctx.createMediaStreamSource(source)
-          : ctx.createMediaElementSource(source)
-      node.connect(analyser)
-      // Playback still has to reach the speakers; a microphone must not, or it echoes.
-      if (!(source instanceof MediaStream)) analyser.connect(ctx.destination)
-
-      const buffer = new Float32Array(analyser.fftSize)
-      let raf = 0
-      let alive = true
-      const tick = (): void => {
-        if (!alive) return
-        analyser.getFloatTimeDomainData(buffer)
-        let sum = 0
-        for (const sample of buffer) sum += sample * sample
-        const rms = Math.sqrt(sum / buffer.length)
-        // Eased upward and damped downward, so a consonant does not make the ring flicker.
-        setLevel((previous) => Math.max(rms * 6, previous * 0.88))
-        setPhase((p) => p + 0.15)
-        raf = requestAnimationFrame(tick)
-      }
-      const audio = source instanceof MediaStream ? null : source
-      const pause = (): void => cancelAnimationFrame(raf)
-      const start = (): void => {
-        pause()
-        raf = requestAnimationFrame(tick)
-      }
-      audio?.addEventListener('play', start)
-      audio?.addEventListener('pause', pause)
-      audio?.addEventListener('ended', pause)
-      if (!audio || !audio.paused) start()
-
-      return () => {
-        alive = false
-        pause()
-        audio?.removeEventListener('play', start)
-        audio?.removeEventListener('pause', pause)
-        audio?.removeEventListener('ended', pause)
-        void ctx.close()
-      }
-    },
-    [still],
-  )
+  const [playing, setPlaying] = useState(false)
+  const [elapsed, setElapsed] = useState(0)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    if (!liveStream) return
-    return analyse(liveStream)
-  }, [liveStream, analyse])
-
-  useEffect(() => {
-    if (!blob) return
-    const objectUrl = URL.createObjectURL(blob)
     const audio = audioRef.current
-    setAudioUrl(objectUrl)
+    if (!audio) return
+    const url = URL.createObjectURL(blob)
+    audio.src = url
     return () => {
-      URL.revokeObjectURL(objectUrl)
-      stopAnalysis.current?.()
-      stopAnalysis.current = null
-      if (audio) delete audio.dataset.wired
+      audio.pause()
+      audio.removeAttribute('src')
+      URL.revokeObjectURL(url)
     }
   }, [blob])
 
-  async function play(): Promise<void> {
+  async function toggle(): Promise<void> {
     const audio = audioRef.current
     if (!audio) return
     if (playing) {
       audio.pause()
       return
     }
-    // createMediaElementSource throws if called twice on one element, so a second tap on play would
-    // break the player. Teardown waits for unmount for the same reason.
-    if (!audio.dataset.wired) {
-      audio.dataset.wired = 'yes'
-      stopAnalysis.current = analyse(audio)
-    }
+    setFailed(false)
     try {
       await audio.play()
     } catch {
-      // Autoplay policy, or the blob will not decode in this browser. The ring stays still.
       setPlaying(false)
+      setFailed(true)
     }
   }
 
-  const points = petalPoints(Math.min(1, level), seconds, phase, still || (!playing && !liveStream))
-
+  const action = playing ? 'Pause this voice memory' : 'Play this voice memory'
   return (
-    <div className={styles.wrap}>
-      <button
-        type="button"
-        className={styles.ring}
-        onClick={() => void play()}
-        disabled={!blob}
-        aria-label={blob ? (playing ? 'Pause this voice memory' : 'Play this voice memory') : 'Recording'}
-      >
-        <svg viewBox="0 0 80 80" aria-hidden>
-          {points.map((point, i) => {
-            const [x, y] = point.split(',')
-            return <circle key={i} cx={x} cy={y} r={2.4} className={styles.petal} />
-          })}
-          <circle cx={CENTRE} cy={CENTRE} r={9} className={styles.centre} />
-          {!liveStream && (
-            <text x={CENTRE} y={CENTRE + 3.5} className={styles.glyph} textAnchor="middle">
-              {playing ? '❚❚' : '▶'}
-            </text>
-          )}
-        </svg>
-      </button>
-
-      <span className={styles.meta}>
-        {liveStream ? 'recording…' : `${seconds}s`}
-        {onDelete && !liveStream && (
-          <button
-            type="button"
-            className={styles.remove}
-            onClick={onDelete}
-            aria-label="Delete this voice memory"
+    <>
+      <div className={styles.wrap}>
+        <button
+          type="button"
+          className={styles.play}
+          onClick={() => void toggle()}
+          aria-label={action}
+          title={action}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden fill="currentColor">
+            <path d={playing ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M7 4 20 12 7 20Z'} />
+          </svg>
+        </button>
+        <span className={styles.wave} aria-hidden>
+          {bars.map((height, index) => (
+            <i key={index} style={{ height, opacity: index * seconds < elapsed * bars.length ? 1 : 0.52 }} />
+          ))}
+        </span>
+        <Clock seconds={Math.max(0, Math.ceil(seconds - elapsed))} />
+        <button
+          type="button"
+          className={styles.remove}
+          onClick={onDelete}
+          aria-label="Delete this voice memory"
+          title="Delete this voice memory"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth="1.55"
+            strokeLinecap="round"
+            fill="none"
+            aria-hidden
           >
-            remove
-          </button>
-        )}
-      </span>
-
-      {blob && (
-        // A voice memory the user recorded seconds ago. There is no caption track for it to have.
-        // eslint-disable-next-line jsx-a11y/media-has-caption
+            <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7" />
+          </svg>
+        </button>
+        {/* The recording belongs to the listener and has no separate caption track. */}
+        {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
         <audio
           ref={audioRef}
-          src={audioUrl}
+          preload="none"
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
-          onEnded={() => setPlaying(false)}
+          onTimeUpdate={(event) => setElapsed(event.currentTarget.currentTime)}
+          onEnded={() => {
+            setPlaying(false)
+            setElapsed(0)
+          }}
         />
-      )}
-    </div>
+      </div>
+      {failed && <p role="status">couldn’t play this recording. Try again.</p>}
+    </>
   )
 }

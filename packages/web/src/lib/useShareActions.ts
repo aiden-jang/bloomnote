@@ -21,6 +21,7 @@ export function useShareActions(
   recipient: string,
   from: string,
   flowers: FlowerSpec[],
+  occasion: string,
 ): ShareActions {
   const [copied, setCopied] = useState(false)
   const [shareStatus, setShareStatus] = useState<'sharing' | 'shared' | null>(null)
@@ -100,7 +101,7 @@ export function useShareActions(
     setShareError(null)
     setImageStatus('saving')
     try {
-      const result = await saveGardenImage({ flowers, from: from.trim(), to: recipient.trim() })
+      const result = await saveGardenImage({ flowers, from: from.trim(), to: recipient.trim(), occasion })
       if (!isCurrent()) return
       if (result === 'dismissed') {
         setImageStatus(null)
@@ -116,7 +117,7 @@ export function useShareActions(
     } finally {
       if (isCurrent()) savingImageRef.current = false
     }
-  }, [flowers, from, recipient, shareUrl])
+  }, [flowers, from, recipient, shareUrl, occasion])
 
   return { copied, shareStatus, imageStatus, canShare, shareError, handleCopy, handleShare, handleSaveImage }
 }

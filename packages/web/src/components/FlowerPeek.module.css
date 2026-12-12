@@ -1,134 +1,273 @@
 .flowerPeek {
-  position: relative;
-  display: grid;
-  grid-template-columns: 130px minmax(0, 1fr);
-  gap: 28px;
-  max-width: 800px;
-  margin: 12px auto 0;
-  padding: 32px;
-  background: var(--letter-paper);
-  box-shadow: 0 12px 28px -20px #294b3a80;
+  container: flower-peek / inline-size;
+  width: 100%;
+  max-width: 680px;
+  margin: 10px auto 0;
+  color: var(--text-dark);
   text-align: left;
-  animation: flowerPeekIn 0.22s ease-out both;
+  overflow-wrap: anywhere;
 }
-.flowerPeek::after {
+.sheet {
+  position: relative;
+  padding: 24px 32px 16px;
+  border: 1px solid var(--letter-line);
+  border-radius: 5px 18px 5px 5px;
+  background: var(--letter-paper);
+  box-shadow: 0 20px 44px -30px #3b53374a;
+}
+.detail {
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  align-items: center;
+  gap: 22px;
+  padding-block: 4px 24px;
+}
+.specimen {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  padding: 6px 0;
+  transform: rotate(-6deg);
+}
+.specimen::before {
   content: '';
   position: absolute;
-  inset: auto 10px -5px;
-  height: 5px;
-  background: var(--letter-line);
+  z-index: -1;
+  inset: -5% -16% 10%;
+  background: radial-gradient(ellipse at 50% 36%, var(--flower-tint), transparent 69%);
+  opacity: 0.38;
 }
-.flowerPeekSwatches {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.specimen svg {
+  display: block;
+  width: 100%;
+  height: 266px;
+  filter: drop-shadow(4px 6px 3px #594a3818);
 }
-.flowerPeekSwatches svg {
-  width: 125px;
-  height: 220px;
+.specimen::after {
+  content: '';
+  position: absolute;
+  width: 48%;
+  height: 8%;
+  bottom: 10%;
+  background: repeating-linear-gradient(93deg, #e5dbc060, #f4eaca47 2px), #e4dac1c7;
+  transform: rotate(10deg);
+  clip-path: polygon(
+    0 0,
+    100% 2%,
+    98% 22%,
+    100% 40%,
+    98% 67%,
+    100% 100%,
+    1% 99%,
+    2% 81%,
+    0 61%,
+    2% 47%,
+    0 25%,
+    2% 14%
+  );
 }
-.flowerPeekCopy {
+.words {
   min-width: 0;
+  padding: 22px 0 8px;
 }
-.flowerPeekCopy h2 {
-  margin: 10px 20px 0 0;
-  color: var(--green-deep);
-  font: 400 29px/1.2 var(--serif);
-  letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
+.byline {
+  font: 500 11px/1.5 var(--sans);
+  color: var(--text-mid);
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  margin-bottom: 11px;
+}
+.words h2 {
+  font: 400 clamp(30px, 9.2cqw, 52px)/1.06 var(--serif);
+  letter-spacing: -0.044em;
 }
 .flowerMeaning {
-  margin: 14px 0 22px;
-  color: var(--green-deep);
-  font: 400 24px/1.45 var(--serif);
-  overflow-wrap: anywhere;
+  margin-top: 14px;
+  font: italic 400 clamp(19px, 4.45cqw, 25px)/1.38 var(--serif);
+  color: var(--text-mid);
+  letter-spacing: -0.015em;
 }
-.flowerPeekClose {
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  width: 44px;
-  height: 44px;
-  border: 0;
+.sheet button {
+  display: inline-flex;
+  gap: 8px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  font: 500 13px/1.4 var(--sans);
   background: transparent;
   color: var(--text-mid);
-  font: inherit;
-  font-size: 19px;
+}
+.sheet button svg {
+  flex: none;
+}
+.sheet button.primary {
+  background: var(--green-deep);
+  padding: 11px 22px;
+  min-height: 48px;
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--letter-paper);
+}
+.sheet button.primary:hover {
+  background: var(--green-mid);
+}
+.sheet button.flowerPeekKeep {
+  width: 100%;
+}
+.sheet .flowerPeekClose {
+  width: 44px;
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  border-radius: 50%;
+}
+.sheet .flowerPeekClose:hover {
+  background: var(--cream);
+}
+.flowerPeekActions,
+.row,
+.label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
 }
 .flowerPeekActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  margin-top: 14px;
+  margin-top: 10px;
+  justify-content: center;
+  gap: 0 36px;
 }
-.flowerPeekShare {
-  min-height: 44px;
-  padding: 7px 0;
-  border: 0;
-  color: var(--text-mid);
-  background: transparent;
-  font: inherit;
-  font-size: 13px;
-  text-align: left;
+.flowerPeekShare:hover:not(:disabled),
+.sheet .cancel:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.flowerPeekKeep,
-.journalEditor button {
-  min-height: 50px;
-  max-width: 100%;
-  padding: 12px 22px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--green-deep);
-  color: var(--letter-paper);
-  font: 500 14px/1.5 var(--sans);
+.journalEditor {
+  padding: 19px 0 14px;
+  border-block: 1px solid var(--letter-line);
 }
-.flowerPeekKeep:hover,
-.journalEditor button:hover {
-  background: var(--green-mid);
+.label {
+  align-items: baseline;
+  padding-bottom: 8px;
 }
+.label label {
+  font: 500 14px/1.4 var(--sans);
+  flex: 1;
+}
+.label small,
+.journalEditor p {
+  color: var(--text-mid);
+  font: 400 12px/1.4 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.journalEditor textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: none;
+  border-radius: 0;
+  background: repeating-linear-gradient(transparent 0 29px, #e2e7dd 29px 30px);
+  color: var(--text-dark);
+  font: 400 19px/30px var(--serif);
+  resize: vertical;
+}
+.journalEditor textarea:focus-visible {
+  outline: 1px solid var(--green-mid);
+  outline-offset: 4px;
+}
+.journalEditor p {
+  margin: 12px 0;
+}
+.row {
+  justify-content: flex-end;
+  gap: 6px 24px;
+}
+.sheet .cancel {
+  min-width: 44px;
+}
+
 .flowerPeekShare:disabled {
   opacity: 0.72;
   cursor: default;
 }
-.flowerPeekError,
-.journalEditor {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  width: 100%;
-  margin-top: 18px;
-  color: var(--text-mid);
-  font-size: 13px;
+.flowerPeekError {
+  margin-top: 14px;
+  color: var(--error);
+  font: 400 13px/1.5 var(--sans);
 }
-.journalEditor {
-  padding-top: 14px;
-  border-top: 1px solid var(--letter-line);
-}
-.flowerPeekError textarea,
-.journalEditor textarea {
+.flowerPeekError textarea {
   width: 100%;
-  min-width: 0;
-  min-height: 96px;
+  margin-top: 8px;
   padding: 10px 12px;
   border: 1px solid var(--letter-line);
   border-radius: 8px;
   background: transparent;
-  color: var(--green-deep);
+  color: var(--text-dark);
   font: 400 16px/1.5 var(--sans);
   resize: vertical;
 }
-.journalEditor > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
+.journalEditor p[role='alert'] {
+  color: var(--error);
 }
-.journalEditor span {
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
+.label label::first-letter {
+  text-transform: uppercase;
+}
+@container flower-peek (max-width: 450px) {
+  .sheet {
+    padding: 17px 20px 10px;
+  }
+  .detail {
+    gap: 14px;
+    padding: 8px 0 20px;
+  }
+  .specimen svg {
+    height: 61cqw;
+  }
+  .byline {
+    font-size: 10px;
+    margin-bottom: 9px;
+  }
+  .flowerMeaning {
+    margin-top: 10px;
+  }
+  .flowerPeekActions {
+    gap: 0 24px;
+  }
+  .journalEditor textarea {
+    font-size: 18px;
+  }
+}
+@container flower-peek (max-width: 310px) {
+  .sheet {
+    padding-inline: 14px;
+  }
+  .detail {
+    grid-template-columns: 34% minmax(0, 1fr);
+    gap: 11px;
+  }
+  .words h2 {
+    font-size: 26px;
+  }
+  .flowerMeaning {
+    font-size: 17px;
+  }
+  .flowerPeekActions {
+    gap: 0 16px;
+  }
+  .row {
+    gap: 10px;
+  }
+  .sheet button.primary {
+    padding-inline: 13px;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flowerPeek {
+    animation: flowerPeekIn 0.22s ease-out both;
+  }
 }
 @keyframes flowerPeekIn {
   from {
@@ -138,28 +277,6 @@
   to {
     opacity: 1;
     transform: none;
-  }
-}
-@media (max-width: 600px) {
-  .flowerPeek {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    padding: 26px 24px;
-  }
-  .flowerPeekSwatches svg {
-    width: 90px;
-    height: 180px;
-  }
-  .flowerPeekCopy h2 {
-    margin-top: 0;
-  }
-  .flowerPeekKeep {
-    width: 100%;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .flowerPeek {
-    animation: none;
   }
 }
 @media print {

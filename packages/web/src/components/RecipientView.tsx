@@ -135,8 +135,8 @@ export default function RecipientView({ gardenData, gardenId, preview = false }:
   /* Render the PNG before the tap: navigator.share needs the gesture still live. */
   useEffect(() => {
     if (preview || !msgVisible || flowers.length === 0) return
-    prewarmGardenImage({ flowers, from, to })
-  }, [msgVisible, flowers, from, to, preview])
+    prewarmGardenImage({ flowers, from, to, occasion })
+  }, [msgVisible, flowers, from, to, preview, occasion])
 
   // A counter, not a flag, so the scene can replay the drops without this component timing a reset.
   const [wateredAt, setWateredAt] = useState(0)

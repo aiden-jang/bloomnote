@@ -3,15 +3,16 @@ import { clipText, graphemes } from './graphemes'
 import type { FlowerSpec } from '../garden'
 import { drawableFlower } from '../garden'
 import FlowerSVG, { flowerExportHeight } from '../components/FlowerSVG'
-import { W, H, Soil, SoilDefs } from './imageCardPrimitives'
-import MeadowImage from './MeadowImage'
-export { W, H, soilPaths } from './imageCardPrimitives'
+import { W, H, OG_W, OG_H, Soil, SoilDefs } from './imageCardPrimitives'
+import MeadowImage, { PressedMeadowFlower } from './MeadowImage'
+export { W, H, OG_W, OG_H, soilPaths } from './imageCardPrimitives'
 export { GardenDuetImage, duetLabel, type GardenDuetImageOpts } from './GardenDuetImage'
 
 export interface GardenImageOpts {
   flowers: FlowerSpec[]
   from?: string | undefined
   to?: string | undefined
+  occasion?: string | undefined
 }
 
 export type GardenImageSaveResult = 'shared' | 'downloaded' | 'dismissed'
@@ -40,6 +41,8 @@ export function wrapMeaning(value: string, max = 24): string[] {
 
 export function PressedFlowerImage({ flower, meaning }: { flower: FlowerSpec; meaning: string }) {
   const drawable = drawableFlower(flower)
+  if (drawable.artVersion === 3)
+    return <PressedMeadowFlower flower={drawable} lines={wrapMeaning(meaning, 30)} />
   const lines = wrapMeaning(meaning)
   const svgH = flowerExportHeight(drawable)
   /* The band caps the scale, so every flower's top lands at the same y whatever its stem height. */
@@ -128,9 +131,9 @@ export function PressedFlowerImage({ flower, meaning }: { flower: FlowerSpec; me
   )
 }
 
-export function ShareImage({ flowers, from, to }: GardenImageOpts) {
+export function ShareImage({ flowers, from, to, occasion }: GardenImageOpts) {
   if (flowers.some((flower) => flower.artVersion === 3))
-    return <MeadowImage flowers={flowers} from={from} to={to} />
+    return <MeadowImage flowers={flowers} from={from} to={to} occasion={occasion} />
   /*
    * Repaired here, not just at the fetch boundary. This is the last place before the picture leaves
    * the app for somebody's photo roll or a stranger's link preview, and an unrepaired stemHeight
@@ -227,12 +230,9 @@ export function ShareImage({ flowers, from, to }: GardenImageOpts) {
   )
 }
 
-export const OG_W = 1200
-export const OG_H = 630
-
-export function OgCard({ flowers, from, to }: GardenImageOpts) {
+export function OgCard({ flowers, from, to, occasion }: GardenImageOpts) {
   if (flowers.some((flower) => flower.artVersion === 3))
-    return <MeadowImage flowers={flowers} from={from} to={to} wide />
+    return <MeadowImage flowers={flowers} from={from} to={to} occasion={occasion} wide />
   const drawable = flowers.map(drawableFlower)
   const panelX = 70
   const panelY = 128

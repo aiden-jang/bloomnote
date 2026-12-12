@@ -4,7 +4,7 @@ import { saveGardenDuetImage, saveGardenImage } from './gardenImage'
 import { trackCardDownloaded, trackGardenReshared } from './analytics'
 
 export function useRecipientKeepsakes(gardenData: GardenData) {
-  const { flowers, from, to, message, previous } = gardenData
+  const { flowers, from, to, message, previous, occasion } = gardenData
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const [shareError, setShareError] = useState<string | null>(null)
   useEffect(
@@ -27,7 +27,7 @@ export function useRecipientKeepsakes(gardenData: GardenData) {
     setShareError(null)
     setImageStatus('saving')
     try {
-      const result = await saveGardenImage({ flowers, from, to })
+      const result = await saveGardenImage({ flowers, from, to, occasion })
       if (result === 'dismissed') {
         setImageStatus(null)
         return
@@ -41,7 +41,7 @@ export function useRecipientKeepsakes(gardenData: GardenData) {
     } finally {
       savingImageRef.current = false
     }
-  }, [flowers, from, to])
+  }, [flowers, from, to, occasion])
   const handleSaveDuet = useCallback(async () => {
     if (!previous || savingDuetRef.current) return
     savingDuetRef.current = true

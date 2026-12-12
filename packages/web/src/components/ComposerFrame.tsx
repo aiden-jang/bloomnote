@@ -7,6 +7,7 @@ import styles from './ComposerFrame.module.css'
 
 export default function ComposerFrame({
   intro,
+  replyContext,
   occasion,
   flowers,
   demo,
@@ -15,6 +16,7 @@ export default function ComposerFrame({
   footer,
 }: {
   intro: string | undefined
+  replyContext?: ReactNode
   occasion: string
   flowers: FlowerSpec[]
   demo: boolean
@@ -25,7 +27,9 @@ export default function ComposerFrame({
   return (
     <div className={styles.wrap} data-letter-page="writing">
       <LetterHeader brandHeading />
-      <div className={`${styles.studio} ${writing ? styles.writing : ''}`}>
+      <div
+        className={`${styles.studio} ${writing ? styles.writing : ''} ${replyContext ? styles.replying : ''}`}
+      >
         {intro && (
           <div className={styles.intro}>
             <div className={styles.introCopy}>
@@ -53,6 +57,7 @@ export default function ComposerFrame({
             )}
           </div>
         )}
+        {replyContext}
         <div className={styles.workspace}>{children}</div>
       </div>
       {footer}

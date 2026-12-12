@@ -112,17 +112,27 @@ function updateEntry(id: string, change: (entry: FlowerJournalEntry) => FlowerJo
   }
 }
 
+// A shelf change can hide the row being edited. Publish both edits in one storage write.
+export function setJournalDetails(
+  id: string,
+  { shelves, mine }: Pick<FlowerJournalEntry, 'shelves' | 'mine'>,
+): boolean {
+  return updateEntry(id, (entry) => {
+    const next = shelves ? { ...entry, shelves } : entry
+    if (mine === undefined) return next
+    const trimmed = mine.trim().slice(0, MAX_MEANING)
+    const { mine: _dropped, ...rest } = next
+    return trimmed ? { ...rest, mine: trimmed } : rest
+  })
+}
+
 export function setEntryShelves(id: string, shelves: string[]): boolean {
-  return updateEntry(id, (entry) => ({ ...entry, shelves }))
+  return setJournalDetails(id, { shelves })
 }
 
 /** An empty string clears it, so the sender's meaning comes back rather than staying replaced. */
 export function setEntryMeaning(id: string, mine: string): boolean {
-  const trimmed = mine.trim().slice(0, MAX_MEANING)
-  return updateEntry(id, (entry) => {
-    const { mine: _dropped, ...rest } = entry
-    return trimmed ? { ...rest, mine: trimmed } : rest
-  })
+  return setJournalDetails(id, { mine })
 }
 
 export function removeFlowerJournalEntry(id: string): boolean {

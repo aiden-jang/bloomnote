@@ -97,8 +97,8 @@ export default function Composer({ remixSeed }: ComposerProps = {}) {
   /* Start the PNG now: the tap that shares it must not wait on a render. */
   useEffect(() => {
     if (phase !== 'designed' || flowers.length === 0) return
-    prewarmGardenImage({ flowers, from: from.trim(), to: recipient.trim() })
-  }, [phase, flowers, from, recipient])
+    prewarmGardenImage({ flowers, from: from.trim(), to: recipient.trim(), occasion })
+  }, [phase, flowers, from, recipient, occasion])
 
   const canSubmit = disabledReason === null
 
@@ -157,7 +157,7 @@ export default function Composer({ remixSeed }: ComposerProps = {}) {
   const handleDismissUndo = draft.dismissUndo
 
   const { copied, shareStatus, imageStatus, canShare, shareError, handleCopy, handleShare, handleSaveImage } =
-    useShareActions(shareUrl, recipient, from, flowers)
+    useShareActions(shareUrl, recipient, from, flowers, occasion)
 
   const scene = (
     <GardenScene
@@ -195,6 +195,15 @@ export default function Composer({ remixSeed }: ComposerProps = {}) {
               : 'Write someone a note. We’ll grow a garden from the details.'
           : undefined
       }
+      replyContext={
+        phase === 'idle' &&
+        remixSeed && (
+          <RemixContext
+            previous={remixSeed}
+            label={remixSeed.from ? `replying to ${remixSeed.from}` : 'replying'}
+          />
+        )
+      }
       writing={phase === 'idle'}
       demo={showDemo}
       flowers={hero.flowers}
@@ -203,13 +212,6 @@ export default function Composer({ remixSeed }: ComposerProps = {}) {
         <p className={styles.recoveredDraft} role="status">
           Your draft is still here.
         </p>
-      )}
-
-      {phase === 'idle' && remixSeed && (
-        <RemixContext
-          previous={remixSeed}
-          label={remixSeed.from ? `replying to ${remixSeed.from}` : 'replying'}
-        />
       )}
 
       {phase === 'idle' && (

@@ -62,7 +62,15 @@ test('flower tools and the journal remain reachable below the garden on a narrow
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
   await page.screenshot({ path: test.info().outputPath('flower-journal-phone.png'), fullPage: true })
   await panel.getByRole('button', { name: 'press into journal', exact: true }).click()
-  await expect(panel.getByRole('button', { name: 'edit journal memory', exact: true })).toBeVisible()
+  const edit = panel.getByRole('button', { name: 'edit journal memory', exact: true })
+  await expect(edit).toBeVisible()
+  await edit.click()
+  const memory = panel.getByLabel('what do you want to remember?', { exact: true })
+  await memory.fill('A change I did not keep.')
+  await panel.getByRole('button', { name: 'cancel', exact: true }).click()
+  await expect(edit).toBeFocused()
+  await edit.click()
+  await expect(memory).toHaveValue('The soup and the company.')
 })
 
 test('an unavailable archive offers retry instead of claiming it is empty', async ({ page }) => {
@@ -309,8 +317,8 @@ test('garden downloads keep unicode names and calendar reminders have descriptiv
   )
   await page.goto('/g/AbCdEf')
   await page.getByRole('button', { name: 'open the garden', exact: true }).click()
-  await page.getByText('keep this garden', { exact: true }).click()
-  const save = page.getByRole('button', { name: /^(save it as an image|download started)$/ })
+  await page.getByText('Keep this garden', { exact: true }).click()
+  const save = page.getByRole('button', { name: /^(Save this garden as an image|download started)$/ })
   const imageWait = page.waitForEvent('download')
   await save.click()
   const image = await imageWait
@@ -319,7 +327,7 @@ test('garden downloads keep unicode names and calendar reminders have descriptiv
     await page.setViewportSize({ width, height: 844 })
     for (const forcedColors of ['none', 'active'] as const) {
       await page.emulateMedia({ forcedColors })
-      const copy = page.getByRole('button', { name: 'copy the note', exact: true })
+      const copy = page.getByRole('button', { name: 'Copy note', exact: true })
       await copy.focus()
       await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
       await page.keyboard.press(browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab')

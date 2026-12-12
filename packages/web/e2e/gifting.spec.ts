@@ -86,7 +86,7 @@ for (const width of [320, 1440]) {
     await preview.getByRole('button', { name: 'a secret for you', exact: true }).click()
     await expect(preview.getByText(secret, { exact: true })).toBeVisible()
     await preview.getByRole('button', { name: /^Cosmos:/ }).click()
-    await expect(preview.getByRole('button', { name: 'share this flower', exact: true })).toHaveCount(0)
+    await expect(preview.getByRole('button', { name: 'share flower', exact: true })).toHaveCount(0)
     await expect(preview.getByRole('button', { name: 'keep in my flower journal', exact: true })).toHaveCount(
       0,
     )

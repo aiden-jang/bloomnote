@@ -70,5 +70,5 @@ it('renders the real petal hat with valid scoped paints', () => {
   expect(markup).toContain('#b8a0cf')
   const ids = [...markup.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1])
   for (const [, reference] of markup.matchAll(/url\(#([^)]+)\)/g)) expect(ids).toContain(reference)
-  expect(() => new Resvg(markup).render()).not.toThrow()
+  expect(() => new Resvg(markup, { font: { loadSystemFonts: false } }).render()).not.toThrow()
 })

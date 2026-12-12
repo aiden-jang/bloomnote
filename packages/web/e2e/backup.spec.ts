@@ -197,7 +197,7 @@ for (const width of [390, 1440]) {
     await page.getByRole('button', { name: 'open the garden', exact: true }).click()
     // The reply trail repeats the current note; check its main reveal as well as the new link.
     await expect(page.getByText(entry.garden.message, { exact: true }).first()).toBeVisible()
-    await page.getByText('keep this garden', { exact: true }).click()
+    await page.getByText('Keep this garden', { exact: true }).click()
     const restoredFlower = page
       .getByRole('region', { name: 'my flower journal', exact: true })
       .locator('li')

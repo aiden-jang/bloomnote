@@ -59,3 +59,5 @@ export function Soil({
 
 export const W = 1080
 export const H = 1080
+export const OG_W = 1200
+export const OG_H = 630

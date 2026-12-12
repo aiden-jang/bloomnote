@@ -43,10 +43,17 @@ keepalive so leaving during the Undo window does not silently cancel the request
 an error with retry, never an empty collection. The account-removal undo window remains separate
 from permanent garden storage: removing a library entry leaves the gift link intact.
 
-`imageCards.tsx` contains the square, pressed-flower, and link-preview layouts. `GardenDuetImage.tsx`
-contains the reply pair and owns its input contract; `imageCardPrimitives.tsx` shares dimensions and soil. `gardenImage.tsx`
-handles rasterization, prewarming, and saving. All exported images remain self-contained SVG before
-rasterization, so there are no external assets to taint the canvas.
+`imageCards.tsx` selects the export layout by flower art version. `MeadowImage.tsx` lays out clay
+gardens, pressed flowers and link previews. `GardenDuetImage.tsx` pairs the original and reply.
+They share the paper, typography and flower placement in `KeepsakePaper.tsx`. Earlier compositions
+use the soil and dimensions in `imageCardPrimitives.tsx`. Each SVG carries its own assets so the
+browser can safely rasterize it on a canvas.
+
+`gardenImage.tsx` prewarms the square download and handles saving. The cache key includes the
+occasion because sensitive gifts omit the bee. Only link previews have an upload budget. When
+a browser produces an oversized PNG, `previewPng.ts` groups nearly identical adjacent colors
+until the image fits the `MAX_OG_BYTES` limit shared with the Worker. The encoder
+keeps the original dimensions and skips the upload if the image still exceeds the limit.
 
 The API entry owns routing, session boundaries, cache headers, and crawler metadata. Storage stays
 in `gardens.ts`, validated model generation in `designGarden.ts` and `prompt.ts`, atomic ceilings
@@ -385,5 +392,5 @@ store their original audio bytes and MIME type rather than a Blob, which WebKit 
 Reads accept both formats without deleting or upgrading existing recordings. Same-origin
 microphone permission is enabled by the production header; the browser still requires the
 visitor's permission. Recording releases the input stream on stop, error, startup failure or the
-recording cap. Closing the keepsake cancels recording or a pending microphone request and
-pauses playback. Storage reports success only after its transaction commits.
+recording cap. Closing the keepsake or filtering the active entry out of view cancels
+recording or a pending microphone request and pauses playback. Storage reports success only after its transaction commits.

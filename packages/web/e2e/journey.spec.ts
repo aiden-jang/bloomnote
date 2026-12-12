@@ -245,8 +245,8 @@ test.describe('compose → bloom → share → recipient', () => {
     await expect(slot).toBeFocused()
 
     // --- Constellations ---------------------------------------------------------------------
-    // The journal and its constellations sit inside the collapsed "keep this garden" disclosure.
-    await page.getByText('keep this garden').click()
+    // The journal and its constellations sit inside the collapsed "Keep this garden" disclosure.
+    await page.getByText('Keep this garden', { exact: true }).click()
     const threads = page.getByRole('region', { name: /what keeps coming back/i })
     await expect(threads).toBeVisible()
     // Recurring across entries, and Roberta as a place because both mentions follow a preposition.

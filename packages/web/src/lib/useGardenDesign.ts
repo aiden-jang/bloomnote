@@ -146,6 +146,7 @@ export function useGardenDesign(remixSeed: GardenData | undefined): GardenDesign
           flowers: result.flowers,
           from: fields.from.trim(),
           to: fields.recipient.trim(),
+          occasion: fields.occasion,
         })
 
         playSuccess()
@@ -231,6 +232,7 @@ export function useGardenDesign(remixSeed: GardenData | undefined): GardenDesign
           flowers: result.flowers,
           from: fields.from.trim(),
           to: fields.recipient.trim(),
+          occasion: fields.occasion,
         })
         updateSentGardenId(previous.gardenId, buildMineRecord(shortId, data))
 

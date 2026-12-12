@@ -1,0 +1,142 @@
+.actions > p {
+  font-size: 13px;
+  color: var(--text-mid);
+  margin: 14px 0 12px;
+}
+.actions button:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.cards {
+  display: flex;
+  gap: 12px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  align-items: stretch;
+  background: var(--letter-paper);
+  color: var(--text-dark);
+  border: 1px solid var(--letter-line);
+  box-shadow: 0 9px 13px -12px #1c462a44;
+  border-radius: 6px 15px 6px 6px;
+  overflow: hidden;
+}
+.card:enabled:hover {
+  border-color: var(--green-mid);
+}
+.picture {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 126px;
+  padding: 12px 10% 14px;
+  background:
+    radial-gradient(ellipse 48% 12% at 50% 90%, #9cb47c42 0%, transparent 100%),
+    linear-gradient(180deg, #fffdf7, #f3f1e3 50%, #e9efdf);
+  border-bottom: 1px solid #2445350a;
+}
+.picture[data-duet='true'] {
+  padding-inline: 6%;
+  padding-bottom: 28px;
+  gap: 10%;
+  background-position:
+    0 -16px,
+    0 0;
+  background-repeat: no-repeat;
+}
+.bouquet,
+.bouquet > span {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+.bouquet > span {
+  max-width: 46px;
+}
+.bouquet svg {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  overflow: visible;
+}
+.label,
+.paper,
+.paper button,
+.replay {
+  display: flex;
+  align-items: center;
+}
+.label {
+  padding: 0 13px;
+  min-height: 47px;
+  font-size: 14px;
+  justify-content: space-between;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.label svg {
+  flex-shrink: 0;
+}
+.paper {
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 13px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--letter-line);
+}
+.paper button,
+.replay {
+  background: none;
+  color: var(--green-deep);
+  font-size: 14px;
+  min-height: 44px;
+  gap: 8px;
+}
+.replay {
+  margin-top: 8px;
+  color: var(--text-mid);
+}
+.paper button:enabled:hover,
+.replay:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 600px) {
+  .label {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  .picture {
+    height: 105px;
+  }
+  .cards {
+    gap: 9px;
+  }
+  .paper {
+    justify-content: space-around;
+  }
+  .card {
+    font-weight: 500;
+  }
+  .replay {
+    margin-inline: auto;
+  }
+}
+@media (max-width: 370px) {
+  .label {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  .picture {
+    height: 92px;
+  }
+  .paper button {
+    font-size: 13px;
+  }
+}

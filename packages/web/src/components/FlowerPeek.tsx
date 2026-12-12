@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import FlowerSVG from './FlowerSVG'
-import { type FlowerSpec } from '../garden'
+import { drawableFlower, type FlowerSpec } from '../garden'
 import { withoutLeadingFlowerName } from '../lib/flowerMeaning'
 import { saveFlowerImage } from '../lib/gardenImage'
 import { flowerJournalEntry, saveFlowerJournalEntry } from '../lib/flowerJournal'
@@ -20,6 +20,30 @@ type Props = {
   readOnly?: boolean
 }
 
+function Mark({ name }: { name: 'share' | 'save' | 'close' | 'book' }) {
+  const lines = {
+    share: 'M12 14V3m-4 4 4-4 4 4M7 10H4v11h16V10h-3',
+    save: 'M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5',
+    close: 'M5 5l14 14M5 19 19 5',
+    book: 'M6 3h12v18l-6-4-6 4V3Z',
+  }
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      width="17"
+      height="17"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={lines[name]} />
+    </svg>
+  )
+}
+
 export default function FlowerPeek({
   flower,
   index,
@@ -34,30 +58,39 @@ export default function FlowerPeek({
   const [journalOpen, setJournalOpen] = useState(false)
   const [journalError, setJournalError] = useState<string | null>(null)
   const [journal, setJournal] = useState(() => {
-    const existing = journalGardenId ? flowerJournalEntry(journalGardenId, index) : null
-    return { memory: existing?.memory ?? '', saved: existing !== null }
+    const existing = journalGardenId && !readOnly ? flowerJournalEntry(journalGardenId, index) : null
+    return { memory: existing?.memory ?? '', savedMemory: existing?.memory ?? null }
   })
+
+  const keepButton = useRef<HTMLButtonElement>(null)
+  const closeEditor = useCallback(() => {
+    setJournalError(null)
+    setJournalOpen(false)
+    requestAnimationFrame(() => keepButton.current?.focus())
+  }, [])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
+      if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return
+      if (event.target instanceof Element && event.target.closest('details')) return
       // One layer at a time: closing the whole panel here would discard a half-written memory.
       if (journalOpen) {
-        setJournalOpen(false)
+        closeEditor()
         return
       }
       onClose()
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [journalOpen, onClose])
+  }, [journalOpen, onClose, closeEditor])
 
-  const meaning = withoutLeadingFlowerName(flower.name, flower.meaning)
+  const { name, meaning: description, petalColors } = drawableFlower(flower)
+  const meaning = withoutLeadingFlowerName(name, description)
 
   const share = async (): Promise<void> => {
     if (shareStatus) return
     setActionError(null)
-    const text = `${flower.name}: ${meaning}`
+    const text = `${name}: ${meaning}`
     const finish = (status: 'shared' | 'copied'): void => {
       setShareStatus(status)
       window.setTimeout(() => setShareStatus(null), FLASH_MS)
@@ -65,7 +98,7 @@ export default function FlowerPeek({
     setShareStatus('sharing')
     if (typeof navigator.share === 'function') {
       try {
-        await navigator.share({ title: flower.name, text, url: window.location.href })
+        await navigator.share({ title: name, text, url: window.location.href })
         finish('shared')
         return
       } catch (error) {
@@ -117,35 +150,85 @@ export default function FlowerPeek({
       )
       return
     }
-    setJournalError(null)
-    setJournal((current) => ({ ...current, saved: true }))
-    setJournalOpen(false)
+    setJournal({ memory: saved.memory, savedMemory: saved.memory })
+    closeEditor()
   }
+
+  const savedBefore = journal.savedMemory !== null
+  const memoryId = `flower-memory-${index}`
 
   return (
     <aside
       id="flower-peek"
       className={styles.flowerPeek}
-      aria-label={`${flower.name} meaning and journal`}
+      aria-label={`${name} meaning and journal`}
       aria-live="polite"
       data-flower-peek=""
     >
-      <span className={styles.flowerPeekSwatches} aria-hidden>
-        <FlowerSVG flower={flower} index={index} bloomed staticRender />
-      </span>
-      <div className={styles.flowerPeekCopy}>
-        <h2>{flower.name}</h2>
-        <p className={styles.flowerMeaning}>{meaning}</p>
-        {journalGardenId && !readOnly && (
-          <button
-            type="button"
-            className={styles.flowerPeekKeep}
-            onClick={() => setJournalOpen((open) => !open)}
-            aria-expanded={journalOpen}
+      <div className={styles.sheet}>
+        <div className={styles.detail}>
+          <div
+            className={styles.specimen}
+            aria-hidden
+            style={{ ['--flower-tint' as string]: petalColors[1] ?? petalColors[0] }}
           >
-            {journal.saved ? 'edit journal memory' : 'keep in my flower journal'}
-          </button>
-        )}
+            <FlowerSVG flower={flower} index={index} bloomed staticRender />
+          </div>
+          <div className={styles.words}>
+            {journalFrom && <p className={styles.byline}>From {journalFrom}</p>}
+            <h2>{name}</h2>
+            <p className={styles.flowerMeaning}>{meaning}</p>
+          </div>
+        </div>
+        {journalGardenId &&
+          !readOnly &&
+          (journalOpen ? (
+            <div className={styles.journalEditor}>
+              <div className={styles.label}>
+                <label htmlFor={memoryId}>what do you want to remember?</label>
+                <small aria-live="off">{journal.memory.length}/240</small>
+              </div>
+              <textarea
+                id={memoryId}
+                aria-describedby={`${memoryId}-privacy`}
+                value={journal.memory}
+                onChange={(event) => setJournal({ ...journal, memory: event.target.value })}
+                maxLength={240}
+                rows={3}
+                placeholder="The moment, the person, the reason…"
+                // The button that opened the editor is no longer in the tab order.
+                // eslint-disable-next-line jsx-a11y/no-autofocus
+                autoFocus
+              />
+              <p id={`${memoryId}-privacy`}>Only in your journal on this device.</p>
+              {journalError && <p role="alert">{journalError}</p>}
+              <div className={styles.row}>
+                <button
+                  type="button"
+                  className={styles.cancel}
+                  onClick={() => {
+                    setJournal({ ...journal, memory: journal.savedMemory ?? '' })
+                    closeEditor()
+                  }}
+                >
+                  cancel
+                </button>
+                <button type="button" className={styles.primary} onClick={keep}>
+                  {savedBefore ? 'update memory' : 'press into journal'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              ref={keepButton}
+              className={`${styles.primary} ${styles.flowerPeekKeep}`}
+              onClick={() => setJournalOpen(true)}
+            >
+              <Mark name="book" />
+              {savedBefore ? 'edit journal memory' : 'keep in my flower journal'}
+            </button>
+          ))}
         {!readOnly && (
           <div className={styles.flowerPeekActions}>
             <button
@@ -153,28 +236,32 @@ export default function FlowerPeek({
               className={styles.flowerPeekShare}
               onClick={() => void share()}
               disabled={shareStatus !== null}
+              title={shareStatus ? undefined : 'share this flower'}
             >
+              <Mark name="share" />
               {shareStatus === 'sharing'
                 ? 'opening sharing…'
                 : shareStatus === 'shared'
                   ? 'share sheet closed'
                   : shareStatus === 'copied'
                     ? 'meaning copied'
-                    : 'share this flower'}
+                    : 'share flower'}
             </button>
             <button
               type="button"
               className={styles.flowerPeekShare}
               onClick={() => void saveImage()}
               disabled={imageStatus !== null}
+              title={imageStatus ? undefined : 'save a pressed-flower card'}
             >
+              <Mark name="save" />
               {imageStatus === 'saving'
                 ? 'making image…'
                 : imageStatus === 'shared'
                   ? 'share sheet closed'
                   : imageStatus === 'downloaded'
                     ? 'download started'
-                    : 'save a pressed-flower card'}
+                    : 'save card'}
             </button>
           </div>
         )}
@@ -185,48 +272,20 @@ export default function FlowerPeek({
               aria-label="Flower meaning to copy"
               readOnly
               rows={2}
-              value={`${flower.name}: ${meaning}`}
+              value={`${name}: ${meaning}`}
               onFocus={(event) => event.currentTarget.select()}
             />
           </div>
         )}
-        {journalGardenId && !readOnly && (
-          <>
-            {journalOpen && (
-              <div className={styles.journalEditor}>
-                <label htmlFor={`flower-memory-${index}`}>what do you want to remember?</label>
-                <textarea
-                  id={`flower-memory-${index}`}
-                  value={journal.memory}
-                  onChange={(event) => setJournal((current) => ({ ...current, memory: event.target.value }))}
-                  maxLength={240}
-                  rows={2}
-                  placeholder="the moment, the person, the reason…"
-                  // The editor is revealed by its own button, so the cursor should already be in
-                  // it rather than a tab away.
-                  // eslint-disable-next-line jsx-a11y/no-autofocus
-                  autoFocus
-                />
-                {journalError && <p role="alert">{journalError}</p>}
-                <div>
-                  <span>{journal.memory.length}/240</span>
-                  <button type="button" onClick={keep}>
-                    {journal.saved ? 'update memory' : 'press into journal'}
-                  </button>
-                </div>
-              </div>
-            )}
-          </>
-        )}
+        <button
+          type="button"
+          className={styles.flowerPeekClose}
+          onClick={onClose}
+          aria-label="Close flower meaning"
+        >
+          <Mark name="close" />
+        </button>
       </div>
-      <button
-        type="button"
-        className={styles.flowerPeekClose}
-        onClick={onClose}
-        aria-label="Close flower meaning"
-      >
-        ×
-      </button>
     </aside>
   )
 }

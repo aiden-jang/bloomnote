@@ -1,5 +1,7 @@
 // Turning those pictures into a PNG somebody can keep: rasterize, prewarm, save, upload.
 import type { ReactElement } from 'react'
+import { MAX_OG_BYTES } from '../../../../shared/linkPreview'
+import { encodePng } from './previewPng'
 import { keepsakeFilename } from './keepsakeFilename'
 import type { FlowerSpec } from '../garden'
 import {
@@ -18,26 +20,28 @@ import {
 
 export type { GardenDuetImageOpts, GardenImageOpts, GardenImageSaveResult }
 
-async function rasterize(content: ReactElement, w: number, h: number, dpr = 2): Promise<Blob> {
+async function rasterize(
+  content: ReactElement,
+  w: number,
+  h: number,
+  dpr = 2,
+  limit = Infinity,
+): Promise<Blob> {
   const { renderToStaticMarkup } = await import('react-dom/server')
   const svg = renderToStaticMarkup(content)
   const svgUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }))
   try {
-    return await new Promise<Blob>((resolve, reject) => {
-      const img = new Image()
-      img.onload = () => {
-        const canvas = document.createElement('canvas')
-        canvas.width = w * dpr
-        canvas.height = h * dpr
-        const ctx = canvas.getContext('2d')
-        if (!ctx) return reject(new Error('canvas unavailable'))
-        ctx.scale(dpr, dpr)
-        ctx.drawImage(img, 0, 0, w, h)
-        canvas.toBlob((png) => (png ? resolve(png) : reject(new Error('encode failed'))), 'image/png')
-      }
-      img.onerror = () => reject(new Error('svg render failed'))
-      img.src = svgUrl
-    })
+    const img = new Image()
+    img.src = svgUrl
+    await img.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = w * dpr
+    canvas.height = h * dpr
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error('canvas unavailable')
+    ctx.scale(dpr, dpr)
+    ctx.drawImage(img, 0, 0, w, h)
+    return await encodePng(ctx, limit)
   } finally {
     URL.revokeObjectURL(svgUrl)
   }
@@ -63,7 +67,7 @@ function downloadBlob(blob: Blob, filename: string): void {
 let warmed: { key: string; png: Promise<Blob> } | null = null
 
 export function warmKey(opts: GardenImageOpts): string {
-  return JSON.stringify([opts.from, opts.to, opts.flowers])
+  return JSON.stringify([opts.from, opts.to, opts.occasion, opts.flowers])
 }
 
 export function prewarmGardenImage(opts: GardenImageOpts): void {
@@ -156,7 +160,7 @@ export async function uploadOgImage(id: string, opts: GardenImageOpts): Promise<
   try {
     // 1x for the card. 1200x630 is already the declared size, and a 2x PNG is around a megabyte,
     // over the Worker's cap and slower to unfurl than it is prettier.
-    const png = await rasterize(<OgCard {...opts} />, OG_W, OG_H, 1)
+    const png = await rasterize(<OgCard {...opts} />, OG_W, OG_H, 1, MAX_OG_BYTES)
     await fetch(`/api/garden/${id}/og`, {
       method: 'POST',
       headers: { 'content-type': 'image/png' },

@@ -25,7 +25,7 @@ describe('soft clay gifts', () => {
     const svg = render(<ShareImage flowers={[partial]} />)
     expect(svg).toContain('data-clay="dahlia"')
     expect(svg).not.toMatch(/NaN|undefined/)
-    expect(() => new Resvg(svg).render()).not.toThrow()
+    expect(() => new Resvg(svg, { font: { loadSystemFonts: false } }).render()).not.toThrow()
   })
   it('preserves mixed art versions and original replies through portable backups and reads', () => {
     const mixed = {
@@ -67,7 +67,7 @@ describe('soft clay gifts', () => {
       '<svg ',
       '<svg xmlns="http://www.w3.org/2000/svg" ',
     )
-    const pixels = new Resvg(markup).render().pixels
+    const pixels = new Resvg(markup, { font: { loadSystemFonts: false } }).render().pixels
     let opaque = 0
     for (let i = 3; i < pixels.length; i += 4) if (pixels[i]! > 100) opaque++
     expect(opaque).toBeGreaterThan(1800)

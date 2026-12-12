@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 
 const flowers = ['Dahlia', 'Cosmos', 'Sunflower'].map((name, i) => ({
@@ -75,8 +76,11 @@ for (const width of [320, 1440]) {
     }
     await page.getByRole('button', { name: 'a secret for you', exact: true }).click()
     await expect(page.getByText(garden.secret, { exact: true })).toBeVisible()
-    await page.getByText('keep this garden', { exact: true }).click()
-    await expect(page.getByRole('button', { name: 'watch it bloom again', exact: true })).toBeVisible()
+    await page.getByText('Keep this garden', { exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Watch it bloom again', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Save this garden as an image' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Save both gardens as an image' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Print garden', exact: true })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await page.screenshot({ path: test.info().outputPath(`recipient-${width}.png`), fullPage: true })
   })
@@ -155,3 +159,77 @@ for (const width of [320, 390, 1440]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   })
 }
+
+test('a connected garden keeps each note with its flowers and saves the pair', async ({ page }) => {
+  const reply = {
+    from: 'Sam',
+    to: 'Alex',
+    message: 'Next time I will bring bread too.',
+    bouquetNote: 'A little sunshine for the walk home.',
+    flowers: flowers.slice(2),
+    previous: garden,
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => false })
+  })
+  await mockApp(page)
+  await page.route('**/api/garden?*', (route) => route.fulfill({ json: { garden: reply } }))
+  await page.goto('/g/AbCdEf')
+  await page.getByRole('button', { name: 'open the garden', exact: true }).click()
+  const summary = page.locator('summary').filter({ hasText: 'Both gardens' })
+  const notes = page.locator('details').filter({ has: summary }).locator('ol > li')
+  await expect(summary).toBeVisible()
+  await expect(notes).toHaveCount(2)
+  await expect(notes.first()).toBeHidden()
+  await summary.focus()
+  await page.keyboard.press('Enter')
+  await expect(notes.first()).toBeVisible()
+  for (const [i, entry] of [garden, reply].entries()) {
+    const note = notes.nth(i)
+    await expect(note.getByRole('heading')).toHaveText(entry.from + ' to ' + entry.to)
+    await expect(note.getByText(entry.message, { exact: true })).toBeVisible()
+    await expect(note.locator('[data-clay]')).toHaveCount(entry.flowers.length)
+  }
+  await page.getByText('Keep this garden', { exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Save this garden as an image' })).toBeVisible()
+  const pair = page.getByRole('button', { name: 'Save both gardens as an image' })
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(pair).toBeVisible()
+    await expect(pair.locator('[data-clay]')).toHaveCount(garden.flowers.length + reply.flowers.length)
+    const first = (await notes.first().boundingBox())!
+    const last = (await notes.last().boundingBox())!
+    if (width > 800) {
+      expect(last.x).toBeGreaterThanOrEqual(first.x + first.width - 1)
+      expect(last.y).toBeCloseTo(first.y, 0)
+    } else {
+      expect(last.y).toBeGreaterThanOrEqual(first.y + first.height - 1)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+  const download = page.waitForEvent('download')
+  await pair.click()
+  const file = await download
+  expect(file.suggestedFilename()).toMatch(/^bloomnote-duet-alex-.*\.png$/)
+  const png = await readFile(await file.path())
+  expect(png.toString('ascii', 1, 4)).toBe('PNG')
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([2160, 2160])
+
+  await page.getByRole('link', { name: 'grow Sam a garden', exact: true }).click()
+  const context = page.getByRole('complementary', { name: 'replying to Sam', exact: true })
+  await expect(context.getByText(reply.message, { exact: true })).toBeVisible()
+  await expect(context.getByText(reply.bouquetNote)).toBeHidden()
+  await context.getByText('Why these flowers').click()
+  await expect(context.getByText(reply.bouquetNote)).toBeVisible()
+  const recipient = page.getByLabel('to', { exact: true })
+  await expect(recipient).toHaveValue('Sam')
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    const original = (await context.boundingBox())!
+    const address = (await recipient.boundingBox())!
+    if (width > 800) expect(original.x + original.width).toBeLessThanOrEqual(address.x)
+    else expect(original.y + original.height).toBeLessThanOrEqual(address.y)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+})

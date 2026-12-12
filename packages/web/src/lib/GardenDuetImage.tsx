@@ -2,6 +2,9 @@ import { drawableFlower, type GardenData } from '../garden'
 import { clipText } from './graphemes'
 import FlowerSVG, { flowerExportHeight } from '../components/FlowerSVG'
 import { W, H, Soil, SoilDefs } from './imageCardPrimitives'
+import { Bee, Brand, Grove, Paper, Sprig, Words, fitCaption } from './KeepsakePaper'
+import { occasionTone } from './occasions'
+
 export interface GardenDuetImageOpts {
   previous: GardenData
   current: GardenData
@@ -73,7 +76,64 @@ function DuetBouquet({ garden, x, indexOffset }: { garden: GardenData; x: number
   )
 }
 
+function MeadowPair({ garden, x }: { garden: GardenData; x: number }) {
+  const from = clipText(garden.from, 16)
+  const to = clipText(garden.to ?? '', 16)
+  const label = from && to ? from + ' to ' + to : duetLabel(garden)
+  const size = fitCaption(label, 42, 420)
+  return (
+    <>
+      <Grove flowers={garden.flowers} x={x} setting="pair" />
+      <Words x={x} y={905} size={size} tracking={-size * 0.038}>
+        {from && to ? (
+          <>
+            {from}{' '}
+            <tspan fontStyle="italic" fill="#486550">
+              to
+            </tspan>{' '}
+            {to}
+          </>
+        ) : (
+          label
+        )}
+      </Words>
+    </>
+  )
+}
+
 export function GardenDuetImage({ previous, current }: GardenDuetImageOpts) {
+  const pair = [previous, current]
+  if (pair.some((garden) => garden.flowers.some((flower) => flower.artVersion === 3))) {
+    const bee = pair.every((garden) => occasionTone(garden.occasion) !== 'sensitive')
+    return (
+      <Paper>
+        <Brand y={125} m={0.91} />
+        <Words y={255} size={81} tracking={-4}>
+          Two gardens,
+        </Words>
+        <Words y={347} size={91} italic tracking={-4}>
+          one little story.
+        </Words>
+        {bee && (
+          <>
+            <path
+              d="M365 493C390 394 503 398 536 471S446 515 493 468 589 442 609 469"
+              stroke="#945d4a"
+              strokeDasharray="3 10"
+              strokeLinecap="round"
+              strokeWidth="2.3"
+              fill="none"
+              opacity=".82"
+            />
+            <Bee x={649} y={471} />
+          </>
+        )}
+        <MeadowPair garden={previous} x={292} />
+        <MeadowPair garden={current} x={781} />
+        <Sprig y={976} />
+      </Paper>
+    )
+  }
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
       <defs>

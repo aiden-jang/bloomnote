@@ -96,6 +96,16 @@
   font-size: 12px;
   line-height: 1.4;
 }
+@media screen and (min-width: 801px) {
+  .replying {
+    grid-template-rows: auto 1fr;
+    row-gap: 30px;
+  }
+  .replying .workspace {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+}
 @media (max-width: 800px) {
   .studio {
     margin-top: 24px;
