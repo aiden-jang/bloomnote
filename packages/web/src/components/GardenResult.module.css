@@ -1,15 +1,24 @@
 .shareCard,
 .designingPanel {
   width: 100%;
-  max-width: 640px;
-  margin: 18px auto 0;
+  margin-inline: auto;
   min-width: 0;
   view-transition-name: garden-result;
 }
+.shareCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px 58px;
+  max-width: 1080px;
+  align-items: start;
+}
+.designingPanel {
+  max-width: 760px;
+  text-align: center;
+}
 .shareTitle {
-  min-height: 2.28em;
-  font: 400 46px/1.14 var(--serif);
-  letter-spacing: -0.03em;
+  font: 400 54px/1.1 var(--serif);
+  letter-spacing: -0.045em;
   overflow-wrap: anywhere;
 }
 .shareCard[data-result-entrance='true'],
@@ -44,44 +53,51 @@
   }
 }
 .shareTitle em {
-  display: block;
   color: var(--green-deep);
-  font-weight: 400;
+  font-style: normal;
 }
 .scheduleConfirm {
-  margin-top: 14px;
   max-width: 52ch;
+  overflow-wrap: anywhere;
   color: var(--text-mid);
   font-size: 14px;
   line-height: 1.6;
 }
 .garden {
-  margin: 20px 0 26px;
+  margin: 50px 0 28px;
   width: 100%;
   min-width: 0;
 }
 .recipientPreview {
   min-width: 0;
-  margin: 18px 0 24px;
-  padding: 12px;
-  border: 1px solid var(--letter-line);
-  border-radius: 18px;
-  background: var(--letter-ground);
+  padding: 22px 16px;
+  border: 1px solid #d1dacb;
+  border-radius: 22px;
+  background: #f3f5ed;
+  box-shadow: inset 0 1px #ffffffaa;
 }
-.paper,
-.growingNote {
-  position: relative;
-  padding: 24px 28px;
-  border: 1px solid var(--letter-line);
-  border-radius: 10px;
-  background: var(--letter-paper);
-  box-shadow: 0 10px 28px -24px #294b3a60;
+.paper {
+  min-width: 0;
+  margin-top: 10px;
+}
+@media screen and (min-width: 801px) {
+  .shareCard {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    /* Let the last track absorb the extra height when the sender opens the gift. */
+    grid-template-rows: auto auto auto 1fr;
+  }
+  .shareCard > * {
+    grid-column: 2;
+  }
+  .shareCard > .recipientPreview {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+  }
 }
 .urlBox {
   display: grid;
-  gap: 8px;
+  gap: 9px;
   min-width: 0;
-  margin-top: 16px;
   color: var(--text-mid);
 }
 .urlLabel,
@@ -92,22 +108,23 @@
   width: 100%;
   min-width: 0;
   min-height: 46px;
-  padding: 10px 12px;
-  border: 1px solid var(--letter-line);
+  padding: 12px;
+  border: 1px solid #c5d0bd;
   border-radius: 8px;
-  background: transparent;
+  background: #fffdf899;
   color: var(--green-deep);
-  font: 400 16px/1.5 var(--sans);
+  font: 400 14px/1.5 var(--sans);
 }
 .shareActions {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   margin-top: 16px;
 }
 .shareActionsPrimary {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  margin-bottom: 18px;
 }
 .shareActionsPrimary > button {
   flex: 1 1 140px;
@@ -122,7 +139,7 @@
   max-width: 100%;
   padding: 12px 18px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 999px;
   background: var(--green-deep);
   color: var(--letter-paper);
   font: 500 14px/1.5 var(--sans);
@@ -193,49 +210,69 @@
 .designingRow {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: 24px;
   color: var(--text-mid);
   font-size: 14px;
 }
 .growingAside {
   margin-top: 20px;
   color: var(--text-mid);
-  font: italic 400 21px/1.5 var(--serif);
+  font: italic 400 20px/1.5 var(--serif);
 }
 .cancelBtn {
   margin-top: 12px;
 }
 .growingNote {
-  margin: 24px 0 0;
+  max-width: 560px;
+  margin: 28px auto 0;
+  padding: 28px 32px;
+  border: 1px solid var(--letter-line);
+  border-radius: 10px;
+  background: var(--letter-paper);
+  box-shadow: 0 15px 35px -25px #3b533748;
   color: var(--green-deep);
-  font: 400 24px/1.55 var(--serif);
+  font: 400 23px/1.55 var(--serif);
+  text-align: left;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 .fullRevealPreview {
   display: flex;
   width: fit-content;
-  margin: 8px auto 0;
+  margin-top: 8px;
   font-size: 13px;
 }
-@media (max-width: 600px) {
-  .shareCard,
-  .designingPanel {
-    margin-top: 16px;
-  }
+@media (max-width: 800px) {
   .shareTitle {
-    font-size: 38px;
+    font-size: 40px;
+    line-height: 1.12;
   }
-  .paper,
+  .designingPanel .shareTitle {
+    max-width: 300px;
+    margin-inline: auto;
+  }
+  .garden {
+    margin: 32px 0 20px;
+  }
+  .paper {
+    margin-top: 0;
+  }
+  .urlText {
+    font-size: 16px;
+  }
   .growingNote {
-    padding: 20px;
+    padding: 22px;
+    font-size: 22px;
   }
   .shareMore {
     gap: 8px 12px;
   }
   .recipientPreview {
-    padding: 6px;
+    margin-top: 8px;
+    padding: 12px 8px;
+    border-radius: 18px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -252,7 +289,8 @@
   }
 }
 @media print {
-  .paper {
+  .growingNote,
+  .recipientPreview {
     box-shadow: none;
   }
   .shareActions,

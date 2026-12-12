@@ -47,11 +47,11 @@ export default function ShareCard({
   return (
     <div className={styles.shareCard} data-result-entrance={!supportsViewTransition()}>
       <h2 className={styles.shareTitle} ref={headingRef} tabIndex={-1}>
-        {recipient ? `${recipient}’s garden` : 'Your garden'}
-        <em> {unlockAt ? 'opens later' : 'is ready'}</em>
+        {recipient ? `${recipient}’s garden` : 'Your garden'} <br />
+        {unlockAt ? 'opens later.' : 'is ready.'}
       </h2>
       <p className={styles.scheduleConfirm}>
-        Share the link with {recipient.trim() || 'your person'} when you’re ready.
+        Share the link with {recipient || 'your person'} when you’re ready.
       </p>
       {unlockAt && (
         <p className={styles.scheduleConfirm}>

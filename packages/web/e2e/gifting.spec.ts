@@ -69,7 +69,12 @@ for (const width of [320, 1440]) {
     await write(page)
     await page.getByRole('button', { name: /^grow .+ garden$/i }).click()
     const preview = page.getByRole('region', { name: 'Recipient preview', exact: true })
-    await expect(page.getByRole('heading', { name: 'Alexandria Charlotte’s garden is ready' })).toBeFocused()
+    const ready = page.getByRole('heading', { name: 'Alexandria Charlotte’s garden is ready.', exact: true })
+    await expect(ready).toBeFocused()
+    const gift = (await preview.boundingBox())!
+    const copy = (await page.getByRole('button', { name: 'copy link', exact: true }).boundingBox())!
+    if (width > 800) expect(gift.x + gift.width).toBeLessThan(copy.x)
+    else expect(gift.y + gift.height).toBeLessThan(copy.y)
     const open = preview.getByRole('button', { name: 'preview the opening', exact: true })
     await expect(open).toContainText('for Alexandria Charlotte')
     await expect(open).toContainText('from Alex & Bea')
@@ -206,7 +211,10 @@ for (const mode of ['normal motion', 'no view transitions', 'reduced motion']) {
       })
       await expect(page.getByRole('button', { name: 'copy link', exact: true })).toHaveCount(0)
       finish()
-      const ready = page.getByRole('heading', { name: 'Alexandria Charlotte’s garden is ready', exact: true })
+      const ready = page.getByRole('heading', {
+        name: 'Alexandria Charlotte’s garden is ready.',
+        exact: true,
+      })
       await expect(ready).toBeFocused()
       await expect.poll(() => page.evaluate(() => 'resultEntrance' in window)).toBe(true)
       const entrance = await page.evaluate(

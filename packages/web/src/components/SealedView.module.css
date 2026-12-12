@@ -7,15 +7,15 @@
   padding: 0 var(--folio-gutter) 40px;
 }
 .body {
-  max-width: 586px;
-  margin: 26px auto 0;
+  max-width: 880px;
+  margin: 44px auto 0;
 }
 .topLabel {
   margin-bottom: 28px;
 }
 .title {
-  font: 400 46px/1.14 var(--serif);
-  letter-spacing: -0.03em;
+  font: 400 60px/1.14 var(--serif);
+  letter-spacing: -0.04em;
 }
 .fromText {
   margin-top: 14px;
@@ -24,33 +24,23 @@
   overflow-wrap: anywhere;
 }
 .paper {
-  position: relative;
-  padding: 32px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  column-gap: 36px;
+  padding: 42px;
   border: 1px solid var(--letter-line);
-  border-radius: 12px;
-  background: var(--letter-paper);
-  box-shadow: 0 12px 28px -20px #294b3a80;
+  border-radius: 20px;
+  background: #fffdf8a6;
+  box-shadow: 0 22px 50px -38px #3b533744;
   text-align: center;
-}
-.paper::after {
-  content: none;
-  position: absolute;
-  inset: auto 10px -5px;
-  height: 5px;
-  background: var(--letter-line);
 }
 .plot {
   width: 100%;
-  max-width: 280px;
+  max-width: 340px;
   aspect-ratio: 3 / 2;
-  margin: 20px auto 28px;
 }
-.envelope {
-  width: 100%;
-  height: 100%;
-  animation: breathe 4s ease-in-out infinite;
-}
-.envelope > svg {
+.plot > svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -67,9 +57,12 @@
   margin-top: 20px;
   color: var(--text-mid);
   font-size: 14px;
+  line-height: 1.6;
 }
 .countdown {
-  margin: 24px 0 28px;
+  margin-block: 20px;
+  padding-block: 22px;
+  border-block: 1px solid var(--letter-line);
 }
 .opensLabel {
   margin-bottom: 10px;
@@ -88,7 +81,7 @@
   gap: 4px;
 }
 .opensRelative strong {
-  font: 400 40px/1.2 var(--serif);
+  font: 400 44px/1.2 var(--serif);
   font-variant-numeric: tabular-nums;
 }
 .opensRelative small,
@@ -161,42 +154,36 @@
   color: var(--text-mid);
   font-size: 12px;
 }
-@keyframes breathe {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-0.4deg);
+@media (max-width: 800px) {
+  .body {
+    margin-top: 24px;
   }
-  50% {
-    transform: translateY(-4px) rotate(0.4deg);
+  .title {
+    font-size: 43px;
+  }
+  .paper {
+    display: block;
+    padding: 26px 22px;
+    border-radius: 18px;
+  }
+  .plot {
+    max-width: 210px;
+    margin: 10px auto 24px;
+  }
+  .opensRelative strong {
+    font-size: 36px;
   }
 }
 @media (max-width: 600px) {
   .wrap {
     padding-inline: 18px;
   }
-  .body {
-    margin-top: 22px;
-  }
-  .title {
-    font-size: 38px;
-  }
-  .paper {
-    padding: 26px 24px;
-  }
-  .opensRelative strong {
-    font-size: 34px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .envelope {
-    animation: none;
-  }
 }
 @media print {
   .paper {
+    display: block;
     box-shadow: none;
   }
-  .paper::after,
   .plot,
   .countdown,
   .hint,

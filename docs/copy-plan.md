@@ -83,7 +83,8 @@ Owners: `packages/web/src/components/ComposerFrame.tsx`, `packages/web/src/compo
 | Draft removal                     | clear draft                                                 |
 | Draft removal feedback            | Draft cleared.                                              |
 | Draft recovery                    | undo                                                        |
-| Example specimen label            | example garden                                              |
+| Example specimen label            | A garden, grown from a note.                                |
+| Example carousel heading          | A few ways to begin                                         |
 | Generated specimen label          | your garden                                                 |
 | Ordinary preview caption          | No vase required.                                           |
 | Sensitive/unknown preview caption | A garden for your note.                                     |
@@ -291,10 +292,10 @@ Owners: `packages/web/src/components/GrowFeedback.tsx`, `packages/web/src/compon
 | Saving a link                   | saving the garden…                                                                  |
 | Regrowing                       | choosing different flowers…                                                         |
 | Cancel action                   | cancel                                                                              |
-| Ready with recipient            | {name}’s garden is ready                                                            |
-| Ready without recipient         | ready to send                                                                       |
-| Scheduled ready state           | {name}’s garden opens later                                                         |
-| Scheduled ready fallback        | your garden opens later                                                             |
+| Ready with recipient            | {name}’s garden is ready.                                                           |
+| Ready without recipient         | Your garden is ready.                                                               |
+| Scheduled ready state           | {name}’s garden opens later.                                                        |
+| Scheduled ready fallback        | Your garden opens later.                                                            |
 | Delivery explanation            | Nothing has been sent. Share the link with {name or your person} when you’re ready. |
 | Regrow action                   | different flowers                                                                   |
 | New composition                 | make another                                                                        |

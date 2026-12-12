@@ -40,9 +40,22 @@ test('a large library keeps every response and search result without mounting ev
     .locator('ul > li')
     .filter({ has: page.getByRole('button', { name: /^Share garden for/ }) })
   await expect(cards).toHaveCount(24)
-  await expect(page.getByRole('complementary', { name: 'What came back from your gardens' })).toContainText(
-    '99',
-  )
+  const impact = page.getByRole('complementary', { name: 'What came back from your gardens' })
+  await expect(impact).toContainText('99')
+  const header = page.locator('header').filter({ has: page.getByRole('button', { name: 'sign out' }) })
+  const gardensLink = header.getByRole('link', { name: 'your gardens', exact: true })
+  await expect(gardensLink).toHaveCount(1)
+  await expect(gardensLink).toHaveAttribute('href', '/mine')
+  await page.evaluate(() => document.fonts.ready)
+  const columns = await cards.evaluateAll((items) => {
+    const tops = items.map((card) => card.getBoundingClientRect().top)
+    return tops.filter((top) => top === tops[0]).length
+  })
+  expect(columns).toBe(page.viewportSize()!.width > 800 ? 3 : 1)
+  const last = (await cards.last().boundingBox())!
+  expect((await impact.boundingBox())!.y).toBeGreaterThan(last.y + last.height)
+  const backup = page.getByText('backup & restore', { exact: true })
+  expect((await backup.boundingBox())!.y).toBeGreaterThan(last.y + last.height)
   expect(batches.flat()).toHaveLength(180)
   expect(batches.every((batch) => batch.length <= 40)).toBe(true)
   await page.getByRole('button', { name: /show more gardens/ }).click()

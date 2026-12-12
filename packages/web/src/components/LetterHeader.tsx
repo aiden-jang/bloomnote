@@ -14,8 +14,8 @@ export default function LetterHeader({ brandHeading = false }: { brandHeading?: 
         <BloomBrand />
       )}
       <div className={styles.controls}>
-        <AuthNav inline />
-        <SoundToggle inline />
+        <AuthNav />
+        <SoundToggle />
       </div>
     </header>
   )

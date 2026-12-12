@@ -26,36 +26,34 @@ export default function ComposerFrame({
     <div className={styles.wrap} data-letter-page="writing">
       <LetterHeader brandHeading />
       <div className={`${styles.studio} ${writing ? styles.writing : ''}`}>
-        <div className={styles.workspace}>
-          {intro && (
-            <div className={styles.intro}>
-              <div className={styles.introCopy}>
-                <h2 className={styles.headline}>
-                  A note.
-                  <br />
-                  <em>With flowers.</em>
-                </h2>
-                <p className={styles.subtitle}>{intro}</p>
-              </div>
-              {demo && (
-                <aside className={styles.specimen} aria-label="Garden preview">
-                  <div className={styles.flowers} aria-hidden="true">
-                    {flowers.slice(0, 4).map((flower, index) => (
-                      <span key={`${flower.name}-${index}`}>
-                        <FlowerSVG flower={flower} index={index} bloomed staticRender />
-                      </span>
-                    ))}
-                  </div>
-                  <p className={styles.specimenLabel}>example garden</p>
-                  <p className={styles.caption}>
-                    {occasionTone(occasion) === 'ordinary' ? 'No vase required.' : 'A garden for your note.'}
-                  </p>
-                </aside>
-              )}
+        {intro && (
+          <div className={styles.intro}>
+            <div className={styles.introCopy}>
+              <h2 className={styles.headline}>
+                A note.
+                <br />
+                With flowers.
+              </h2>
+              <p className={styles.subtitle}>{intro}</p>
             </div>
-          )}
-          {children}
-        </div>
+            {demo && (
+              <aside className={styles.specimen} aria-label="Garden preview">
+                <div className={styles.flowers} aria-hidden="true">
+                  {flowers.slice(0, 4).map((flower, index) => (
+                    <span key={`${flower.name}-${index}`}>
+                      <FlowerSVG flower={flower} index={index} bloomed staticRender />
+                    </span>
+                  ))}
+                </div>
+                <p className={styles.specimenLabel}>A garden, grown from a note.</p>
+                <p className={styles.caption}>
+                  {occasionTone(occasion) === 'ordinary' ? 'No vase required.' : 'A garden for your note.'}
+                </p>
+              </aside>
+            )}
+          </div>
+        )}
+        <div className={styles.workspace}>{children}</div>
       </div>
       {footer}
     </div>

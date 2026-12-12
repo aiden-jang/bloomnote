@@ -5,10 +5,11 @@ controls and restrained sage surroundings. Flower color carries the blush, lilac
 Fraunces carries expressive headings, notes and signatures; DM Sans carries
 controls. Sender-written notes remain distinct from generated flower meanings.
 
-Letter garden is a single-column writing desk. The greeting puts the recipient above the note;
-the optional sender name sits below it as a signature. A paper sheet holds these fields and the
+On desktop, the introduction and flowers sit to the left of the writing sheet. At 800px
+and below, they form a compact row above it. The greeting puts the recipient above the note.
+The optional sender name sits below it as a signature. A paper sheet holds these fields and the
 secret-note disclosure. Editable fields stay at least 16px on phones, and the note remains inside
-the opening viewport. The empty letter uses a shorter writing area with compact paper spacing. The writing headline pairs upright text with a blush italic line.
+the opening viewport. Both lines of the headline use upright Fraunces.
 
 Occasion, mood, scheduling and the garden forecast remain available below the sheet. The forecast
 is a disclosure so it does not compete with writing or sending. The main action explains that
@@ -17,14 +18,14 @@ retain their existing focus behavior. Writing has one described hint: an empty, 
 the time-of-day invitation; focus or entered words show the occasion-aware helper. The character
 count stays alongside it, and both suggestion controls retain generous touch targets.
 
-Examples show real flowers on an empty desk. A compact, labeled specimen sits beside the introduction
-using static versions of the existing full-plant art; beginning a draft removes it. Generated and recipient
-gardens retain their live meadow. Generation shows the live growing garden and
-Cancel action, followed by the sender's note on paper. The finished composer presents an addressed
-ivory packet with a clay flower sticker and small specimens of the chosen flowers. Its inline preview
-reuses the recipient view: opening reveals the saved garden, original note, optional secret and
-meanings. A rewrap action restores focus to the packet. The ready heading receives focus after
-generation. The growing and ready headings share a two-line space, and focus changes without
+The empty desk shows sample flowers drawn with the same artwork as the garden. The sample
+disappears when a draft begins. While the garden grows, the live meadow and Cancel button
+appear above the sender's note on paper. The finished composer presents an addressed
+ivory packet with a clay flower sticker and small specimens of the chosen flowers. On desktop
+the packet sits beside the sharing controls. On phones it appears above them. Its inline
+preview reuses the recipient view. Opening it reveals the saved garden, original note, optional
+secret and meanings. A rewrap action restores focus to the packet. The ready heading receives focus after
+generation. The growing and ready headings begin at the same height. Focus changes without
 scrolling an already visible heading. The result panel crossfades in place, with a short entrance
 fade where view transitions are unavailable and an immediate handoff under reduced motion.
 Primary sharing sits above the selectable garden link. Image saving, different
@@ -35,8 +36,9 @@ The sender preview does not record recipient visits, received-library entries, r
 journal edits. The sender's scheduled-gift screen displays its saved opening time with year and timezone;
 the sender can preview the future opening without changing when the actual recipient link opens.
 
-Recipient pages place a wider open meadow above a centered letter. The garden has a soft atmospheric
-ground and a thin baseline instead of a boxed soil bed. Flower geometry and growth, sway, bee,
+On desktop the open meadow sits to the left of the letter, with flower meanings below
+the meadow. On phones the garden leads, followed by the letter and meanings. The garden has
+a soft atmospheric ground and a thin baseline. Flower geometry and growth, sway, bee,
 watering, mood and time-of-day behavior remain in the live scene. Reduced motion and keyboard
 focus remain available. Flower tools and their journal editor open in paper panels below the
 meadow. Flower details and journal entries use static full-plant art. Device storage, voice
@@ -50,18 +52,21 @@ Replying and sharing follow a quiet rule below the letter, with a filled main ac
 replaying, the flower journal and voice memories. Flower meanings and reply history remain below.
 
 Normal routes share the in-flow letter header with the wordmark, account controls and sound.
+Desktop navigation links to writing and the garden library. On phones the wordmark returns
+to writing and signed-in visitors keep a direct link to their gardens.
 Controls wrap on narrow screens and long account names stay bounded. Shared wordmarks return
 home. The crash page uses a static wordmark because the failed tree includes the account provider.
 
-The garden library uses two columns on wide screens and one on phones. Ivory paper cards place
+The garden library uses three columns on wide screens and one on phones. Ivory paper cards place
 static, color-based full-plant silhouettes above recipient names and quiet action rows. These
-previews use the list's color summaries without fetching complete gardens. Backup and restore is
-reachable before the list. Empty sent, received and device-only libraries share the existing
-potted-seedling art, while retaining their own copy and actions. Empty libraries do not mount a
-garden scene.
+previews use the list's color summaries without fetching complete gardens. Search and sorting
+precede the list. Recaps, backup and restore follow the gardens in reading and keyboard order.
+Empty sent, received and device-only libraries share the potted seedling. Each has its own
+copy and actions. Empty libraries do not mount a garden scene.
 
-Scheduled gardens place a sealed envelope on paper, with the exact local opening date including
-the year, a countdown showing at most two units and calendar reminders. Legal pages share the
+On wide screens the sealed envelope sits beside the exact local opening date, countdown
+and calendar reminders. On phones the opening information follows the envelope. The
+date includes the year and the countdown shows at most two units. Legal pages share the
 letter header and pair a contents column with readable text on wide screens; they stack on
 phones. Their legal prose remains unchanged.
 

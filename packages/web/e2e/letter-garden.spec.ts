@@ -61,7 +61,12 @@ for (const width of [320, 1440]) {
     const scene = page.locator('[class*="scene"]').first()
     const plot = (await scene.boundingBox())!
     const letter = (await note.boundingBox())!
-    expect(letter.y).toBeGreaterThan(plot.y + plot.height)
+    if (width > 800) {
+      expect(letter.x).toBeGreaterThan(plot.x + plot.width)
+      expect(letter.y).toBeLessThan(plot.y + plot.height)
+    } else {
+      expect(letter.y).toBeGreaterThan(plot.y + plot.height)
+    }
     await expect(scene).toHaveCSS('border-top-width', '0px')
     for (const flower of await page.getByRole('button', { name: /^(Dahlia|Cosmos|Sunflower):/ }).all()) {
       const box = (await flower.boundingBox())!
@@ -104,9 +109,7 @@ for (const width of [320, 1440]) {
 }
 
 for (const width of [320, 390, 1440]) {
-  test(`the compact desk keeps the example above writing and gives one hint at ${width}px`, async ({
-    page,
-  }) => {
+  test(`the desk fits the garden preview and writing area with one hint at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await mockApp(page)
@@ -118,8 +121,22 @@ for (const width of [320, 390, 1440]) {
     const hint = page.locator('#note-hint')
     const previewBox = (await preview.boundingBox())!
     const toBox = (await recipient.boundingBox())!
-    expect(previewBox.y + previewBox.height).toBeLessThanOrEqual(toBox.y)
-    expect((await note.boundingBox())!.height).toBeLessThanOrEqual(width <= 600 ? 160 : 180)
+    const signIn = page.getByRole('button', { name: 'sign in', exact: true })
+    await expect(signIn).toBeVisible()
+    await expect(signIn).toHaveCSS('white-space', 'nowrap')
+    const navigation = page.getByRole('navigation', { name: 'Bloomnote', exact: true })
+    if (width > 800) {
+      await expect(navigation.getByRole('link', { name: 'write a note' })).toHaveAttribute('href', '/')
+      await expect(navigation.getByRole('link', { name: 'your gardens' })).toHaveAttribute('href', '/mine')
+      expect(previewBox.x + previewBox.width).toBeLessThan(toBox.x)
+    } else {
+      await expect(navigation).toBeHidden()
+      expect(previewBox.y + previewBox.height).toBeLessThanOrEqual(toBox.y)
+    }
+    const noteBox = (await note.boundingBox())!
+    expect(noteBox.y).toBeGreaterThan(0)
+    expect(noteBox.y + noteBox.height).toBeLessThanOrEqual(page.viewportSize()!.height)
+    expect(noteBox.height).toBeLessThanOrEqual(width <= 600 ? 160 : 180)
     await expect(hint).toHaveCount(1)
     const invitation = await hint.innerText()
     await note.focus()

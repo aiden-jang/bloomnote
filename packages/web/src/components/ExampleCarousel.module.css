@@ -16,9 +16,8 @@
 .collapsed {
   grid-template-rows: 0fr;
   opacity: 0;
-  /* The carousel sits between two of the composer's 1.25rem flex gaps. At zero height both gaps
-     remain, so the folded state still costs 2.5rem unless one is cancelled. */
-  margin-bottom: -1.25rem;
+  /* Even at zero height the carousel contributes an extra gap before Clear draft. */
+  margin-bottom: calc(-1 * var(--writing-gap));
   /* Drop the example buttons out of the tab order once folded, delayed so the flip to hidden does
      not cut the fold animation short. */
   visibility: hidden;
@@ -38,27 +37,22 @@
 .wrap {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin: 8px 0 4px;
+  gap: 10px;
+  margin-bottom: 4px;
 }
 
 .heading {
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 13px;
   color: var(--text-mid);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  padding-left: 2px;
 }
 
 /* Scrollbar hidden visually, but the container stays keyboard- and pointer-scrollable. */
 .list {
   list-style: none;
   margin: 0;
-  padding: 6px 2px 16px;
+  padding: 2px 2px 16px;
   display: flex;
-  flex-direction: row;
-  gap: 10px;
+  gap: 12px;
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
@@ -81,11 +75,11 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  width: 158px;
-  padding: 12px 14px 14px;
-  background: var(--cream);
-  border: 1px solid var(--green-pale);
+  gap: 12px;
+  width: 180px;
+  padding: 14px;
+  background: #ffffff4d;
+  border: 1px solid #d1dacb;
   border-radius: 12px;
   cursor: pointer;
   font-family: inherit;
@@ -97,8 +91,8 @@
 }
 
 .cardActive {
-  border-color: var(--green-light);
-  box-shadow: 0 0 0 3px rgba(74, 124, 63, 0.1);
+  border-color: #8b9e82;
+  background: #fffdf88c;
 }
 
 .card:hover {
@@ -113,7 +107,7 @@
 
 .card:focus-visible {
   outline: 2px solid var(--green-mid);
-  outline-offset: 2px;
+  outline-offset: 0;
 }
 
 .miniGarden {
@@ -170,7 +164,7 @@
 
 .snippet {
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.55;
   color: var(--text-mid);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -193,9 +187,8 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 800px) {
   .card {
-    width: 70vw;
-    max-width: 240px;
+    width: 164px;
   }
 }

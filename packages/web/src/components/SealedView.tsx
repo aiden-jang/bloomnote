@@ -110,69 +110,69 @@ export default function SealedView({ gardenId, from, to, unlockAt, onUnlock }: P
 
         <section className={styles.paper}>
           <div className={styles.plot} aria-hidden>
-            <div className={styles.envelope}>
-              <GiftPacketArt />
-            </div>
+            <GiftPacketArt />
           </div>
-          <h2 className={styles.greeting}>
-            For {to || 'you'},<br />
-            <em>a little later.</em>
-          </h2>
-          <p className={styles.opensExact}>{formatExact(unlockDate)}</p>
-          <div className={styles.countdown}>
-            <p className={styles.opensLabel}>opens in</p>
-            <div className={styles.opensRelative} role="timer" aria-label="Time until garden opens">
-              {formatRemaining(remaining)
-                .split(' ')
-                .map((part) => {
-                  const unit = part.slice(-1)
-                  const label = (
-                    { d: 'days', h: 'hours', m: 'minutes', s: 'seconds' } as Record<string, string>
-                  )[unit]
-                  if (!label) return <span key={part}>{part}</span>
-                  const value = Number(part.slice(0, -1))
-                  return (
-                    <span key={unit}>
-                      <strong>{value.toLocaleString()}</strong>
-                      <small>{value === 1 ? label.slice(0, -1) : label}</small>
-                    </span>
-                  )
-                })}
+          <div>
+            <h2 className={styles.greeting}>
+              For {to || 'you'},<br />
+              <em>a little later.</em>
+            </h2>
+            <p className={styles.opensExact}>{formatExact(unlockDate)}</p>
+            <div className={styles.countdown}>
+              <p className={styles.opensLabel}>opens in</p>
+              <div className={styles.opensRelative} role="timer" aria-label="Time until garden opens">
+                {formatRemaining(remaining)
+                  .split(' ')
+                  .map((part) => {
+                    const unit = part.slice(-1)
+                    const label = (
+                      { d: 'days', h: 'hours', m: 'minutes', s: 'seconds' } as Record<string, string>
+                    )[unit]
+                    if (!label) return <span key={part}>{part}</span>
+                    const value = Number(part.slice(0, -1))
+                    return (
+                      <span key={unit}>
+                        <strong>{value.toLocaleString()}</strong>
+                        <small>{value === 1 ? label.slice(0, -1) : label}</small>
+                      </span>
+                    )
+                  })}
+              </div>
             </div>
+            <p className={styles.hint}>Come back when it opens.</p>
+            <details className={styles.reminderMenu}>
+              <summary>add a reminder</summary>
+              <div className={styles.reminderOptions}>
+                <a
+                  href={googleCalendarUrl}
+                  target="_blank"
+                  aria-describedby="external-link-hint"
+                  rel="noreferrer"
+                >
+                  <span>Google Calendar</span>
+                  <span aria-hidden>↗</span>
+                </a>
+                <a
+                  href={outlookCalendarUrl}
+                  target="_blank"
+                  aria-describedby="external-link-hint"
+                  rel="noreferrer"
+                >
+                  <span>Outlook Calendar</span>
+                  <span aria-hidden>↗</span>
+                </a>
+                <button type="button" onClick={addToCalendar} disabled={calendarSaved}>
+                  <span>{calendarSaved ? 'calendar file ready' : 'Apple Calendar / other'}</span>
+                  <span aria-hidden>↓</span>
+                </button>
+              </div>
+            </details>
+            {calendarSaved && (
+              <span className={styles.calendarHint} role="status">
+                Open the downloaded file to add its 15-minute reminder.
+              </span>
+            )}
           </div>
-          <p className={styles.hint}>Come back when it opens.</p>
-          <details className={styles.reminderMenu}>
-            <summary>add a reminder</summary>
-            <div className={styles.reminderOptions}>
-              <a
-                href={googleCalendarUrl}
-                target="_blank"
-                aria-describedby="external-link-hint"
-                rel="noreferrer"
-              >
-                <span>Google Calendar</span>
-                <span aria-hidden>↗</span>
-              </a>
-              <a
-                href={outlookCalendarUrl}
-                target="_blank"
-                aria-describedby="external-link-hint"
-                rel="noreferrer"
-              >
-                <span>Outlook Calendar</span>
-                <span aria-hidden>↗</span>
-              </a>
-              <button type="button" onClick={addToCalendar} disabled={calendarSaved}>
-                <span>{calendarSaved ? 'calendar file ready' : 'Apple Calendar / other'}</span>
-                <span aria-hidden>↓</span>
-              </button>
-            </div>
-          </details>
-          {calendarSaved && (
-            <span className={styles.calendarHint} role="status">
-              Open the downloaded file to add its 15-minute reminder.
-            </span>
-          )}
         </section>
       </div>
     </div>

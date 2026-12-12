@@ -62,7 +62,10 @@ test('garden library filters survive opening a garden and going back', async ({ 
   await page.goto('/mine?q=soup&sort=oldest&pinned=1')
   await expect(page.getByRole('searchbox')).toHaveValue('soup')
   await expect(page.getByLabel('Sort gardens')).toHaveValue('oldest')
-  await page.getByRole('link', { name: 'write a note', exact: true }).click()
+  const libraryHeader = page
+    .locator('header')
+    .filter({ has: page.getByRole('heading', { name: 'Your gardens.' }) })
+  await libraryHeader.getByRole('link', { name: 'write a note', exact: true }).click()
   await page.goBack()
   await expect(page.getByRole('searchbox')).toHaveValue('soup')
   await expect(page.getByLabel('Sort gardens')).toHaveValue('oldest')

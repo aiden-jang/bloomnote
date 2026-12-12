@@ -1,57 +1,25 @@
 .toggle {
-  position: fixed;
-  top: var(--chip-edge);
-  right: var(--chip-edge);
-  z-index: 100;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--chip-size);
-  height: var(--chip-size);
-
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
   color: var(--text-light);
-  background: rgba(247, 245, 236, 0.94);
-  border: 1px solid var(--green-pale);
+  background: transparent;
   border-radius: 12px;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-
   transition:
     color 0.15s,
-    border-color 0.15s,
     background 0.15s,
     transform 0.1s;
 }
 
 .toggle:hover {
   color: var(--green-mid);
-  border-color: var(--green-light);
-  background: rgba(250, 246, 238, 0.95);
+  background: var(--letter-paper);
 }
 
-.toggle:active {
-  transform: scale(0.92);
-}
-
-/* Explicit focus ring: the global `button { outline }` reset leaves this one borderless on focus. */
-.toggle:focus-visible {
-  outline: 2px solid var(--green-light);
-  outline-offset: 2px;
-}
-
-/* UI chrome, not part of the card. */
-@media print {
-  .toggle {
-    display: none !important;
+@media (prefers-reduced-motion: no-preference) {
+  .toggle:active {
+    transform: scale(0.92);
   }
-}
-
-.inline {
-  position: static;
-  flex: 0 0 var(--chip-size);
-  border: 0;
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }

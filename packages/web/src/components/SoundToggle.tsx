@@ -1,15 +1,14 @@
 import { useState } from 'react'
-import { createPortal } from 'react-dom'
 import { isSoundEnabled, toggleSound } from '../sound'
 import styles from './SoundToggle.module.css'
 
-export default function SoundToggle({ inline = false }: { inline?: boolean }) {
+export default function SoundToggle() {
   const [enabled, setEnabled] = useState(() => isSoundEnabled())
 
-  const button = (
+  return (
     <button
       type="button"
-      className={inline ? `${styles.toggle} ${styles.inline}` : styles.toggle}
+      className={styles.toggle}
       onClick={() => setEnabled(toggleSound())}
       aria-pressed={enabled}
       aria-label={enabled ? 'mute sound' : 'unmute sound'}
@@ -18,7 +17,6 @@ export default function SoundToggle({ inline = false }: { inline?: boolean }) {
       {enabled ? <SpeakerOn /> : <SpeakerOff />}
     </button>
   )
-  return inline ? button : createPortal(button, document.body)
 }
 
 function SpeakerBody() {

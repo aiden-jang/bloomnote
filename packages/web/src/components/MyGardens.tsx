@@ -19,7 +19,7 @@ export default function MyGardens() {
   if (loading)
     return (
       <Shell subtitle="">
-        <p className={styles.emptyText} role="status">
+        <p className={styles.status} role="status">
           checking your sign-in…
         </p>
       </Shell>
@@ -38,16 +38,6 @@ function LibraryTools({
   const { query, setQuery, sort, setSort, pinnedOnly, setPinnedOnly, visiblePinned } = library
   return (
     <div className={styles.libraryTools}>
-      <select
-        className={styles.sort}
-        value={sort}
-        onChange={(event) => setSort(event.target.value as GardenSort)}
-        aria-label="Sort gardens"
-      >
-        <option value="newest">newest first</option>
-        <option value="oldest">oldest first</option>
-        <option value="watered">most watered</option>
-      </select>
       <label className={styles.search}>
         <span className={styles.srOnly}>Find a garden</span>
         <input
@@ -62,6 +52,16 @@ function LibraryTools({
           </button>
         )}
       </label>
+      <select
+        className={styles.sort}
+        value={sort}
+        onChange={(event) => setSort(event.target.value as GardenSort)}
+        aria-label="Sort gardens"
+      >
+        <option value="newest">newest first</option>
+        <option value="oldest">oldest first</option>
+        <option value="watered">most watered</option>
+      </select>
       {visiblePinned > 0 && (
         <button
           type="button"
@@ -131,13 +131,6 @@ function AccountGardens() {
         </div>
       )}
       <LibraryTabs tab={tab} sent={sent.length} received={received.length} onChange={switchTab} />
-      <BackupRestore
-        blocked={busy || pending !== null}
-        onRestored={() => {
-          library.refreshPinned()
-          retryLoad()
-        }}
-      />
       <section role="tabpanel" id="garden-collection" aria-labelledby={`garden-tab-${tab}`}>
         {list.length > 1 && (
           <LibraryTools
@@ -146,13 +139,8 @@ function AccountGardens() {
           />
         )}
 
-        {!busy && !loadError && <MemoryLane gardens={list} kind={tab} />}
-        {!busy && !loadError && tab === 'sent' && (
-          <GardenImpactCard gardens={sent} waters={waters} feelings={feelings} />
-        )}
-
         {busy ? (
-          <p className={styles.emptyText} role="status">
+          <p className={styles.status} role="status">
             loading…
           </p>
         ) : loadError ? (
@@ -206,7 +194,18 @@ function AccountGardens() {
             onRemove={remove}
           />
         )}
+        {!busy && !loadError && <MemoryLane gardens={list} kind={tab} />}
+        {!busy && !loadError && tab === 'sent' && (
+          <GardenImpactCard gardens={sent} waters={waters} feelings={feelings} />
+        )}
       </section>
+      <BackupRestore
+        blocked={busy || pending !== null}
+        onRestored={() => {
+          library.refreshPinned()
+          retryLoad()
+        }}
+      />
     </Shell>
   )
 }
@@ -225,7 +224,6 @@ function LocalGardens() {
 
   return (
     <Shell subtitle="the gardens you’ve grown, saved on this device." hideWriteLink={records.length === 0}>
-      <BackupRestore />
       {sessionError && (
         <div className={styles.notice} role="alert">
           <p>Couldn’t check your sign-in. Only gardens saved on this device are shown.</p>
@@ -235,7 +233,7 @@ function LocalGardens() {
         </div>
       )}
       {!sessionError && records.length > 0 && (
-        <p className={styles.emptyText}>
+        <p className={styles.status}>
           <button type="button" className={styles.emptyLink} onClick={() => login()}>
             sign in
           </button>{' '}
@@ -255,8 +253,6 @@ function LocalGardens() {
           {records.length > 1 && (
             <LibraryTools library={library as GardenLibrary<CardData>} searchPlaceholder="find a garden" />
           )}
-          <MemoryLane gardens={records} kind="sent" />
-          <GardenImpactCard gardens={records} waters={waters} feelings={feelings} />
           {filtered.length === 0 ? (
             <div className={styles.empty}>
               <p className={styles.emptyText}>
@@ -285,8 +281,11 @@ function LocalGardens() {
               onRemove={handleRemove}
             />
           )}
+          <MemoryLane gardens={records} kind="sent" />
+          <GardenImpactCard gardens={records} waters={waters} feelings={feelings} />
         </>
       )}
+      <BackupRestore />
     </Shell>
   )
 }

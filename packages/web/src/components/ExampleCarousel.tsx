@@ -16,7 +16,7 @@ export default function ExampleCarousel({ onSelect, collapsed = false, activeId,
           around it, which needs a child that can be clipped. */}
       <div className={styles.collapserInner}>
         <section className={styles.wrap} aria-label="example gardens" aria-hidden={collapsed}>
-          <p className={styles.heading}>or steal one of these</p>
+          <p className={styles.heading}>A few ways to begin</p>
           <ul className={styles.list}>
             {EXAMPLE_GARDENS.map((g) => (
               <ExampleCard

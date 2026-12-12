@@ -43,39 +43,33 @@
     1
   );
 
-  --green-deep: #294b3a;
-  --green-mid: #3d6550;
+  --green-deep: #234c3a;
+  --green-mid: #3e6750;
   --green-light: #85a38b;
   --green-pale: #dddcd0;
-  --cream: #f7f5ec;
+  --cream: #eef2eb;
   --soil: #77634e;
   --soil-dark: #604b37;
-  --text-dark: #263f32;
-  --text-mid: #526354;
+  --text-dark: #234634;
+  --text-mid: #536754;
   /* Helper lines and captions carry real text; this clears 4.5:1 on both paper surfaces. */
-  --text-light: #657163;
+  --text-light: #606f5d;
   /* Text links follow the green ink. Generated explanations retain their separate sparkle. */
-  --color-accent: #3d6550;
-  /* Muted chrome text. Seven inline styles across six files read this, so change it here. */
+  --color-accent: var(--green-mid);
   --color-ink-muted: var(--text-mid);
-  /* Alias for --text-dark. Four rules ask for --text-deep and none pass a fallback. `color` is
-     inherited, so an invalid var() silently resolves to the parent's colour instead of failing. */
-  --text-deep: #263f32;
-  /* Wax seal on the time capsule envelope. `fill` is NOT inherited, so an invalid var() falls back
-     to the CSS initial value, which for fill is black. */
-  /* Don't lighten this back toward #c44e4e. Error text runs at 11-13px in the composer, and that
-     red only reaches 4.28:1 on cream, under the 4.5:1 needed for small text. */
-  --error: #bc4a4a;
+  --text-deep: var(--text-dark);
+  /* Small error messages must clear 4.5:1 on both sage and ivory. */
+  --error: #b54040;
   /* Hairline borders. Three rules in the journal shelf ask for --line and fall back to black at a
      tenth opacity, which was the only neutral line in the app and only by accident. */
   --line: var(--green-pale);
 
-  --letter-paper: #fffdf7;
-  --letter-desk: #f4f4ec;
-  --letter-ground: #f7f6ee;
-  --letter-line: #d7dbcd;
-  --letter-width: 1040px;
-  --folio-paper: #fffdf8;
+  --letter-paper: #fffdf8;
+  --letter-desk: #e9eee7;
+  --letter-ground: var(--cream);
+  --letter-line: #cfd8c9;
+  --letter-width: 1200px;
+  --folio-paper: var(--letter-paper);
   --folio-control: #778674;
   --folio-width: 1200px;
   --folio-gutter: clamp(16px, 4vw, 40px);
@@ -87,11 +81,6 @@
   --pink-deep: #995168;
   --serif: 'Fraunces', 'Playfair Display', Georgia, serif;
   --sans: 'DM Sans', system-ui, sans-serif;
-  /* The sound toggle and the account pill sit side by side but are drawn by different components,
-     one in a CSS module and one in inline styles. Keep the geometry here or they drift apart. */
-  --chip-edge: 14px;
-  --chip-size: 44px;
-  --chip-gap: 12px;
 }
 
 html,
@@ -103,11 +92,12 @@ body,
 
 html {
   scroll-padding-top: 56px;
+  scrollbar-gutter: stable;
 }
 
 body {
   font-family: var(--sans);
-  background: var(--cream);
+  background: var(--letter-desk);
   background-attachment: fixed;
   color: var(--text-dark);
   -webkit-font-smoothing: antialiased;
@@ -119,7 +109,7 @@ body::after {
   inset: 0;
   pointer-events: none;
   z-index: 9999;
-  opacity: 0.018;
+  opacity: 0.009;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   background-size: 240px 240px;
   background-repeat: repeat;
@@ -245,13 +235,6 @@ p {
     background: white !important;
   }
 
-  /* Fixed corner chrome never belongs on a keepsake. The sound toggle hides itself from its own
-     module; the account pill is inline styles with no stylesheet for a media query, so it
-     carries a flag instead. */
-  [data-screen-chrome] {
-    display: none !important;
-  }
-
   @page {
     margin: 1.5cm;
   }
@@ -262,12 +245,6 @@ p {
   ::view-transition-new(root) {
     animation-duration: 420ms;
     animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  }
-}
-
-@media (max-width: 480px) {
-  :root {
-    --chip-edge: 10px;
   }
 }
 

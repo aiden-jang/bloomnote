@@ -17,9 +17,14 @@ for (const occasion of ['sympathy', 'get well', 'birthday']) {
       .getByRole('radio', { name: 'playful', exact: true })
       .click()
     const ordinary = occasion === 'birthday'
-    await expect(
-      page.getByText(ordinary ? 'No vase required.' : 'A garden for your note.', { exact: true }),
-    ).toBeVisible()
+    const preview = page.getByRole('complementary', { name: 'Garden preview' })
+    await expect(preview.getByText('A garden, grown from a note.', { exact: true })).toBeVisible()
+    const caption = preview.getByText(ordinary ? 'No vase required.' : 'A garden for your note.', {
+      exact: true,
+    })
+    await expect(caption).toHaveCount(1)
+    if (page.viewportSize()!.width <= 800) await expect(caption).toBeHidden()
+    else await expect(caption).toBeVisible()
     await page.getByLabel('your note', { exact: true }).focus()
     await expect(
       page.getByText(ordinary ? 'One specific detail goes a long way.' : 'A short note is enough.', {

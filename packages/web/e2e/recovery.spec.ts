@@ -245,7 +245,7 @@ test('a schedule that passes during generation is described as opening now', asy
   await page.getByRole('button', { name: /choose when it opens/ }).click()
   await page.getByRole('button', { name: 'tomorrow', exact: true }).click()
   await page.getByRole('button', { name: /^grow .+ garden$/i }).click()
-  await expect(page.getByText('Sam’s garden is ready', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sam’s garden is ready.', exact: true })).toBeVisible()
   expect(stored).not.toBeNull()
   expect(stored).not.toHaveProperty('unlockAt')
   await expect(page.getByRole('alert')).toContainText(/opens now/i)

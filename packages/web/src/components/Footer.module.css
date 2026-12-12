@@ -8,7 +8,10 @@
 }
 
 .footer {
-  padding: 20px var(--folio-gutter) 28px;
+  max-width: 1120px;
+  margin: 52px auto 0;
+  padding: 20px 0 28px;
+  border-top: 1px solid #cfd8c980;
   font-size: 13px;
   color: var(--text-mid);
 }
@@ -19,4 +22,11 @@
   min-height: 44px;
   color: inherit;
   text-underline-offset: 3px;
+}
+
+@media (max-width: 800px) {
+  .footer {
+    margin: 32px 18px 0;
+    padding-bottom: 24px;
+  }
 }

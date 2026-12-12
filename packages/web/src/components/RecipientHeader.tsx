@@ -19,8 +19,8 @@ export default function RecipientHeader({
     <div className={styles.topLabel}>
       {/* Opening removes its button; this heading keeps keyboard focus inside the garden. */}
       <Heading className={styles.fromText} tabIndex={-1} ref={headingRef}>
-        Just for you{to ? ',' : '.'}
-        {to && <em className={styles.recipientName}>{to}.</em>}
+        Just for you{to ? ', ' : '.'}
+        {to && <span className={styles.recipientName}>{to}.</span>}
       </Heading>
       {(from || saved) && (
         <div className={styles.headerDetails}>

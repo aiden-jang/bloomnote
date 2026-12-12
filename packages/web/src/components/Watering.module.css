@@ -3,7 +3,7 @@
   justify-items: center;
   width: 100%;
   gap: 10px;
-  margin: 18px auto 0;
+  margin: 24px auto 0;
   animation: waterFade 0.5s ease both;
 }
 
@@ -36,14 +36,15 @@
 }
 
 .feelings button {
-  display: grid;
-  place-items: center;
-  gap: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   min-width: 0;
-  min-height: 60px;
-  padding: 8px 4px;
+  min-height: 48px;
+  padding: 9px 8px;
   border: 1px solid var(--green-pale);
-  border-radius: 12px;
+  border-radius: 999px;
   background: rgba(255, 255, 255, 0.58);
   color: var(--green-mid);
   font: inherit;
@@ -165,6 +166,14 @@
   /* --text-mid is already the muted colour. Adding opacity on top drops it under contrast. */
   font-size: 0.8rem;
   color: var(--text-mid, #6b6963);
+}
+
+@media (max-width: 380px) {
+  .feelings button {
+    flex-direction: column;
+    gap: 3px;
+    padding-inline: 3px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
