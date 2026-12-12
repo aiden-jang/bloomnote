@@ -318,7 +318,10 @@ Owners: `packages/web/src/components/RecipientView.tsx`, `packages/web/src/compo
 | Original-note fallback        | a garden, for you.                    |
 | Generated explanation label   | why these flowers                     |
 | Secret action                 | a secret for you                      |
-| Secret open action            | hide the secret                       |
+| Secret open action            | Fold it back                          |
+| Immersive view                | Expand garden                         |
+| Return to the letter          | Close garden                          |
+| Replay in full screen         | Watch it bloom                        |
 | Saved-to-account confirmation | saved to your gardens                 |
 | Reply with sender             | grow {sender} a garden                |
 | Reply without sender          | grow one back                         |
@@ -337,9 +340,9 @@ The sender’s original note and the generated “why these flowers” explanati
 
 Owners: `packages/web/src/components/Watering.tsx`, `packages/web/src/lib/water.ts`, `packages/web/src/components/GardenLibraryHighlights.tsx`, and `packages/web/src/lib/gardenImpact.ts`.
 
-Keep **water it**, **you watered it**, and the optional reaction choices **love**, **comfort**, **joy**, and **a hug**. Keep their saved IDs, counters, and reply behavior. The garden must not be described as thirsty, neglected, or dependent on attendance.
+Use **Water the garden** and **Garden watered**. Offer **Love**, **Comfort**, **Joy**, and **A hug**. Omit Joy for sympathy and get-well notes. Keep their saved IDs, counters, and reply behavior. The garden must not be described as thirsty, neglected, or dependent on attendance.
 
-Use **send a feeling back** for the optional reaction prompt and **sent back {feeling}** only after that request succeeds. Retain factual failure feedback and retry.
+Use **Send {name} a feeling** for the optional reaction prompt and **Sent {name} {feeling}.** only after that request succeeds. Use “them” when the sender left their name blank. Retain factual failure feedback and retry.
 
 The current watering control is optimistic and marks the gesture locally before its request returns. Do not add “the sender saw it”, “delivered”, or “sent” confirmations to that gesture unless the actual response establishes them.
 

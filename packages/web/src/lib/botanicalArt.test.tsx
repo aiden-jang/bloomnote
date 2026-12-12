@@ -84,6 +84,6 @@ describe('versioned botanical art', () => {
     expect(packet).toContain('from Alex &amp; Bea')
     expect(packet.match(/<button/g)).toHaveLength(1)
     expect(packet).toContain('aria-label="open the garden"')
-    expect(packet).toContain('3 flowers, chosen for you.')
+    expect(packet).toContain('3 flowers from Alex &amp; Bea')
   })
 })

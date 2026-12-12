@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import ChipPicker from './ChipPicker'
 import ScheduleInput from './ScheduleInput'
 import GardenForecastPanel from './GardenForecastPanel'
@@ -7,6 +8,16 @@ import type { GardenForecast } from '../lib/gardenForecast'
 import type { ComposerDraft } from '../lib/useComposerDraft'
 import styles from './ComposerLetter.module.css'
 import composer from './Composer.module.css'
+
+function ForecastDisclosure({ forecast }: { forecast: GardenForecast }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <details className={styles.forecast} onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>what your words might grow</summary>
+      {open && <GardenForecastPanel forecast={forecast} />}
+    </details>
+  )
+}
 
 export default function ComposerOptions({
   fields,
@@ -26,12 +37,7 @@ export default function ComposerOptions({
           onChange={set.occasion}
         />
         <ChipPicker label="mood" name="mood" options={MOODS} value={fields.mood} onChange={set.mood} />
-        {fields.message.trim().length >= 4 && (
-          <details className={styles.forecast}>
-            <summary>what your words might grow</summary>
-            <GardenForecastPanel forecast={forecast} />
-          </details>
-        )}
+        {fields.message.trim().length >= 4 && <ForecastDisclosure forecast={forecast} />}
       </details>
       <ScheduleInput
         open={fields.scheduleOpen}

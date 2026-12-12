@@ -1,6 +1,14 @@
-import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react'
+import {
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  type CSSProperties,
+  type ComponentPropsWithRef,
+} from 'react'
 import FlowerSVG, { flowerBoxHeight } from './FlowerSVG'
-import { type FlowerSpec } from '../garden'
+import type { FlowerSpec, GardenData } from '../garden'
+import LivingGarden from './LivingGarden'
 import { useSceneMotion } from '../lib/useSceneMotion'
 import { prefersReducedMotion } from '../lib/motion'
 import { ritualTime } from '../lib/rituals'
@@ -43,9 +51,9 @@ interface Props {
   focused?: number | null
   onPreview?: (index: number | null) => void
   onFocus?: (index: number | null) => void
-  wateredAt?: number
+  recipient?: Pick<GardenData, 'from' | 'to'>
+  watered?: boolean
   journalGardenId?: string | undefined
-  journalFrom?: string | undefined
   now?: Date
   readOnly?: boolean
 }
@@ -65,9 +73,9 @@ export default function GardenScene({
   focused = null,
   onFocus,
   onPreview,
-  wateredAt = 0,
+  recipient,
+  watered = false,
   journalGardenId,
-  journalFrom,
   now = new Date(),
   readOnly = false,
 }: Props) {
@@ -105,16 +113,9 @@ export default function GardenScene({
   const gentle = occasionTone(occasion) === 'sensitive'
   const aura = auraFor(gentle ? undefined : mood)
 
-  const [perking, setPerking] = useState(false)
-  useEffect(() => {
-    if (!wateredAt || prefersReducedMotion()) return
-    setPerking(true)
-    const t = setTimeout(() => setPerking(false), 1000)
-    return () => clearTimeout(t)
-  }, [wateredAt])
-
   // The cleanup makes this idempotent: timers from a prior run are torn down before a new run
   // schedules its own.
+  const stagger = recipient ? 300 : BLOOM_STAGGER_MS
   const flowerSig = flowers.map((f) => f.name).join('|')
 
   useEffect(() => {
@@ -135,18 +136,18 @@ export default function GardenScene({
           pulse()
         }
         setBloomedCount(i + 1)
-      }, i * BLOOM_STAGGER_MS)
+      }, i * stagger)
       timers.push(t)
     })
     if (placed.length > 0 && onAllBloomed) {
-      timers.push(setTimeout(onAllBloomed, (placed.length - 1) * BLOOM_STAGGER_MS + BLOOM_HOLD_MS))
+      timers.push(setTimeout(onAllBloomed, (placed.length - 1) * stagger + BLOOM_HOLD_MS))
     }
 
     return () => timers.forEach(clearTimeout)
-  }, [autoBloom, flowerSig, placed.length, onAllBloomed, silent])
+  }, [autoBloom, flowerSig, placed.length, onAllBloomed, silent, stagger])
 
   const drifters =
-    !gentle && autoBloom && flowers.length > 0
+    !recipient && !gentle && autoBloom && flowers.length > 0
       ? PETAL_DRIFTERS.map((cfg, i) => {
           const flower = flowers[i % flowers.length]!
           return {
@@ -162,192 +163,179 @@ export default function GardenScene({
   const sceneRef = useRef<HTMLDivElement>(null)
   useSceneMotion(sceneRef)
 
+  const flowerControl = (i: number): ComponentPropsWithRef<'button'> => {
+    const flower = flowers[i]!
+    const revealed = i < bloomedCount
+    return {
+      type: 'button',
+      disabled: !revealed,
+      'aria-hidden': !revealed || undefined,
+      'aria-label': flower.name + ': ' + flower.meaning,
+      'aria-expanded': focused === i,
+      'aria-controls': 'flower-peek',
+      ref: (element) => {
+        slotRefs.current[i] = element
+      },
+      title: flower.name,
+      onMouseEnter: () => {
+        if (revealed && window.matchMedia('(hover: hover) and (pointer: fine)').matches)
+          (onPreview ?? onFocus)?.(i)
+      },
+      onFocus: (event) => {
+        if (suppressNextPreview.current) {
+          suppressNextPreview.current = false
+          return
+        }
+        if (event.currentTarget.matches(':focus-visible')) onFocus?.(i)
+      },
+      onClick: (event) => {
+        const hover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+        onFocus?.(hover || event.detail === 0 || focused !== i ? i : null)
+      },
+    }
+  }
+
   return (
     <div className={styles.plot}>
-      <div
-        // Compact only ever applies to an empty plot, so a stale flag can never crop a real garden.
-        className={[
-          styles.scene,
-          compact && flowers.length === 0 && styles.sceneCompact,
-          variant === 'meadow' && styles.sceneMeadow,
-          clay && styles.sceneClay,
-        ]
-          .filter(Boolean)
-          .join(' ')}
-        ref={sceneRef}
-        style={sceneStyle}
-      >
-        <div className={styles.sky} />
-        {isNight && (
-          <div className={styles.stars} aria-hidden>
-            {STARS.map(([left, top, delay]) => (
-              <span
-                key={`${left}-${top}`}
-                className={styles.star}
-                style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${delay}s` }}
-              />
-            ))}
-          </div>
-        )}
-        {aura && autoBloom && flowers.length > 0 && (
-          <div className={`${styles.aura} ${aura.className}`} aria-hidden>
-            {aura.marks.map((mark, index) => (
-              <span key={`${mood}-${index}`} style={{ animationDelay: `${index * 430}ms` }}>
-                {mark}
-              </span>
-            ))}
-          </div>
-        )}
-        <div className={styles.garden}>
-          {sealed && placed.length > 0 && <SeedBed placements={placed} />}
-          {showGhostSprout &&
-            (sprouting ? (
-              <div className={styles.sproutRow} aria-hidden>
-                {WAIT_SPROUTS.map(([left, scale, delay], i) => (
-                  <span
-                    key={i}
-                    className={styles.sproutSlot}
-                    style={{
-                      ['--left' as string]: `${left}%`,
-                      ['--scale' as string]: String(scale),
-                      ['--sprout-delay' as string]: `${delay}s`,
-                    }}
-                  >
-                    <GhostSprout growth={3} />
-                  </span>
-                ))}
-              </div>
-            ) : (
-              <GhostSprout growth={draftGrowth} />
-            ))}
-          <GardenBee
-            placements={placed}
-            active={autoBloom && bloomedCount >= placed.length}
-            occasion={occasion}
-            clay={clay}
-          />
-          {perking && (
-            <div className={styles.dropLayer} key={wateredAt} aria-hidden>
-              {placed.map((p, i) => (
+      {recipient ? (
+        <LivingGarden
+          sceneRef={sceneRef}
+          recipient={recipient}
+          placements={placed}
+          bloomed={bloomedCount}
+          controls={flowerControl}
+          focused={focused}
+          watered={watered}
+          occasion={occasion}
+        />
+      ) : (
+        <div
+          // Compact only ever applies to an empty plot, so a stale flag can never crop a real garden.
+          className={[
+            styles.scene,
+            compact && flowers.length === 0 && styles.sceneCompact,
+            variant === 'meadow' && styles.sceneMeadow,
+            clay && styles.sceneClay,
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          ref={sceneRef}
+          style={sceneStyle}
+        >
+          <div className={styles.sky} />
+          {isNight && (
+            <div className={styles.stars} aria-hidden>
+              {STARS.map(([left, top, delay]) => (
                 <span
-                  key={i}
-                  className={styles.drop}
-                  style={{ left: `${p.left}%`, animationDelay: `${i * 90}ms` }}
+                  key={`${left}-${top}`}
+                  className={styles.star}
+                  style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${delay}s` }}
                 />
               ))}
             </div>
           )}
-          {placed.map((p, i) => {
-            /* A flower is only a control once it has bloomed. The slots are in the DOM from the start so
-             the bloom has something to animate, so they stay disabled and aria-hidden until then. */
-            const revealed = i < bloomedCount
-            return (
+          {aura && autoBloom && flowers.length > 0 && (
+            <div className={`${styles.aura} ${aura.className}`} aria-hidden>
+              {aura.marks.map((mark, index) => (
+                <span key={`${mood}-${index}`} style={{ animationDelay: `${index * 430}ms` }}>
+                  {mark}
+                </span>
+              ))}
+            </div>
+          )}
+          <div className={styles.garden}>
+            {sealed && placed.length > 0 && <SeedBed placements={placed} />}
+            {showGhostSprout &&
+              (sprouting ? (
+                <div className={styles.sproutRow} aria-hidden>
+                  {WAIT_SPROUTS.map(([left, scale, delay], i) => (
+                    <span
+                      key={i}
+                      className={styles.sproutSlot}
+                      style={{
+                        ['--left' as string]: `${left}%`,
+                        ['--scale' as string]: String(scale),
+                        ['--sprout-delay' as string]: `${delay}s`,
+                      }}
+                    >
+                      <GhostSprout growth={3} />
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <GhostSprout growth={draftGrowth} />
+              ))}
+            <GardenBee
+              placements={placed}
+              active={autoBloom && bloomedCount >= placed.length}
+              occasion={occasion}
+              clay={clay}
+            />
+            {placed.map((p, i) => (
               <button
-                type="button"
-                disabled={!revealed}
-                aria-hidden={revealed ? undefined : true}
-                aria-label={`${p.spec.name}: ${p.spec.meaning}`}
-                aria-expanded={focused === i}
-                aria-controls="flower-peek"
-                ref={(element) => {
-                  slotRefs.current[i] = element
-                }}
+                {...flowerControl(i)}
                 key={placementKey(p.spec, i)}
                 className={
-                  (focused === i
+                  focused === i
                     ? `${styles.flowerSlot} ${styles.flowerSlotOn}`
                     : focused !== null
                       ? `${styles.flowerSlot} ${styles.flowerSlotOff}`
-                      : styles.flowerSlot) + (perking ? ` ${styles.flowerSlotPerk}` : '')
+                      : styles.flowerSlot
                 }
-                // Focused flowers come forward, so a lifted flower is never behind its neighbour. The perk
-                // waits out its own drop's fall, so each flower answers the water that hit it.
                 style={{
                   left: `${p.left}%`,
-                  // Focus lifts a flower clear of the whole depth stack, not just its neighbour.
                   zIndex: focused === i ? 20 : p.zIndex,
-                  animationDelay: `${i * 90 + 460}ms`,
                   ['--depth' as string]: String(p.depth),
                 }}
-                title={p.spec.name}
-                onMouseEnter={
-                  revealed
-                    ? () => {
-                        // Touch browsers synthesize mouse entry before a tap; opening here can cover its target.
-                        if (window.matchMedia('(hover: hover) and (pointer: fine)').matches)
-                          (onPreview ?? onFocus)?.(i)
-                      }
-                    : undefined
-                }
-                onFocus={
-                  revealed
-                    ? (event) => {
-                        if (suppressNextPreview.current) {
-                          suppressNextPreview.current = false
-                          return
-                        }
-                        if (!event.currentTarget.matches(':focus-visible')) return
-                        onFocus?.(i)
-                      }
-                    : undefined
-                }
-                onClick={
-                  revealed
-                    ? (event) => {
-                        const hover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
-                        onFocus?.(hover || event.detail === 0 || focused !== i ? i : null)
-                      }
-                    : undefined
-                }
               >
-                <FlowerSVG flower={p.spec} index={i} bloomed={revealed} swayDelay={i} />
+                <FlowerSVG flower={p.spec} index={i} bloomed={i < bloomedCount} swayDelay={i} />
               </button>
-            )
-          })}
-        </div>
-        {sealed && (
-          <div className={styles.moteLayer} aria-hidden>
-            {MOTES.map(([left, top, delay], i) => (
-              <span
-                key={i}
-                className={styles.mote}
-                style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${delay}s` }}
-              />
             ))}
           </div>
-        )}
-        <div className={styles.ground}>
-          <div className={styles.groundTop} />
-          <SoilLine />
-          <div className={styles.groundBase} />
-        </div>
-        {drifters.length > 0 && (
-          <div className={styles.petalLayer} aria-hidden>
-            {drifters.map((p) => (
-              <span
-                key={p.key}
-                className={styles.driftPetal}
-                style={{
-                  ['--start-x' as string]: `${p.startX}%`,
-                  ['--drift-x' as string]: `${p.driftX}%`,
-                  ['--size' as string]: `${p.size}px`,
-                  ['--color' as string]: p.color,
-                  ['--delay' as string]: `${p.delay}ms`,
-                  ['--duration' as string]: `${p.duration}ms`,
-                  ['--rotate' as string]: `${p.rotate}deg`,
-                }}
-              />
-            ))}
+          {sealed && (
+            <div className={styles.moteLayer} aria-hidden>
+              {MOTES.map(([left, top, delay], i) => (
+                <span
+                  key={i}
+                  className={styles.mote}
+                  style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${delay}s` }}
+                />
+              ))}
+            </div>
+          )}
+          <div className={styles.ground}>
+            <div className={styles.groundTop} />
+            <SoilLine />
+            <div className={styles.groundBase} />
           </div>
-        )}
-      </div>
+          {drifters.length > 0 && (
+            <div className={styles.petalLayer} aria-hidden>
+              {drifters.map((p) => (
+                <span
+                  key={p.key}
+                  className={styles.driftPetal}
+                  style={{
+                    ['--start-x' as string]: `${p.startX}%`,
+                    ['--drift-x' as string]: `${p.driftX}%`,
+                    ['--size' as string]: `${p.size}px`,
+                    ['--color' as string]: p.color,
+                    ['--delay' as string]: `${p.delay}ms`,
+                    ['--duration' as string]: `${p.duration}ms`,
+                    ['--rotate' as string]: `${p.rotate}deg`,
+                  }}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       {focused !== null && flowers[focused] && (
         <FlowerPeek
           key={focused}
           flower={flowers[focused]}
           index={focused}
           journalGardenId={journalGardenId}
-          journalFrom={journalFrom}
+          journalFrom={recipient?.from}
           onClose={closeAndRestoreFocus}
           readOnly={readOnly}
         />

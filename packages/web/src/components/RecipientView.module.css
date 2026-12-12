@@ -55,9 +55,6 @@
     column-gap: 52px;
     align-items: start;
   }
-  .wrap .gardenPlot:not(:only-child) {
-    padding-top: 32px;
-  }
   .wrap .letterSide {
     grid-column: 2;
     grid-row: 1 / span 2;
@@ -67,6 +64,7 @@
   }
 }
 .gardenPlot {
+  scroll-margin-block-start: 18px;
   width: 100%;
   max-width: 860px;
   min-width: 0;
@@ -136,34 +134,6 @@
   margin-top: 18px;
   font-size: 12px;
   color: var(--text-mid);
-}
-.secretNote {
-  margin-top: 18px;
-  padding-top: 12px;
-  border-top: 1px solid var(--letter-line);
-}
-.secretReveal {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 4px 0;
-  border: 0;
-  background: transparent;
-  color: var(--green-mid);
-  font: inherit;
-  font-size: 13px;
-  text-align: left;
-}
-.secretReveal:hover {
-  color: var(--green-deep);
-}
-.secretText {
-  margin-top: 10px;
-  color: var(--text-mid);
-  font: italic 400 18px/1.55 var(--serif);
-  overflow-wrap: anywhere;
-  animation: secretOpen 0.35s var(--ease-spring) both;
 }
 .readingSize {
   display: block;
@@ -353,16 +323,6 @@
     transform: none;
   }
 }
-@keyframes secretOpen {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 @keyframes waitingIn {
   from {
     opacity: 0;
@@ -418,7 +378,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .wrap,
-  .secretText,
   .tapHint {
     animation: none;
   }

@@ -11,11 +11,13 @@ export const PETAL_HAT_MS = 4000
 
 export default function GardenBee({
   placements,
+  perches,
   active,
   clay,
   occasion,
 }: {
   placements: Placement[]
+  perches?: number[]
   active: boolean
   clay: boolean
   occasion?: string | undefined
@@ -79,6 +81,7 @@ export default function GardenBee({
 
   if (!visible || (!interactive && reduced)) return null
   const target = placements[at % placements.length]!
+  const perch = perches?.[at % placements.length]
   return (
     <div
       ref={host}
@@ -92,7 +95,10 @@ export default function GardenBee({
           ? { left: `${frozen.left}px`, bottom: `${frozen.bottom}px` }
           : {
               left: `clamp(22px, calc(${target.left}% + 18px), calc(100% - 22px))`,
-              bottom: `${flowerHeadOffset(target.spec) + 8}px`,
+              bottom:
+                perch === undefined
+                  ? `${flowerHeadOffset(target.spec) + 8}px`
+                  : `min(${perch}%, calc(100% - 46px))`,
             }
       }
     >

@@ -1,0 +1,48 @@
+.landscape {
+  display: block;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cloud {
+    animation: drift 25s ease-in-out infinite alternate;
+  }
+  .shine {
+    animation: twinkle 4.4s ease-in-out infinite alternate;
+  }
+  .spark {
+    animation: rise 10s ease-in-out infinite alternate;
+  }
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateX(-17px);
+  }
+  to {
+    transform: translateX(32px);
+  }
+}
+@keyframes rise {
+  0% {
+    transform: translate(-10px, 24px);
+    opacity: 0.2;
+  }
+  60% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(11px, -35px);
+    opacity: 0.5;
+  }
+}

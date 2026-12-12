@@ -72,7 +72,7 @@ export default function FlowerPeek({
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return
-      if (event.target instanceof Element && event.target.closest('details')) return
+      if (event.target instanceof Element && event.target.closest('details, dialog')) return
       // One layer at a time: closing the whole panel here would discard a half-written memory.
       if (journalOpen) {
         closeEditor()

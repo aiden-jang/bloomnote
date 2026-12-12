@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup as render } from 'react-dom/server'
+import GiftPacket from '../components/GiftPacket'
+import { SecretNote } from '../components/SecretEnvelope'
 import ShareCard from '../components/ShareCard'
 import FlowerPeek from '../components/FlowerPeek'
 import { AuthProvider } from '../auth/AuthContext'
@@ -61,6 +63,36 @@ describe('ready-to-give presentation', () => {
     expect(html).not.toContain(garden.secret)
     expect(html).toContain('data-recipient-preview="true"')
     expect(html).not.toContain('data-letter-page="recipient"')
+  })
+
+  it('shows the chosen flowers only during opening, without their private meanings', () => {
+    const rose = { ...garden.flowers[0]!, name: 'Rose' }
+    const packet = (opening: boolean) =>
+      render(<GiftPacket from="" count={1} opening={opening} onOpen={() => {}} flowers={[rose]} />)
+    const sealed = packet(false)
+    expect(sealed).toContain('1 flower, chosen for you.')
+    expect(sealed).not.toContain('data-clay="rose"')
+    const opening = packet(true)
+    expect(opening).toContain('disabled=""')
+    expect(opening).toContain('data-clay="rose"')
+    expect(opening).not.toContain(rose.meaning)
+  })
+
+  it('keeps the aside out of the markup and scopes every seal to its own note', () => {
+    const html = render(
+      <>
+        <SecretNote secret="Do not print this." />
+        <SecretNote secret="Stay folded." />
+      </>,
+    )
+    expect(html).not.toContain('Do not print this.')
+    expect(html).not.toContain('Stay folded.')
+    expect(html.match(/aria-expanded="false"/g)).toHaveLength(2)
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id)
+    expect(new Set(ids).size).toBe(ids.length)
+    const controls = [...html.matchAll(/aria-controls="([^"]+)"/g)].map(([, id]) => id)
+    expect(new Set(controls).size).toBe(2)
+    for (const id of controls) expect(ids).toContain(id)
   })
 
   it('offers the available sharing action and retains a manually selectable link after failure', () => {

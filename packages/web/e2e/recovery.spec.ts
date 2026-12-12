@@ -51,7 +51,7 @@ test('flower tools and the journal remain reachable below the garden on a narrow
   await page.getByRole('button', { name: /^Dahlia:/ }).focus()
   const panel = page.locator('#flower-peek')
   await expect(panel).toBeVisible()
-  const plot = (await page.locator('[class*="scene"]').first().boundingBox())!
+  const plot = (await page.locator('[data-meadow]').boundingBox())!
   const tools = (await panel.boundingBox())!
   expect(tools.y).toBeGreaterThanOrEqual(plot.y + plot.height)
   for (const button of await panel.getByRole('button').all()) {
@@ -222,13 +222,14 @@ test('a failed feeling can be retried without claiming it was sent', async ({ pa
   )
   await page.goto('/g/AbCdEf')
   await page.getByRole('button', { name: 'open the garden', exact: true }).click()
-  await page.getByRole('button', { name: 'love', exact: true }).click()
+  const sent = page.getByRole('status').filter({ hasText: 'Sent Alex a little love.' })
+  await page.getByRole('button', { name: 'Love', exact: true }).click()
   await expect(page.getByRole('alert')).toContainText(/couldn.t send/i)
-  await expect(page.getByText('sent back a little love', { exact: true })).toHaveCount(0)
-  await page.getByRole('button', { name: 'love', exact: true }).click()
-  await expect(page.getByText('sent back a little love', { exact: true })).toBeVisible()
+  await expect(sent).toHaveCount(0)
+  await page.getByRole('button', { name: 'Love', exact: true }).click()
+  await expect(sent).toBeVisible()
   await expect(page.getByRole('alert')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'water it', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Water the garden', exact: true })).toBeVisible()
 })
 
 test('a schedule that passes during generation is described as opening now', async ({ page }) => {

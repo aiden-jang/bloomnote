@@ -43,7 +43,7 @@ async function fixture(page: Page) {
       state.receives++
       return route.fulfill({ json: { saved: true } })
     }
-    if (path.endsWith('/response')) {
+    if (/\/(response|feeling|water)$/.test(path)) {
       if (request.method() === 'POST') state.reactions++
       return route.fulfill({ json: { waters: 0, feelings: {} } })
     }
@@ -60,6 +60,32 @@ async function write(page: Page) {
   await page.getByText('add a secret', { exact: true }).click()
   await page.getByLabel('a little aside they can tap to reveal', { exact: true }).fill(secret)
 }
+
+test('forecast flowers follow the mood and occasion without growing or saving a gift', async ({ page }) => {
+  const state = await fixture(page)
+  await page.goto('/')
+  await page.getByLabel('your note', { exact: true }).fill(note)
+  await page.getByText('occasion & mood', { exact: true }).click()
+  await page.getByRole('radio', { name: 'anniversary', exact: true }).click()
+  await page.getByRole('radio', { name: 'soft', exact: true }).click()
+  await page.getByText('what your words might grow', { exact: true }).click()
+
+  const forecast = page.getByRole('region', { name: 'Garden forecast', exact: true })
+  await expect(forecast).toHaveAttribute('data-time', 'evening')
+  await expect(forecast.locator('[data-clay="rose"]')).toBeVisible()
+  await page.getByRole('radio', { name: 'birthday', exact: true }).click()
+  await page.getByRole('radio', { name: 'playful', exact: true }).click()
+  await expect(forecast).toHaveAttribute('data-time', 'afternoon')
+  await expect(forecast.locator('[data-clay="sunflower"]')).toBeVisible()
+  await expect(forecast.locator('[data-clay="rose"]')).toHaveCount(0)
+  await page.getByRole('radio', { name: 'wistful', exact: true }).click()
+  await expect(forecast).toHaveAttribute('data-time', 'night')
+  await page.getByRole('radio', { name: 'sympathy', exact: true }).click()
+  await expect(forecast).toHaveAttribute('data-time', 'morning')
+  await expect(page.getByLabel('your note', { exact: true })).toHaveValue(note)
+  expect(state.designs).toBe(0)
+  expect(state.saves).toBe(0)
+})
 
 for (const width of [320, 1440]) {
   test(`the saved gift previews and rewraps without recipient writes at ${width}px`, async ({ page }) => {
@@ -90,12 +116,14 @@ for (const width of [320, 1440]) {
     await expect(preview.getByRole('button', { name: 'keep in my flower journal', exact: true })).toHaveCount(
       0,
     )
-    await expect(preview.getByRole('button', { name: 'water it', exact: true })).toHaveCount(0)
+    await expect(preview.getByRole('button', { name: 'Water the garden', exact: true })).toHaveCount(0)
+    await expect(preview.getByRole('group', { name: 'send a feeling back', exact: true })).toHaveCount(0)
     await preview.getByRole('button', { name: 'wrap it back up', exact: true }).click()
     await expect(open).toBeFocused()
     await expect(preview.getByText(secret, { exact: true })).toHaveCount(0)
     await open.click()
     await expect(preview.getByText(note, { exact: true })).toBeVisible()
+    await expect(preview.getByText(secret, { exact: true })).toHaveCount(0)
     expect(state.designs).toBe(1)
     expect(state.saves).toBe(1)
     expect(state.receives).toBe(0)
@@ -112,7 +140,7 @@ for (const width of [320, 1440]) {
     await expect.poll(() => state.receives).toBeGreaterThan(0)
     await page.getByRole('button', { name: 'open the garden', exact: true }).click()
     await expect(page.getByText(note, { exact: true })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'water it', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Water the garden', exact: true })).toBeVisible()
   })
 }
 

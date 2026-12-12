@@ -5,7 +5,7 @@ import ReadingSize from './ReadingSize'
 import RecipientHeader from './RecipientHeader'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import BouquetNote from './BouquetNote'
-import { SecretEnvelope } from './SecretEnvelope'
+import { SecretNote } from './SecretEnvelope'
 import GardenScene from './GardenScene'
 import FlowerLegend from './FlowerLegend'
 import MemoryTrail from './MemoryTrail'
@@ -18,6 +18,7 @@ import { recordReceived } from '../lib/account'
 import { trackGardenBloomed, trackGardenOpened } from '../lib/analytics'
 import { formatGardenDate } from '../lib/formatDate'
 import { playChime } from '../sound'
+import { hasWatered } from '../lib/water'
 import { prefersReducedMotion } from '../lib/motion'
 import styles from './RecipientView.module.css'
 
@@ -36,8 +37,6 @@ type Phase = 'sealed' | 'opening' | 'blooming'
 export default function RecipientView({ gardenData, gardenId, preview = false }: Props) {
   const { flowers, message, secret, from, to, bouquetNote, previous, createdAt, occasion, mood } = gardenData
   const grownOn = formatGardenDate(createdAt)
-
-  const [secretRevealed, setSecretRevealed] = useState(false)
 
   const { user } = useAuth()
   const [savedFor, setSavedFor] = useState<{ accountId: string; gardenId: string } | null>(null)
@@ -85,7 +84,7 @@ export default function RecipientView({ gardenData, gardenId, preview = false }:
 
   const handleReplayBloom = (): void => {
     if (revealTimer.current) clearTimeout(revealTimer.current)
-    setFocused(null)
+    focusFlower(null)
     setMsgVisible(false)
     setBloomVersion((version) => version + 1)
     playChime()
@@ -138,8 +137,14 @@ export default function RecipientView({ gardenData, gardenId, preview = false }:
     prewarmGardenImage({ flowers, from, to, occasion })
   }, [msgVisible, flowers, from, to, preview, occasion])
 
-  // A counter, not a flag, so the scene can replay the drops without this component timing a reset.
-  const [wateredAt, setWateredAt] = useState(0)
+  const [watered, setWatered] = useState(() => !preview && !!gardenId && hasWatered(gardenId))
+  const plot = useRef<HTMLDivElement>(null)
+  const waterGarden = () => {
+    setWatered(true)
+    const garden = plot.current
+    if (!garden || garden.getBoundingClientRect().top >= 0) return
+    garden.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'instant' : 'smooth' })
+  }
 
   const revealTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => {
@@ -156,7 +161,6 @@ export default function RecipientView({ gardenData, gardenId, preview = false }:
     setPhase('sealed')
     setMsgVisible(false)
     focusFlower(null)
-    setSecretRevealed(false)
     setFlowerTapped(false)
     setBloomVersion((version) => version + 1)
     requestAnimationFrame(() => packetRef.current?.focus())
@@ -194,7 +198,7 @@ export default function RecipientView({ gardenData, gardenId, preview = false }:
       )}
 
       <div className={styles.folio}>
-        <div className={styles.gardenPlot}>
+        <div className={styles.gardenPlot} ref={plot}>
           {phase !== 'blooming' ? (
             <GiftPacket
               from={from}
@@ -203,22 +207,21 @@ export default function RecipientView({ gardenData, gardenId, preview = false }:
               opening={phase === 'opening'}
               onOpen={handleOpen}
               buttonRef={packetRef}
-              flowers={preview ? flowers : undefined}
+              flowers={flowers}
               actionLabel={preview ? 'preview the opening' : 'open the garden'}
             />
           ) : (
             <GardenScene
-              variant="meadow"
+              recipient={{ from, to }}
               flowers={flowers}
               autoBloom={phase === 'blooming'}
               onAllBloomed={handleAllBloomed}
               focused={focused}
               onFocus={focusFlower}
               onPreview={previewFlower}
-              wateredAt={wateredAt}
+              watered={watered}
               journalGardenId={preview ? undefined : gardenId}
               readOnly={preview}
-              journalFrom={from}
               occasion={occasion}
               mood={mood}
               key={`recipient-${bloomVersion}`}
@@ -253,28 +256,17 @@ export default function RecipientView({ gardenData, gardenId, preview = false }:
                   </p>
                 )}
                 {bouquetNote && <BouquetNote note={bouquetNote} start={msgVisible} />}
-                {secret && (
-                  <div className={styles.secretNote}>
-                    <button
-                      type="button"
-                      className={styles.secretReveal}
-                      onClick={() => setSecretRevealed((revealed) => !revealed)}
-                      aria-expanded={secretRevealed}
-                    >
-                      <SecretEnvelope open={secretRevealed} />
-                      {secretRevealed ? 'hide the secret' : 'a secret for you'}
-                    </button>
-                    {secretRevealed && <p className={styles.secretText}>{secret}</p>}
-                  </div>
-                )}
+                {secret && <SecretNote key={gardenId} secret={secret} />}
                 {grownOn && <p className={styles.grownOn}>grown {grownOn}</p>}
               </div>
 
               {!preview && msgVisible && gardenId && (
                 <Watering
+                  key={gardenId}
+                  from={from}
                   gardenId={gardenId}
                   occasion={occasion}
-                  onWatered={() => setWateredAt((n) => n + 1)}
+                  onWatered={waterGarden}
                 />
               )}
               {!preview && (

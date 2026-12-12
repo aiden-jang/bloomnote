@@ -59,7 +59,7 @@ for (const width of [320, 1440]) {
     const textControl = (await page.getByRole('button', { name: 'Larger text', exact: true }).boundingBox())!
     const paperMark = (await page.locator('[class*="paperMark"]').boundingBox())!
     expect(textControl.x + textControl.width).toBeLessThanOrEqual(paperMark.x)
-    const scene = page.locator('[class*="scene"]').first()
+    const scene = page.locator('[data-meadow]')
     const plot = (await scene.boundingBox())!
     const letter = (await note.boundingBox())!
     if (width > 800) {
@@ -69,13 +69,23 @@ for (const width of [320, 1440]) {
       expect(letter.y).toBeGreaterThan(plot.y + plot.height)
     }
     await expect(scene).toHaveCSS('border-top-width', '0px')
-    for (const flower of await page.getByRole('button', { name: /^(Dahlia|Cosmos|Sunflower):/ }).all()) {
+    const slots = scene.getByRole('button', { name: /^(Dahlia|Cosmos|Sunflower):/ })
+    await expect(slots).toHaveCount(flowers.length)
+    for (const flower of await slots.all()) {
       const box = (await flower.boundingBox())!
       expect(box.x).toBeGreaterThanOrEqual(plot.x - 1)
       expect(box.x + box.width).toBeLessThanOrEqual(plot.x + plot.width + 1)
     }
-    await page.getByRole('button', { name: 'a secret for you', exact: true }).click()
-    await expect(page.getByText(garden.secret, { exact: true })).toBeVisible()
+    const seal = page.getByRole('button', { name: 'a secret for you', exact: true })
+    const fold = page.getByRole('button', { name: 'Fold it back', exact: true })
+    const secret = page.getByText(garden.secret, { exact: true })
+    await expect(secret).toHaveCount(0)
+    await seal.click()
+    await expect(fold).toHaveAttribute('aria-expanded', 'true')
+    await expect(secret).toBeVisible()
+    await fold.click()
+    await expect(seal).toHaveAttribute('aria-expanded', 'false')
+    await expect(secret).toHaveCount(0)
     await page.getByText('Keep this garden', { exact: true }).click()
     await expect(page.getByRole('button', { name: 'Watch it bloom again', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Save this garden as an image' })).toBeVisible()
