@@ -53,14 +53,14 @@
       "sizes": "1425x891",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "bloomnote on desktop."
+      "label": "Write a note beside a sample garden on desktop."
     },
     {
       "src": "/screenshots/app-mobile.png",
       "sizes": "375x806",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "bloomnote on a phone."
+      "label": "A note to Sam, ready to grow into a garden on a phone."
     }
   ]
 }

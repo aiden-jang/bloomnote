@@ -1,6 +1,6 @@
 // Rasterize public/og.svg → public/og.png. Social platforms (iMessage, Slack, X, WhatsApp) don't
 // render an SVG og:image, so the shipped share card must be a PNG. Output is committed; re-run
-// with `npm run gen-og` after editing og.svg.
+// with `pnpm run gen-og` after editing og.svg.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { Resvg } from '@resvg/resvg-js'
@@ -15,8 +15,8 @@ if (!existsSync(SRC)) {
 
 const png = new Resvg(readFileSync(SRC, 'utf8'), {
   fitTo: { mode: 'width', value: 1200 },
-  // Load system fonts so any text in the card resolves its sans-serif fallback.
-  font: { loadSystemFonts: true, defaultFontFamily: 'sans-serif' },
+  // The lettering is outlined so the card renders identically without local fonts.
+  font: { loadSystemFonts: false },
 })
   .render()
   .asPng()

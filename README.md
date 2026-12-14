@@ -119,8 +119,9 @@ Released under the [MIT license](LICENSE).
 
 Installed apps can offer **Write a note**, which opens and focuses the existing
 composer without clearing its saved draft. Browser titles identify the composer,
-library, or garden without putting the note or secret in the tab. Existing public
-composer screenshots in `packages/web/public/screenshots/` supply phone and desktop
-install previews. They predate the copy refresh and need fresh captures of the running composer.
+library, or garden without putting the note or secret in the tab. The install previews in
+`packages/web/public/screenshots/` show the empty desktop composer and a sample note on a phone.
+To refresh the homepage link preview, edit `packages/web/public/og.svg` and run
+`pnpm --filter @bloomnote/web run gen-og` to regenerate the PNG.
 
 Aggregate traffic and feature-event coverage, privacy boundaries and queries: [Analytics](docs/ANALYTICS.md).
