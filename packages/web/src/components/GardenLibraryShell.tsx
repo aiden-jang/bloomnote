@@ -18,6 +18,9 @@ export default function GardenLibraryShell({
           <h1 className={styles.title}>Your gardens.</h1>
           {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
           <div className={styles.actions}>
+            <a className={styles.almanacLink} href="/mine?gift=collection">
+              Gift wrap <span aria-hidden>↗</span>
+            </a>
             <a className={styles.almanacLink} href="/mine?almanac=calendar">
               Garden almanac <span aria-hidden>↗</span>
             </a>

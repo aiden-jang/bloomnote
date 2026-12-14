@@ -12,10 +12,41 @@ const stems = [
   [143, -128, 20],
 ] as const
 
-export default function GiftPacketEnvelope({ flowers }: { flowers: FlowerSpec[] }) {
-  const id = 'packet' + useId().replace(/:/g, '')
+export function PacketBunch({ flowers }: { flowers: FlowerSpec[] }) {
   const bunch = flowers.slice(0, stems.length)
   const offset = Math.floor((stems.length - bunch.length) / 2)
+  return (
+    <g className={styles.bunch}>
+      {bunch.map((spec, i) => {
+        const flower = drawableFlower(spec)
+        const [x, y, a] = stems[i + offset]!
+        return (
+          <g key={i} transform={`translate(${bunch.length % 2 === 0 ? 347 : 300} 206)`}>
+            <g className={styles.stem} style={{ '--stem-delay': `${550 + i * 48}ms` } as CSSProperties}>
+              <path
+                d={`M0 82 Q${x * 0.2} ${y * 0.55} ${x} ${y}`}
+                stroke={flower.stemColor}
+                strokeWidth="5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M0 0Q-35 1-43-30Q-13-26 0 0Z"
+                transform={`translate(${x * 0.57} ${y * 0.6}) scale(${i % 2 ? -1 : 1} 1)`}
+                fill={flower.stemColor}
+              />
+              <g transform={`translate(${x} ${y}) rotate(${a}) scale(1.07) translate(-44 -44)`}>
+                <FlowerHead flower={flower} size={88} />
+              </g>
+            </g>
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
+export default function GiftPacketEnvelope({ flowers }: { flowers: FlowerSpec[] }) {
+  const id = 'packet' + useId().replace(/:/g, '')
   return (
     <span className={styles.picture} aria-hidden="true">
       <span className={styles.light} />
@@ -71,32 +102,7 @@ export default function GiftPacketEnvelope({ flowers }: { flowers: FlowerSpec[] 
               className={styles.flapInner}
             />
           </g>
-          <g className={styles.bunch}>
-            {bunch.map((spec, i) => {
-              const flower = drawableFlower(spec)
-              const [x, y, a] = stems[i + offset]!
-              return (
-                <g key={i} transform={`translate(${bunch.length % 2 === 0 ? 347 : 300} 206)`}>
-                  <g className={styles.stem} style={{ '--stem-delay': `${550 + i * 48}ms` } as CSSProperties}>
-                    <path
-                      d={`M0 82 Q${x * 0.2} ${y * 0.55} ${x} ${y}`}
-                      stroke={flower.stemColor}
-                      strokeWidth="5"
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d="M0 0Q-35 1-43-30Q-13-26 0 0Z"
-                      transform={`translate(${x * 0.57} ${y * 0.6}) scale(${i % 2 ? -1 : 1} 1)`}
-                      fill={flower.stemColor}
-                    />
-                    <g transform={`translate(${x} ${y}) rotate(${a}) scale(1.07) translate(-44 -44)`}>
-                      <FlowerHead flower={flower} size={88} />
-                    </g>
-                  </g>
-                </g>
-              )
-            })}
-          </g>
+          <PacketBunch flowers={flowers} />
           <g className={styles.front}>
             <path
               d="M51 69L300 228 549 69V362Q549 369 542 369H58Q51 369 51 362Z"

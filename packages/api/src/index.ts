@@ -1,4 +1,6 @@
 import { PRODUCT_EVENTS } from '../../../analytics/schema.js'
+import { readGiftWrap } from '../../../shared/giftWrap.js'
+import { giftPreviewPath } from '../../../shared/linkPreview.js'
 import { bodyLimit } from 'hono/body-limit'
 import { handleAnalytics } from '../../../analytics/worker.js'
 import { Hono, type Context } from 'hono'
@@ -60,8 +62,8 @@ const refuse = (c: Context<{ Bindings: Env }>, caller: Exclude<Caller, { state: 
 
 const app = new Hono<{ Bindings: Env }>()
 
-function ogImageUrl(reqUrl: string, id: string): string {
-  const u = new URL(`/og/${id}.png`, reqUrl)
+function ogImageUrl(reqUrl: URL, path: string): string {
+  const u = new URL(path, reqUrl)
   if (u.hostname !== 'localhost' && u.hostname !== '127.0.0.1') u.protocol = 'https:'
   return u.toString()
 }
@@ -299,11 +301,16 @@ app.get('/g/:id', async (c) => {
   const to = typeof g.to === 'string' ? g.to.trim() : ''
   const title = `A garden for ${to || 'you'} · Bloomnote`
   const description = 'A garden for you. Open it to watch it bloom.'
-  const url = new URL(c.req.url).toString()
-  // Only point at a card that exists. A broken og:image is worse than none: most unfurlers show a
-  // grey placeholder rather than the site default, so the link looks broken rather than plain.
-  const ogUrl =
-    (await readOgImage(c.env, c.req.param('id'))) === null ? null : ogImageUrl(c.req.url, c.req.param('id'))
+  const url = new URL(c.req.url)
+  const wrap = readGiftWrap(url.search)
+  const id = c.req.param('id')
+  // The public stationery image exists at build time, even when the sender never uploaded a card.
+  const path =
+    wrap?.cover === 0
+      ? giftPreviewPath(wrap.paper, wrap.ribbon, wrap.seal)
+      : (await readOgImage(c.env, id))
+        ? `/og/${id}.png`
+        : null
 
   const rewriter = new HTMLRewriter()
     .on('title', {
@@ -333,11 +340,16 @@ app.get('/g/:id', async (c) => {
     })
     .on('meta[property="og:url"]', {
       element: (e) => {
-        e.setAttribute('content', url)
+        e.setAttribute('content', url.href)
       },
     })
 
-  if (ogUrl) {
+  if (path) {
+    const ogUrl = ogImageUrl(url, path)
+    const alt =
+      wrap?.cover === 0
+        ? 'A sealed gift with a silk ribbon and wax seal'
+        : `the garden ${from || 'someone'} grew`
     rewriter
       .on('meta[property="og:image"]', {
         element: (e) => {
@@ -349,9 +361,9 @@ app.get('/g/:id', async (c) => {
           e.setAttribute('content', ogUrl)
         },
       })
-      .on('meta[property="og:image:alt"]', {
+      .on('meta[property="og:image:alt"], meta[name="twitter:image:alt"]', {
         element: (e) => {
-          e.setAttribute('content', `the garden ${from || 'someone'} grew`)
+          e.setAttribute('content', alt)
         },
       })
     // Left alone rather than restated here. The shell already declares twitter:card and

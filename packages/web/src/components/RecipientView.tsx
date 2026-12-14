@@ -12,6 +12,7 @@ import MemoryTrail from './MemoryTrail'
 import LetterHeader from './LetterHeader'
 import Watering from './Watering'
 import type { GardenData } from '../garden'
+import { readGiftWrap } from '../lib/giftWrap'
 import { prewarmGardenImage } from '../lib/gardenImage'
 import { useAuth } from '../auth/AuthContext'
 import { recordReceived } from '../lib/account'
@@ -208,6 +209,7 @@ export default function RecipientView({ gardenData, gardenId, preview = false }:
               onOpen={handleOpen}
               buttonRef={packetRef}
               flowers={flowers}
+              wrap={preview || typeof window === 'undefined' ? null : readGiftWrap(window.location.search)}
               actionLabel={preview ? 'preview the opening' : 'open the garden'}
             />
           ) : (

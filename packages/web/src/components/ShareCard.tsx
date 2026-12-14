@@ -116,6 +116,11 @@ export default function ShareCard({
           </label>
         )}
         <div className={styles.shareActions}>
+          {!isRerolling && (
+            <a className={styles.wrapLink} href={'/mine?gift=wrap#' + gardenId}>
+              Gift wrap <span aria-hidden>→</span>
+            </a>
+          )}
           <button
             type="button"
             className={styles.copyBtnSecondary}

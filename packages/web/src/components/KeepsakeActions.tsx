@@ -1,5 +1,6 @@
 import type { GardenData, FlowerSpec } from '../garden'
 import type { useRecipientKeepsakes } from '../lib/useRecipientKeepsakes'
+import { postcardLink } from '../lib/giftWrap'
 import FlowerSVG from './FlowerSVG'
 import styles from './KeepsakeActions.module.css'
 
@@ -83,10 +84,12 @@ function ImageButton({
 }
 
 export default function KeepsakeActions({
+  gardenId,
   garden,
   actions,
   onReplay,
 }: {
+  gardenId: string
   garden: GardenData
   actions: Actions
   onReplay: () => void
@@ -109,6 +112,10 @@ export default function KeepsakeActions({
             <span aria-live="polite">{noteCopied ? 'Note copied' : 'Copy note'}</span>
           </button>
         )}
+        <a href={postcardLink(gardenId, window.location.search)}>
+          <Icon kind="download" />
+          Make a postcard
+        </a>
         <button type="button" onClick={() => window.print()}>
           <Icon kind="print" />
           Print garden

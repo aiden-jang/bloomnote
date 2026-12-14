@@ -1,7 +1,11 @@
 import { useId, type CSSProperties, type RefObject } from 'react'
-import GiftPacketEnvelope from './GiftPacketEnvelope'
+import GiftPacketEnvelope, { PacketBunch } from './GiftPacketEnvelope'
+import { lazyWithReload } from '../lib/lazyWithReload'
+import type { GiftWrap } from '../lib/giftWrap'
 import type { FlowerSpec } from '../garden'
 import styles from './GiftPacket.module.css'
+
+const Parcel = lazyWithReload(() => import('./gift/Parcel'))
 
 export const GIFT_OPEN_MS = 1500
 
@@ -14,6 +18,7 @@ export default function GiftPacket({
   actionLabel = 'open the garden',
   buttonRef,
   flowers,
+  wrap,
 }: {
   from: string
   to?: string | undefined
@@ -23,8 +28,10 @@ export default function GiftPacket({
   actionLabel?: string
   buttonRef?: RefObject<HTMLButtonElement>
   flowers?: FlowerSpec[] | undefined
+  wrap?: GiftWrap | null
 }) {
   const id = useId()
+  const bunch = opening && flowers ? flowers : []
   return (
     <button
       type="button"
@@ -37,7 +44,20 @@ export default function GiftPacket({
       aria-label={actionLabel}
       aria-describedby={id}
     >
-      <GiftPacketEnvelope flowers={opening && flowers ? flowers : []} />
+      {wrap ? (
+        <span className={styles.picture} aria-hidden="true">
+          <span className={styles.light} />
+          <span className={styles.envelope}>
+            <Parcel {...wrap} name={to || 'you'} motion={styles}>
+              <g fill="none" transform="translate(-10 0)">
+                <PacketBunch flowers={bunch} />
+              </g>
+            </Parcel>
+          </span>
+        </span>
+      ) : (
+        <GiftPacketEnvelope flowers={bunch} />
+      )}
       <span className={styles.meta}>
         <span id={id} className={styles.address}>
           <span className={styles.to}>for {to || 'you'}</span>

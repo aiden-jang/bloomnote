@@ -66,7 +66,9 @@ export default function RecipientActions({
           <StationeryArt kind="bookmark" />
           <span>Keep this garden</span>
         </summary>
-        {showActions && <KeepsakeActions garden={gardenData} actions={keepsakes} onReplay={onReplay} />}
+        {showActions && (
+          <KeepsakeActions gardenId={gardenId} garden={gardenData} actions={keepsakes} onReplay={onReplay} />
+        )}
         <FlowerJournalShelf currentGardenId={gardenId} />
       </details>
       <p className={styles.ctaSub}>

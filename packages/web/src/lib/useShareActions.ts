@@ -22,17 +22,19 @@ export function useShareActions(
   from: string,
   flowers: FlowerSpec[],
   occasion: string,
+  caption?: string,
 ): ShareActions {
   const [copied, setCopied] = useState(false)
   const [shareStatus, setShareStatus] = useState<'sharing' | 'shared' | null>(null)
   const [imageStatus, setImageStatus] = useState<'saving' | 'shared' | 'downloaded' | null>(null)
   const [shareError, setShareError] = useState<string | null>(null)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
-  const currentUrl = useRef(shareUrl)
+  const clipboardText = caption && shareUrl ? caption + '\n' + shareUrl : shareUrl
+  const currentContent = useRef(clipboardText)
   const savingImageRef = useRef(false)
   const imageRevision = useRef(0)
   useEffect(() => {
-    currentUrl.current = shareUrl
+    currentContent.current = clipboardText
     savingImageRef.current = false
     imageRevision.current += 1
     setCopied(false)
@@ -40,12 +42,12 @@ export function useShareActions(
     setImageStatus(null)
     setShareError(null)
     return () => {
-      currentUrl.current = null
+      currentContent.current = null
       imageRevision.current += 1
       timers.current.forEach(clearTimeout)
       timers.current = []
     }
-  }, [shareUrl])
+  }, [clipboardText])
 
   // Detected in an effect, not at render: `typeof navigator` can throw under some SSR pre-renders,
   // and a share button that does nothing is worse than no button.
@@ -55,19 +57,19 @@ export function useShareActions(
   }, [])
 
   const handleCopy = useCallback(async () => {
-    if (!shareUrl) return
+    if (!clipboardText) return
     setShareError(null)
     try {
-      await navigator.clipboard.writeText(shareUrl)
-      if (currentUrl.current !== shareUrl) return
+      await navigator.clipboard.writeText(clipboardText)
+      if (currentContent.current !== clipboardText) return
       setCopied(true)
       timers.current.push(setTimeout(() => setCopied(false), FLASH_MS))
       trackShareLinkCopied()
     } catch {
-      if (currentUrl.current === shareUrl)
+      if (currentContent.current === clipboardText)
         setShareError('Couldn’t copy the link. Select the garden link to copy it yourself, or try again.')
     }
-  }, [shareUrl])
+  }, [clipboardText])
 
   const handleShare = useCallback(async () => {
     if (!shareUrl) return
@@ -75,28 +77,28 @@ export function useShareActions(
     setShareStatus('sharing')
     const data: ShareData = {
       title: 'bloomnote',
-      text: recipient.trim() ? `A garden for ${recipient.trim()}` : 'A garden for you',
+      text: caption ?? (recipient.trim() ? `A garden for ${recipient.trim()}` : 'A garden for you'),
       url: shareUrl,
     }
     try {
       await navigator.share(data)
-      if (currentUrl.current !== shareUrl) return
+      if (currentContent.current !== clipboardText) return
       setShareStatus('shared')
       timers.current.push(setTimeout(() => setShareStatus(null), FLASH_MS))
       trackShareLinkShared()
     } catch (err) {
-      if (currentUrl.current !== shareUrl) return
+      if (currentContent.current !== clipboardText) return
       setShareStatus(null)
       // Closing the sheet is a decision, not a failure. Anything else still leaves Copy.
       if (err instanceof Error && err.name === 'AbortError') return
       setShareError('Couldn’t open sharing. Copy the link instead.')
     }
-  }, [shareUrl, recipient])
+  }, [shareUrl, recipient, caption, clipboardText])
 
   const handleSaveImage = useCallback(async () => {
     if (!shareUrl || !flowers.length || savingImageRef.current) return
     const revision = imageRevision.current
-    const isCurrent = () => imageRevision.current === revision && currentUrl.current === shareUrl
+    const isCurrent = () => imageRevision.current === revision && currentContent.current === clipboardText
     savingImageRef.current = true
     setShareError(null)
     setImageStatus('saving')
@@ -117,7 +119,7 @@ export function useShareActions(
     } finally {
       if (isCurrent()) savingImageRef.current = false
     }
-  }, [flowers, from, recipient, shareUrl, occasion])
+  }, [flowers, from, recipient, shareUrl, occasion, clipboardText])
 
   return { copied, shareStatus, imageStatus, canShare, shareError, handleCopy, handleShare, handleSaveImage }
 }

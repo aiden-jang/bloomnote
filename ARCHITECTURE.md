@@ -55,6 +55,13 @@ a browser produces an oversized PNG, `previewPng.ts` groups nearly identical adj
 until the image fits the `MAX_OG_BYTES` limit shared with the Worker. The encoder
 keeps the original dimensions and skips the upload if the image still exceeds the limit.
 
+Gift wrap uses the existing garden link. The optional `wrap` parameter encodes paper,
+ribbon, seal and cover. The Worker and recipient share the parser in `shared/giftWrap.ts`.
+Plain or malformed links use the original envelope. Sealed previews use static artwork
+generated at build time. Garden covers use the existing write-once preview. Neither
+choice edits the stored garden. The editor keeps the garden ID in the URL fragment on
+the library page and keeps the chat caption in memory.
+
 The API entry owns routing, session boundaries, cache headers, and crawler metadata. Storage stays
 in `gardens.ts`, validated model generation in `designGarden.ts` and `prompt.ts`, atomic ceilings
 in `counters.ts`, and allowlisted event metadata in `eventMeta.ts`. The API and SPA share an origin.

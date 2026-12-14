@@ -120,6 +120,22 @@
   gap: 8px;
   margin-top: 16px;
 }
+.wrapLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  background: var(--letter-paper);
+  border: 1px solid var(--letter-line);
+  border-radius: 99px;
+  color: var(--green-deep);
+  font: 500 15px var(--sans);
+  text-decoration: none;
+}
+.wrapLink:hover {
+  background: var(--green-pale);
+}
 .shareActionsPrimary {
   display: flex;
   flex-wrap: wrap;

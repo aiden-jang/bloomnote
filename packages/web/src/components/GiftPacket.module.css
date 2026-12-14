@@ -59,6 +59,12 @@
   transform-origin: 0 0;
   transition: transform 400ms cubic-bezier(0.23, 0.9, 0.22, 1.4);
 }
+[data-parcel] :is(.lid, .flapInner) {
+  transform-origin: 290px 53px;
+}
+[data-parcel] :is(.lid, .stamp) {
+  filter: none;
+}
 .stem {
   opacity: 0;
   transform-origin: 0 82px;
@@ -129,6 +135,9 @@
 }
 .packet[data-opening='true'] .body {
   animation: lower var(--gift-open-ms) both;
+}
+.packet[data-opening='true'] .trimmings {
+  animation: away 330ms 90ms both;
 }
 .packet[data-opening='true'] .stamp {
   animation: peel 480ms both;

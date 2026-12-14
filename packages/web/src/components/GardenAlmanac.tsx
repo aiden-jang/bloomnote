@@ -161,7 +161,7 @@ export default function GardenAlmanac({ initial }: { initial: string }) {
     recap.current?.focus()
   }
   return (
-    <div data-letter-page="library" data-almanac="" className={styles.wrap}>
+    <div data-letter-page="library" data-compact-header="" className={styles.wrap}>
       <LetterHeader />
       <div className={styles.body}>
         <div className={styles.head}>

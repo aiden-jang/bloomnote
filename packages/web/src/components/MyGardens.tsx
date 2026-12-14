@@ -14,6 +14,7 @@ import styles from './MyGardens.module.css'
 import BackupRestore from './BackupRestore'
 import type { CardData, GardenSort, Tab } from '../lib/gardenList'
 
+const GiftStudio = lazyWithReload(() => import('./gift/GiftStudio'))
 const GardenAlmanac = lazyWithReload(() => import('./GardenAlmanac'))
 
 export default function MyGardens() {
@@ -27,7 +28,10 @@ export default function MyGardens() {
         </p>
       </Shell>
     )
-  const almanac = new URLSearchParams(window.location.search).get('almanac')
+  const params = new URLSearchParams(window.location.search)
+  const gift = params.get('gift')
+  if (gift) return <GiftStudio key={user?.id} initial={gift} />
+  const almanac = params.get('almanac')
   if (almanac) return <GardenAlmanac key={user?.id} initial={almanac} />
   return user ? <AccountGardens key={user.id} /> : <LocalGardens />
 }

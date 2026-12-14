@@ -76,6 +76,12 @@ Each illustrated recap shows the gardens sent in one month and the responses rec
 far. Its export includes the month, artwork and optional totals. Names, notes and garden
 links stay private.
 
+Gift wrap opens from the share screen or the sent collection. The message preview pairs
+a short caption with the wrapped link. A story shows the flowers against a choice of skies,
+with the recipient’s name off by default. Printable postcards have separate controls for
+names and a QR code. The code grants anyone who scans it access to the original garden,
+including its note. The original message and secret stay off the printed card.
+
 On wide screens the sealed envelope sits beside the exact local opening date, countdown
 and calendar reminders. On phones the opening information follows the envelope. The
 date includes the year and the countdown shows at most two units. Legal pages share the

@@ -67,6 +67,7 @@
 }
 .label,
 .paper,
+.paper a,
 .paper button,
 .replay {
   display: flex;
@@ -90,6 +91,7 @@
   padding-bottom: 11px;
   border-bottom: 1px solid var(--letter-line);
 }
+.paper a,
 .paper button,
 .replay {
   background: none;
@@ -102,6 +104,10 @@
   margin-top: 8px;
   color: var(--text-mid);
 }
+.paper a {
+  text-decoration: none;
+}
+.paper a:hover,
 .paper button:enabled:hover,
 .replay:hover {
   text-decoration: underline;
