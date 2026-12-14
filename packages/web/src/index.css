@@ -203,23 +203,25 @@ p {
   }
 }
 
-/* Print stylesheet. The bloom and fade-in keyframes don't play during a print snapshot, so any
-   element that starts at opacity 0 would print invisibly. Forcing everything to its end state
-   below is the fix. */
+/* Print snapshots can catch a fade or bloom before it finishes. */
 @media print {
   * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
-  /* `scale`, `translate` and `rotate` are listed alongside `transform` because they are separate
-     properties, not shorthand for it. Clearing `transform` leaves them applied, and the plot's
-     desktop zoom is a `scale`. */
-  *,
+  /* The meadow uses transforms to center flowers and SVG opacity to shade the landscape. */
+  :where(:not([data-meadow] svg *, [data-meadow] button[aria-controls='flower-peek'])),
   *::before,
   *::after {
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  /* The plot's desktop zoom uses the independent scale property. */
+  *,
+  *::before,
+  *::after {
     scale: none !important;
     translate: none !important;
     rotate: none !important;
