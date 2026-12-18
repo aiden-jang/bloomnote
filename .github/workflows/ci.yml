@@ -37,7 +37,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
+        # Separate runners keep each WebKit shard's Worker and local KV isolated.
+        include:
+          - { browser: chromium, part: 1, total: 1 }
+          - { browser: webkit, part: 1, total: 2 }
+          - { browser: webkit, part: 2, total: 2 }
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -50,11 +54,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @bloomnote/web exec playwright install --with-deps ${{ matrix.browser }}
       # Leave time for diagnostics before the job deadline, even if a test gets stuck.
-      - run: pnpm --filter @bloomnote/web e2e --project=${{ matrix.browser }} --global-timeout=480000
+      - run: pnpm --filter @bloomnote/web e2e --project=${{ matrix.browser }} --shard=${{ matrix.part }}/${{ matrix.total }} --global-timeout=480000
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: browser-results-${{ matrix.browser }}
+          name: browser-results-${{ matrix.browser }}-${{ matrix.part }}
           path: packages/web/test-results
           if-no-files-found: warn
           retention-days: 7

@@ -7,12 +7,15 @@ serves the API and built SPA on the same origin. Gardens are stored in the `GARD
 ## Automatic release
 
 Push a verified commit to `main`. `.github/workflows/ci.yml` runs the repository checks
-and Chromium/WebKit journeys in parallel. Both `check` and `browser-check` must pass before deployment.
+and browser journeys in parallel. Chromium runs the full suite on one runner. WebKit splits the
+same suite across two runners with separate local Worker state. Deployment requires the core
+checks and every browser job to pass.
 Superseded PR runs are cancelled; main runs queue so releases are not interrupted mid-deploy.
 
 The check job uploads the production web assets. The deploy job downloads that artifact and
 runs `pnpm --filter @bloomnote/api run deploy:assets`, so it deploys the exact SPA that passed the
-build checks. It does not rebuild the UI or repeat the test suite. Failed browser runs retain traces and screenshots in the per-browser `browser-results-chromium` and `browser-results-webkit` artifacts.
+build checks. It does not rebuild the UI or repeat the test suite. Failed browser runs retain
+traces and screenshots in `browser-results-<browser>-<part>` artifacts.
 
 The repository needs `CLOUDFLARE_API_TOKEN` with permission to deploy this Worker. Keep it in GitHub
 Actions secrets. The model key lives in the Worker’s `GEMINI_API_KEY` secret; `AUTH_URL` is public
