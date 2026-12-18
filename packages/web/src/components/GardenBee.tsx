@@ -7,7 +7,7 @@ import { prefersReducedMotion } from '../lib/motion'
 import type { Placement } from '../lib/scene'
 import styles from './GardenBee.module.css'
 
-export const PETAL_HAT_MS = 4000
+const PETAL_HAT_MS = 4000
 
 export default function GardenBee({
   placements,

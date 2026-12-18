@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "wrangler dev --var AUTH_URL:http://localhost:34100",
     "deploy": "pnpm --filter @bloomnote/web build && wrangler deploy",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.eval.json",
+    "typecheck": "tsc && tsc -p tsconfig.eval.json",
     "test": "vitest run",
     "eval": "vitest run --config vitest.eval.config.ts",
     "deploy:assets": "wrangler deploy"

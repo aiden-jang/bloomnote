@@ -12,7 +12,7 @@ Superseded PR runs are cancelled; main runs queue so releases are not interrupte
 
 The check job uploads the production web assets. The deploy job downloads that artifact and
 runs `pnpm --filter @bloomnote/api run deploy:assets`, so it deploys the exact SPA that passed the
-build checks. It does not rebuild the UI or repeat the test suite. Failed browser runs retain traces and screenshots in the `browser-results` artifact.
+build checks. It does not rebuild the UI or repeat the test suite. Failed browser runs retain traces and screenshots in the per-browser `browser-results-chromium` and `browser-results-webkit` artifacts.
 
 The repository needs `CLOUDFLARE_API_TOKEN` with permission to deploy this Worker. Keep it in GitHub
 Actions secrets. The model key lives in the Worker’s `GEMINI_API_KEY` secret; `AUTH_URL` is public

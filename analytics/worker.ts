@@ -1,4 +1,4 @@
-import { APP, isBrowserAnalyticsEvent, isAnalyticsEvent, type AnalyticsEvent } from './schema.js'
+import { APP, isAnalyticsEvent } from './schema.js'
 
 export interface AnalyticsBindings {
   EVENTS?: { writeDataPoint(point: { indexes: string[]; blobs: string[]; doubles: number[] }): void }
@@ -6,12 +6,12 @@ export interface AnalyticsBindings {
 }
 
 /** Fixed categories only; telemetry must never change a successful product operation. */
-export function writeAnalytics(env: AnalyticsBindings, event: AnalyticsEvent): void {
+export function writeAnalytics(env: AnalyticsBindings, event: unknown): void {
   if (!isAnalyticsEvent(event)) return
   try {
     env.EVENTS?.writeDataPoint({
       indexes: [APP],
-      blobs: [APP, event.name, event.name === 'page_view' ? event.page : '', ''],
+      blobs: [APP, event.name, event.page, ''],
       doubles: [1, 0],
     })
   } catch {
@@ -29,7 +29,7 @@ const response = (status = 204) =>
     },
   })
 
-/** Anonymous, bounded and separate from account or room storage. */
+/** Anonymous, bounded and separate from account or garden storage. */
 export async function handleAnalytics(request: Request, env: AnalyticsBindings): Promise<Response> {
   if (request.method !== 'POST') return response(405)
   if (request.headers.get('Origin') !== new URL(request.url).origin) return response(403)
@@ -66,7 +66,7 @@ export async function handleAnalytics(request: Request, env: AnalyticsBindings):
     const event: unknown = JSON.parse(
       new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(bytes),
     )
-    if (isBrowserAnalyticsEvent(event)) writeAnalytics(env, event)
+    writeAnalytics(env, event)
   } catch {
     /* A dropped event must not break navigation or expose the request in logs. */
   }

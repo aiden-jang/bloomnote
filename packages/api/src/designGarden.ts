@@ -2,8 +2,7 @@ import type { WindowResult } from './counters.js'
 import type { Env } from './env.js'
 import { FLOWER_DESIGN_FUNCTION, SYSTEM_PROMPT, validateGarden, type ValidatedGarden } from './prompt.js'
 
-// Mirrors src/lib/occasions.ts and moods.ts on the web. Duplicated so the API doesn't reach into
-// the frontend tree; if either list changes, update both.
+// Keep keys in sync with the web pickers. Only the Worker supplies model instructions.
 const KNOWN_OCCASIONS: Record<string, string> = {
   'just-because': 'Just because',
   birthday: 'Birthday',
@@ -75,7 +74,6 @@ export function buildPrompt(body: DesignBody): string {
   )
 }
 
-/** Gemini's free tier for this key: 5 requests a minute, 20 a day, both per project. */
 export const PER_IP_PER_MINUTE = 5
 export const DAILY_CAP = 15
 const DAILY_BUDGET_INSTANCE = 'daily-budget'

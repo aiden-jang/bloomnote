@@ -1,7 +1,7 @@
 import type { GardenData } from '../garden'
 import { useResultHeading } from '../lib/useResultHeading'
 import { supportsViewTransition } from '../lib/viewTransition'
-import ComposerPreview from './ComposerPreview'
+import RecipientView from './RecipientView'
 import styles from './GardenResult.module.css'
 
 interface Props {
@@ -68,7 +68,11 @@ export default function ShareCard({
           . You can preview the opening now.
         </p>
       )}
-      {!isRerolling && <ComposerPreview key={gardenId} garden={garden} gardenId={gardenId} />}
+      {!isRerolling && (
+        <section key={gardenId} className={styles.recipientPreview} aria-label="Recipient preview">
+          <RecipientView gardenData={garden} gardenId={gardenId} preview />
+        </section>
+      )}
       <div className={styles.paper}>
         {/* Re-roll failures land here; idle-phase errors render in a different slot during composition. */}
         {(errorText || shareError) && (

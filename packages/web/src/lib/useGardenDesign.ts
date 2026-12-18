@@ -16,7 +16,7 @@ import { withViewTransition } from './viewTransition'
 import { playSuccess, playWhoosh } from '../sound'
 import type { Draft } from './draft'
 
-export type Phase = 'idle' | 'designing' | 'designed'
+type Phase = 'idle' | 'designing' | 'designed'
 type GardenDesignResult = GardenData
 
 const SHORTEN_TIMEOUT_MS = 3000

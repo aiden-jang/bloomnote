@@ -97,8 +97,9 @@ image-export feedback belongs to the garden that started it. Installed-app updat
 open until the visitor chooses to reload. UI captures use isolated fixtures and synthetic notes.
 
 The composer leads with “A note. With flowers.” Supporting humor stays understated. Sympathy and
-get-well copy stays gentle across moods; unknown occasions use neutral wording. See the
-[copy guide](docs/copy-plan.md).
+get-well copy stays gentle across moods; unknown occasions use neutral wording. Keep controls lowercase and action labels specific.
+Preserve the sender’s spelling, capitalization and punctuation. Keep example text, generated
+meanings and personal writing distinct.
 
 ## Soft flowers, green ink
 
@@ -113,11 +114,19 @@ previews use the open meadow, while previous gifts retain their export compositi
 use soft corners, a folded edge and a small flower mark clear of the text-size control.
 Archive swatch previews share the clay material without claiming to reproduce a complete saved garden.
 
-The [rendered flower sheet](docs/art/clay-study.svg) shows the actual six-family renderer and
-thumbnail heads. [The implementation direction](docs/cute-direction.md) records compatibility and review.
+Keep unmarked flowers on the original renderer, version 2 on botanical art and version 3
+on clay. Backups and replies can contain multiple versions. Preserve each flower’s marker.
 
 On ordinary clay gardens, the bee is a 44px keyboard-operable control. Tapping gives it a petal hat
 and the aside “management.” for four seconds. It pauses in place while hovered, focused or wearing
 the hat, then resumes its quiet flight. Reduced motion keeps it still and removes the hat entrance
 animation. Sympathy and get-well gardens omit the bee; unrecognized occasions have no hat joke.
 The interaction is local and temporary, with no saved status, upkeep or network write.
+
+## Public artwork
+
+Edit `packages/web/public/favicon.svg` or `packages/web/public/og.svg`, then run
+`pnpm --filter @bloomnote/web run gen-icons` or `pnpm --filter @bloomnote/web run gen-og`.
+Commit the resulting PNGs. The install manifest references the desktop and phone images
+in `packages/web/public/screenshots/`. Use synthetic notes and keep the dimensions in sync.
+The Vite plugin generates gift-wrap previews from the parcel artwork during the build.

@@ -353,10 +353,6 @@
 }
 
 @media print {
-  .flowerPeek {
-    display: none !important;
-  }
-
   .scene {
     break-inside: avoid;
   }

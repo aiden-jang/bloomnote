@@ -1,27 +1,4 @@
-import { canReportAnalytics } from '../../../../analytics/browser.js'
-import { safeMeta } from '../../../../analytics/meta.js'
-import type { PRODUCT_EVENTS } from '../../../../analytics/schema.js'
-/* Event names are a closed set, so a typo is a type error rather than a line nobody ever queries. */
-
-type EventProps = Record<string, string | number | boolean | null>
-
-/** Keepalive survives navigation without attaching a garden URL or account cookie. */
-function emit(name: (typeof PRODUCT_EVENTS)[number], props?: EventProps): void {
-  if (!canReportAnalytics()) return
-  try {
-    void fetch('/api/event', {
-      method: 'POST',
-      credentials: 'omit',
-      mode: 'same-origin',
-      referrerPolicy: 'no-referrer',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, meta: safeMeta(props ?? {}) }),
-      keepalive: true,
-    }).catch(() => undefined)
-  } catch {
-    /* Best effort only; offline and blocked analytics never break a garden. */
-  }
-}
+import { reportProductEvent as emit } from '../../../../analytics/browser.js'
 
 export function trackComposerOpened(mode: 'fresh' | 'remix'): void {
   emit('composer_opened', { mode })

@@ -3,7 +3,7 @@
   "workspaces": {
     ".": {
       "entry": ["scripts/*.mjs"],
-      "project": ["scripts/*.mjs"],
+      "project": ["scripts/*.mjs", "analytics/**/*.ts", "shared/**/*.ts"],
     },
     "packages/api": {
       // The Worker entry comes from wrangler.toml's `main`, which knip reads for itself.
@@ -12,11 +12,11 @@
     },
     "packages/web": {
       // The SPA entry comes from index.html, which knip reads for itself.
-      "entry": ["e2e/**/*.spec.ts", "src/**/*.test.ts", "scripts/*.mjs"],
-      "project": ["src/**/*.{ts,tsx}", "e2e/**/*.ts", "scripts/*.mjs"],
+      "entry": ["e2e/**/*.spec.ts", "src/**/*.test.{ts,tsx}", "scripts/*.{mjs,cjs}"],
+      "project": ["src/**/*.{ts,tsx}", "e2e/**/*.ts", "scripts/*.{mjs,cjs,ts}"],
     },
   },
-  // `cloudflare:test` is the vitest-pool-workers virtual module, not a package on disk.
+  // `cloudflare:test` is the Worker test runtime’s virtual module, not a package on disk.
   "ignoreDependencies": ["cloudflare"],
   // Include exports used only by their own file or tests; report symbols with no consumers.
   "ignoreExportsUsedInFile": true,

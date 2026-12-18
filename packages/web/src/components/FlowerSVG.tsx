@@ -25,7 +25,7 @@ interface PetalGeometry {
    lollipop. */
 const HEAD_SCALE = { min: 0.85, max: 1.2, atStem: { min: 40, max: 160 } }
 
-export function headScale(stemHeight: number): number {
+function headScale(stemHeight: number): number {
   const t = (stemHeight - HEAD_SCALE.atStem.min) / (HEAD_SCALE.atStem.max - HEAD_SCALE.atStem.min)
   return HEAD_SCALE.min + Math.min(1, Math.max(0, t)) * (HEAD_SCALE.max - HEAD_SCALE.min)
 }

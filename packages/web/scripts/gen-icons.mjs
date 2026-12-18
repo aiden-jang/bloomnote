@@ -1,21 +1,6 @@
-// Rasterize public/favicon.svg → PNGs needed by iOS, Android, and
-// social platforms that don't accept SVG.
-//
-// Why this exists: iOS Safari ignores SVG favicons for system surfaces
-// (the share sheet, "Add to Home Screen", the app switcher). Without
-// a real PNG, those surfaces show a generic Safari snapshot of your
-// site — not your brand mark. Same story for older Android, some
-// chat-app previewers, and the Open Graph fallback on platforms that
-// strip SVG.
-//
-// Output sizes:
-//   180×180  → apple-touch-icon.png  (iOS Safari, the share sheet)
-//   192×192  → icon-192.png          (PWA manifest, Android)
-//   512×512  → icon-512.png          (PWA manifest splash)
-//
-// Run with: `npm run gen-icons`. The output PNGs are committed; this
-// script regenerates them when the SVG source changes.
-
+// Generate browser, iOS and install icons from the same source. Keep the full-bleed
+// versions for surfaces that apply their own corner masks.
+import { compressPng } from './compressPng.ts'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { Resvg } from '@resvg/resvg-js'
@@ -39,7 +24,7 @@ const TARGETS = [
 ]
 
 for (const [name, size, source] of TARGETS) {
-  const png = new Resvg(source, { fitTo: { mode: 'width', value: size } }).render().asPng()
+  const png = compressPng(new Resvg(source, { fitTo: { mode: 'width', value: size } }).render().asPng())
   writeFileSync(resolve(ROOT, 'public', name), png)
   console.log(`wrote ${name} (${size}×${size}, ${png.length.toLocaleString()} bytes)`)
 }

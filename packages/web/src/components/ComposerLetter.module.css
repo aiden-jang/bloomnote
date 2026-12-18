@@ -19,13 +19,6 @@
   border-radius: 0 16px 0 3px;
   background: linear-gradient(45deg, var(--letter-paper), var(--letter-ground));
 }
-.letter::after {
-  content: none;
-  position: absolute;
-  inset: auto 12px -5px;
-  height: 5px;
-  background: var(--letter-line);
-}
 .greeting {
   display: flex;
   flex-wrap: wrap;
@@ -197,18 +190,10 @@
     box-shadow: none;
   }
   .letter::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto auto;
     width: 16px;
     height: 16px;
-    border-left: 1px solid var(--letter-line);
-    border-bottom: 1px solid var(--letter-line);
     border-radius: 0 14px 0 3px;
     background: var(--letter-ground);
-  }
-  .letter::after {
-    display: none;
   }
 }
 

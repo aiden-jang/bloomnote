@@ -11,15 +11,7 @@ const DOCS = [
 
 /* Absent on purpose, or somebody else's API. Never add a name the code actually lost. */
 const NOT_OURS = new Set([
-  'dangerouslySetInnerHTML', // the point of the sentence is that it appears nowhere
-  'reducedMotion', // Playwright's config option
   'expirationTtl', // KV's option, deliberately unused
-  'generateContent', // Gemini's endpoint
-  // The pool API the docs name only to say it is gone and what replaced it.
-  'isolatedStorage',
-  'fetchMock',
-  'poolOptions',
-  'runTests',
   'stubGlobal', // Vitest's request-mocking API
 ])
 

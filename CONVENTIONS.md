@@ -58,7 +58,7 @@ this file in the same commit.
 
 `pnpm run verify` runs `verify:fast` and the browser journeys; CI runs those in parallel jobs. Four of them are homemade and worth knowing: `gates`
 (every step of verify and ci.yml resolves to a real script), `size` (a line and `useState` ceiling
-per file), `comments` (src capped as a _share_ of the code, scripts as a count), `check:docs`
+per file), `comments` (src capped as a _share_ of the code, scripts as a separate share), `check:docs`
 (paths, script names, routes and symbols named in the docs exist). Each prints its own numbers.
 
 `ALREADY_OVER` in `check-size.mjs` is empty. A file mid-decomposition goes there at its current
@@ -67,12 +67,11 @@ stops meaning anything.
 
 ## What holds the app up
 
-The link is the access control. Ids are six characters from a 57-character alphabet, and every
+The link is the access control. New garden IDs use six characters and restored copies use twelve, and every
 route that reads a garden is unauthenticated on purpose, because anyone with the link is meant to
 open it. The account routes are the exception and do check. Nothing else guards a garden's
 contents, so never add a route that turns one id into another, and keep ids out of the logs:
-`analytics/meta.ts` allows only known metadata keys and values; `eventMeta.ts` re-exports
-that boundary for the Worker. IDs and private prose are never event dimensions.
+`analytics/meta.ts` allows only known metadata keys and values in the browser and Worker. IDs and private prose are never event dimensions.
 
 Counters live in the `COUNTERS` durable object, never KV. KV's read-modify-write is not atomic:
 forty parallel requests once passed a limit of five, because every one of them read the same
@@ -131,11 +130,9 @@ whatever the code does.
 
 ## Testing inside the Workers runtime
 
-The Worker test integration is `@cloudflare/vitest-plugin`, a Vite plugin, not a `poolOptions` block, and it hands tests the worker's own isolate.
-Two things follow, and both used to be handled by the pool itself:
+The Vite plugin `@cloudflare/vitest-plugin` runs tests in the Worker’s own isolate.
 
-- Stub `fetch` with `vi.stubGlobal` to intercept what the Worker calls out to. There is no
-  `fetchMock` any more. `test/auth-boundary.test.ts` is the worked example, and it fails an
+- Stub `fetch` with `vi.stubGlobal` to intercept what the Worker calls out to. `test/auth-boundary.test.ts` is the worked example, and it fails an
   unexpected origin rather than letting a request reach the network.
 - `test/reset-storage.ts` empties KV before each test. Storage is no longer isolated per test, so
   without it one test's gardens turn up in another's list, which reads as a logic bug in whichever
@@ -143,4 +140,4 @@ Two things follow, and both used to be handled by the pool itself:
 
 Bindings are typed by widening the global `Cloudflare.Env`, not `ProvidedEnv`.
 
-Keep generated review output out of Git; follow the [artifact policy](docs/quality.md#review-artifacts).
+Keep generated review output out of Git; follow the [artifact policy](CONTRIBUTING.md#review-and-artifacts).

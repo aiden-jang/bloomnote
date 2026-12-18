@@ -1,7 +1,6 @@
-import { readdir, stat } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
-import { readFileSync } from 'node:fs'
 
 // Report compressed bundle sizes without enforcing an arbitrary threshold.
 const dist = new URL('../packages/web/dist/', import.meta.url).pathname
@@ -23,8 +22,9 @@ let gzipTotal = 0
 
 for (const path of files) {
   if (!/\.(js|css)$/.test(path)) continue
-  const raw = (await stat(path)).size
-  const gzip = gzipSync(readFileSync(path)).length
+  const bytes = await readFile(path)
+  const raw = bytes.length
+  const gzip = gzipSync(bytes).length
   rawTotal += raw
   gzipTotal += gzip
   rows.push({ name: path.slice(dist.length), raw, gzip })

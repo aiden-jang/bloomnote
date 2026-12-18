@@ -17,7 +17,7 @@ export const AUTH_ORIGIN =
   import.meta.env.VITE_AUTH_URL ??
   (import.meta.env.DEV ? 'http://localhost:34100' : 'https://accounts.aidenjang.com')
 
-export interface AuthUser {
+interface AuthUser {
   id: string
   email: string
   displayName: string

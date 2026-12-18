@@ -14,8 +14,9 @@ so stop manually running development servers first.
 
 Keep pure decisions in `packages/web/src/lib/` and test their actual boundary cases. Cover React
 wiring and product journeys in Playwright. API tests use Cloudflare’s maintained Vitest plugin
-and real local Worker bindings. The [Cloudflare migration guide](https://developers.cloudflare.com/workers/testing/vitest-integration/migration-guides/migrate-to-vitest-plugin/)
-describes the supported configuration. Normal tests stub model calls and never spend Gemini quota.
+and real local Worker bindings. Normal tests stub model calls and never spend Gemini quota.
+Use `pnpm run verify:fast` for all checks except browser journeys. For prompt changes,
+`pnpm --filter @bloomnote/api eval` calls Gemini directly. Check its budget before running it.
 
 Prove a new guard or regression detects its target failure before trusting it. Restore temporary
 mutations exactly. Check that scans found real files. Keep assertions, retries, timeouts, and
@@ -38,3 +39,22 @@ session. Keep atomic limits in the Durable Object and preserve the write-once li
 The repository automatically deploys verified updates to `main`. See [DEPLOY.md](DEPLOY.md) for
 rollback and incident recovery. Report sensitive vulnerabilities privately through the
 [security policy](.github/SECURITY.md), rather than a public issue.
+
+## Review and artifacts
+
+Use [the design guide](DESIGN.md) and disposable local fixtures. Never create production
+gardens for tests. Keep screenshots, videos, traces and logs in ignored test output or a
+temporary directory. The local capture script writes to `docs/ui-qa/` by default.
+
+- Check that a new visitor can distinguish an example from their draft, generate a garden
+  and share it as a separate action. Test a refused clipboard and a cancelled share.
+- Open a gift by keyboard and touch, reveal a secret, reply and save a flower. Confirm the
+  difference between a local keepsake and a synced library entry. Exercise undo, failed
+  removal and an Accounts outage.
+- Check focus, reduced motion, enlarged text and long names. On a physical phone, try the
+  keyboard, sharing, saving, navigation and installed-app recovery. With permission, test
+  microphone denial, recording limits, release and playback. Use a screen reader for
+  labels, reveal progress and feedback. Report which device checks were unavailable.
+
+The accessibility lint plugin uses the compatibility patch in `patches/` for the named
+minimatch export. Keep its label checks enabled.

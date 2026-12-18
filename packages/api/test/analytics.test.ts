@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { APP, PAGES, BROWSER_ACTIONS, isAnalyticsEvent, pageForPath } from '../../../analytics/schema.js'
+import { APP, PAGES, PRODUCT_EVENTS, isAnalyticsEvent, pageForPath } from '../../../analytics/schema.js'
 import { handleAnalytics, writeAnalytics } from '../../../analytics/worker.js'
 const request = (body: string, origin = 'https://example.test') =>
   new Request('https://example.test/api/analytics', {
@@ -41,12 +41,12 @@ describe('anonymous aggregate analytics', () => {
     }
     expect(writeDataPoint).not.toHaveBeenCalled()
   })
-  it('accepts every declared action without accepting an arbitrary event', async () => {
+  it('keeps product actions out of the page view endpoint', async () => {
     const writeDataPoint = vi.fn()
-    for (const name of BROWSER_ACTIONS) {
+    for (const name of PRODUCT_EVENTS) {
       await handleAnalytics(request(JSON.stringify({ name })), { EVENTS: { writeDataPoint } })
     }
-    expect(writeDataPoint).toHaveBeenCalledTimes(BROWSER_ACTIONS.length)
+    expect(writeDataPoint).not.toHaveBeenCalled()
   })
   it('refuses cross-origin and originless writes before reading their body', async () => {
     const writeDataPoint = vi.fn()

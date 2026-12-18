@@ -5,6 +5,7 @@ import { renderAsync } from '@resvg/resvg-js'
 import type { Plugin } from 'vite'
 import { giftPreviewPath } from '../../../shared/linkPreview'
 import Parcel from '../src/components/gift/Parcel'
+import { compressPng } from './compressPng'
 
 // Loading the entire system font library for each tag can take longer than drawing the parcel.
 const fontFiles = [
@@ -40,7 +41,7 @@ export function giftPreviews(): Plugin {
     async generateBundle() {
       await Promise.all(
         Array.from(previews, async ([path, png]) => {
-          this.emitFile({ type: 'asset', fileName: path.slice(1), source: await png() })
+          this.emitFile({ type: 'asset', fileName: path.slice(1), source: compressPng(await png()) })
         }),
       )
     },

@@ -48,20 +48,13 @@
   --green-light: #85a38b;
   --green-pale: #dddcd0;
   --cream: #eef2eb;
-  --soil: #77634e;
-  --soil-dark: #604b37;
   --text-dark: #234634;
   --text-mid: #536754;
   /* Helper lines and captions carry real text; this clears 4.5:1 on both paper surfaces. */
   --text-light: #606f5d;
-  /* Text links follow the green ink. Generated explanations retain their separate sparkle. */
-  --color-accent: var(--green-mid);
-  --color-ink-muted: var(--text-mid);
   --text-deep: var(--text-dark);
   /* Small error messages must clear 4.5:1 on both sage and ivory. */
   --error: #b54040;
-  /* Hairline borders. Three rules in the journal shelf ask for --line and fall back to black at a
-     tenth opacity, which was the only neutral line in the app and only by accident. */
   --line: var(--green-pale);
 
   --letter-paper: #fffdf8;
@@ -70,14 +63,9 @@
   --letter-line: #cfd8c9;
   --letter-width: 1200px;
   --folio-paper: var(--letter-paper);
-  --folio-control: #778674;
-  --folio-width: 1200px;
   --folio-gutter: clamp(16px, 4vw, 40px);
-  --folio-gap: clamp(20px, 3.6vw, 44px);
   --folio-radius: 14px;
-  --folio-display: clamp(34px, 5.1vw, 62px);
 
-  --pink-mid: #dfadb6;
   --pink-deep: #995168;
   --serif: 'Fraunces', 'Playfair Display', Georgia, serif;
   --sans: 'DM Sans', system-ui, sans-serif;
@@ -170,36 +158,12 @@ p {
   }
 }
 
-@keyframes petalSpin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @keyframes bloomStem {
   from {
     transform: scaleY(0);
   }
   to {
     transform: scaleY(1);
-  }
-}
-
-@keyframes drift {
-  0% {
-    transform: translateX(0px) translateY(0px);
-  }
-  33% {
-    transform: translateX(4px) translateY(-3px);
-  }
-  66% {
-    transform: translateX(-3px) translateY(2px);
-  }
-  100% {
-    transform: translateX(0px) translateY(0px);
   }
 }
 

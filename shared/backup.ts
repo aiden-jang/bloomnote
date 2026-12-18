@@ -1,10 +1,10 @@
-export const BACKUP_VERSION = 1
+const BACKUP_VERSION = 1
 export const MAX_BACKUP_BYTES = 32 * 1024 * 1024
 export const MAX_BACKUP_GARDENS = 200
 export const MAX_VOICE_BYTES = 2 * 1024 * 1024
 export const GARDEN_ID = /^[A-Za-z0-9]{4,12}$/
 
-export interface BackupFlower {
+interface BackupFlower {
   artVersion?: 2 | 3 | undefined
   name: string
   meaning: string
@@ -38,7 +38,7 @@ export interface BackupVoice {
   seconds: number
   savedAt: string
 }
-export interface BackupJournalEntry {
+interface BackupJournalEntry {
   flowerIndex: number
   memory: string
   savedAt: string

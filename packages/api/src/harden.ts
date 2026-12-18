@@ -18,7 +18,7 @@ export const DEFAULT_CSP = [
 ].join('; ')
 
 /** Optional voice keepsakes need a same-origin microphone; other device APIs stay disabled. */
-export const DEFAULT_PERMISSIONS_POLICY =
+const DEFAULT_PERMISSIONS_POLICY =
   'camera=(), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()'
 
 export interface SecurityHeaderOptions {

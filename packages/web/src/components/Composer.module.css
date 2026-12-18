@@ -1,49 +1,3 @@
-.wrap {
-  max-width: 560px;
-  margin: 0 auto;
-  padding: 2rem 1.25rem 2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.header {
-  text-align: center;
-  padding-top: 1rem;
-}
-
-.kicker {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  color: var(--soil);
-  margin-bottom: 10px;
-  /* Don't soften this with opacity. At 0.85 the 11px text drops from 5.2:1 to 3.8:1, under the
-     threshold, on the first line of the page. */
-}
-
-.title {
-  font-family: var(--serif);
-  font-size: 44px;
-  font-weight: 500;
-  color: var(--green-deep);
-  margin-bottom: 6px;
-  letter-spacing: -1px;
-  font-variation-settings:
-    'opsz' 96,
-    'SOFT' 60,
-    'WONK' 0;
-}
-
-.subtitle {
-  font-size: 14px;
-  color: var(--text-light);
-  line-height: 1.5;
-  max-width: 440px;
-  margin: 0 auto;
-}
-
 .recoveredDraft {
   margin: -0.25rem 0 0;
   color: var(--text-mid);
@@ -68,14 +22,6 @@
   }
 }
 
-/* On narrow screens the fixed account pill spans most of the top and would sit on the centred
-   header. */
-@media (max-width: 560px) {
-  .header {
-    padding-top: 3.25rem;
-  }
-}
-
 .section {
   display: flex;
   flex-direction: column;
@@ -83,17 +29,12 @@
   flex: 1;
 }
 
-.nameRow {
-  display: flex;
-  gap: 12px;
-}
-
 .label {
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 10px;
+  font-weight: 600;
   color: var(--text-mid);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.1em;
 }
 
 /* Don't fall back to the browser's #757575. It is the one colour here that comes from Chrome
@@ -104,15 +45,17 @@
 
 .textarea {
   width: 100%;
-  border: 1.5px solid var(--green-pale);
-  border-radius: 12px;
-  padding: 12px 14px;
-  font-size: 14px;
+  min-height: 190px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  font-family: var(--serif);
+  font-size: 19px;
   color: var(--text-dark);
-  background: white;
+  background: var(--cream);
   resize: none;
   line-height: 1.6;
-  box-shadow: 0 1px 3px rgba(45, 90, 27, 0.05);
+  box-shadow: none;
   transition:
     border-color 0.15s,
     box-shadow 0.15s;
@@ -128,12 +71,12 @@
 .secretNote {
   margin-top: -2px;
   border: 1px solid var(--green-pale);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.42);
+  border-radius: 12px;
+  background: var(--cream);
 }
 
 .secretNote summary {
-  padding: 11px 14px;
+  padding: 13px 14px;
   color: var(--text-mid);
   font-size: 13px;
   cursor: pointer;
@@ -207,12 +150,9 @@
 .promptLink {
   border: none;
   background: none;
-  /* Padding for the finger, negative margin for the layout. These two underlined buttons were
-     16px tall, under the 24px a pointer target needs. The 12px line box lands at 15.5px, so
-     4px each side still left them short. */
+  /* Extend the hit area without separating the two prompts. */
   padding: 5px 2px;
   margin: -5px -2px;
-  min-height: 24px;
   box-sizing: border-box;
   color: var(--text-mid);
   font: inherit;
@@ -252,36 +192,16 @@
   color: var(--error, #bc4a4a);
 }
 
-.input {
-  width: 100%;
-  border: 1.5px solid var(--green-pale);
-  border-radius: 12px;
-  padding: 10px 14px;
-  font-size: 14px;
-  color: var(--text-dark);
-  background: white;
-  box-shadow: 0 1px 3px rgba(45, 90, 27, 0.05);
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
-}
-
-.input:focus {
-  border-color: var(--green-mid);
-  box-shadow:
-    0 0 0 3px rgba(74, 124, 63, 0.12),
-    0 1px 3px rgba(45, 90, 27, 0.05);
-}
-
 .chip {
+  min-height: 36px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1;
   /* 12px, not 14px, on the horizontal. The seven occasion chips measure 534px against a column
      capped at 520px, so the last one wraps. */
   padding: 8px 12px;
-  border-radius: 999px;
-  border: 1.5px solid var(--green-pale);
+  border-radius: 10px;
+  border: 1px solid var(--green-pale);
   background: white;
   color: var(--text-mid);
   cursor: pointer;
@@ -795,28 +715,6 @@
 }
 
 @media (max-width: 480px) {
-  .wrap {
-    padding: 1.5rem 1rem 3rem;
-  }
-
-  .title {
-    font-size: 36px;
-    letter-spacing: -0.5px;
-  }
-
-  .shareActions {
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .shareBtn,
-  .copyBtn,
-  .copyBtnSecondary,
-  .resetBtn {
-    flex: 1 1 100%;
-    width: 100%;
-  }
-
   .helperRow {
     flex-direction: column;
     align-items: flex-start;
@@ -829,19 +727,9 @@
 
   /* Keep form inputs at 16px or more. iOS Safari auto-zooms into anything smaller on focus and
      never zooms back out. */
-  .input,
-  .textarea,
   .scheduleTimeInput,
-  /* The secret field is styled by descendant selector, so it needs naming here too. */
   .secretNoteField textarea {
     font-size: 16px;
-  }
-}
-
-@media (max-width: 360px) {
-  .nameRow {
-    flex-direction: column;
-    gap: 14px;
   }
 }
 
@@ -852,28 +740,6 @@
   border-radius: 10px;
   padding: 10px 14px;
   color: #7f1d1d;
-}
-
-.designingPanel {
-  background: white;
-  border: 1.5px solid var(--green-pale);
-  border-radius: 14px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  align-items: center;
-  box-shadow: 0 4px 16px rgba(45, 90, 27, 0.06);
-  animation: fadeUp 0.3s var(--ease-spring) forwards;
-}
-
-.designingRow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  color: var(--green-deep);
-  font-weight: 500;
 }
 
 .spinner {
@@ -926,401 +792,15 @@
   }
 }
 
-.cancelBtn {
-  background: transparent;
-  border: none;
-  color: var(--text-light);
-  font-size: 12px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.cancelBtn:hover {
-  color: var(--text-mid);
-}
-
-.previewLabel {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--text-mid);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  text-align: center;
-  margin-top: 4px;
-}
-
-.previewSenderLine {
-  font-size: 15px;
-  color: var(--text-light);
-  text-align: center;
-  margin-top: -8px;
-}
-
-.previewFromName {
-  font-family: var(--serif);
-  font-style: italic;
-  color: var(--green-mid);
-  font-size: 17px;
-}
-
-.fullRevealPreview {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  width: fit-content;
-  margin: -2px auto 0;
-  padding: 7px 12px;
-  border: 1px solid var(--green-pale);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.55);
-  color: var(--green-mid);
-  font-size: 11px;
-  font-weight: 600;
-  text-decoration: none;
-  transition:
-    border-color 0.15s,
-    color 0.15s,
-    transform 0.15s;
-}
-
-.fullRevealPreview:hover {
-  border-color: var(--green-light);
-  color: var(--green-deep);
-  transform: translateY(-1px);
-}
-
-.previewMessage {
-  background: white;
-  border: 1px solid var(--green-pale);
-  border-radius: 16px;
-  padding: 1.25rem 1.5rem;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  box-shadow: 0 4px 16px rgba(45, 90, 27, 0.06);
-  animation: fadeUp 0.4s var(--ease-spring) forwards;
-}
-
-.previewMessageText {
-  font-family: var(--serif);
-  font-size: 18px;
-  color: var(--green-deep);
-  line-height: 1.7;
-  font-weight: 400;
-}
-
-.previewSig {
-  font-size: 14px;
-  color: var(--text-light);
-  font-style: italic;
-}
-
-.previewSecret {
-  padding-top: 12px;
-  border-top: 1px solid var(--green-pale);
-}
-
-.previewSecretReveal {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 2px;
-  border: none;
-  background: transparent;
-  color: var(--green-mid);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.previewSecretReveal:hover {
-  color: var(--green-deep);
-}
-
-.previewSecretText {
-  margin-top: 11px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--cream);
-  color: var(--text-mid);
-  font-family: var(--serif);
-  font-size: 15px;
-  font-style: italic;
-  line-height: 1.55;
-  overflow-wrap: anywhere;
-  animation: secretPreviewOpen 0.35s var(--ease-spring) both;
-}
-
-@keyframes secretPreviewOpen {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.previewGrownOn {
-  font-size: 11px;
-  color: var(--text-light);
-  font-style: italic;
-  letter-spacing: 0.04em;
-  padding-top: 10px;
-  border-top: 1px solid var(--green-pale);
-  margin-top: 4px;
-}
-
-.bouquetNote {
-  background: #fbf8f0;
-  border: 1px solid #e6dfc6;
-  border-radius: 14px;
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  animation: fadeUp 0.4s var(--ease-spring) forwards;
-}
-
-.bouquetNote p {
-  font-family: var(--serif);
-  font-size: 16px;
-  line-height: 1.55;
-  color: var(--text-dark);
-  font-style: italic;
-}
-
-.shareCard {
-  background: white;
-  border: 1px solid var(--green-pale);
-  border-radius: 16px;
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  animation: fadeUp 0.4s var(--ease-spring) forwards;
-}
-
-.shareTitle {
-  overflow-wrap: anywhere;
-  font-family: var(--serif);
-  font-size: 18px;
-  color: var(--green-deep);
-  font-weight: 400;
-}
-
-.scheduleConfirm {
-  overflow-wrap: anywhere;
-  font-size: 13px;
-  color: var(--text-mid);
-  margin-top: -2px;
-  letter-spacing: 0.01em;
-}
-
-.urlBox {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-  color: var(--text-mid);
-}
-
-.urlLabel {
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.urlText {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  padding: 10px 12px;
-  border: 1px solid var(--folio-control);
-  border-radius: 9px;
-  background: var(--cream);
-  color: var(--text-dark);
-  font: 16px/1.4 var(--sans);
-}
-
-.shareActions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.shareActionsPrimary {
-  display: flex;
-  gap: 10px;
-}
-
-.shareActionsPrimary > button {
-  flex: 1;
-}
-
-.copyBtn {
-  padding: 11px 20px;
-  border-radius: 22px;
-  background: linear-gradient(135deg, var(--green-mid), var(--green-deep));
-  color: white;
-  font-size: 14px;
-  font-weight: 500;
-  border: none;
-  box-shadow: 0 3px 12px rgba(45, 90, 27, 0.2);
-  transition:
-    transform 0.15s,
-    box-shadow 0.15s,
-    opacity 0.15s;
-}
-
-.copyBtn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 5px 16px rgba(45, 90, 27, 0.26);
-}
-
-.copyBtn:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(45, 90, 27, 0.18);
-}
-
-.shareBtn {
-  padding: 11px 20px;
-  border-radius: 22px;
-  background: linear-gradient(135deg, var(--green-mid), var(--green-deep));
-  color: white;
-  font-size: 14px;
-  font-weight: 500;
-  border: none;
-  box-shadow: 0 3px 12px rgba(45, 90, 27, 0.2);
-  transition:
-    transform 0.15s,
-    box-shadow 0.15s,
-    opacity 0.15s;
-}
-
-.shareBtn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 5px 16px rgba(45, 90, 27, 0.26);
-}
-
-.shareBtn:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(45, 90, 27, 0.18);
-}
-
-.copyBtnSecondary {
-  padding: 11px 16px;
-  border-radius: 22px;
-  background: white;
-  color: var(--green-mid);
-  font-size: 14px;
-  font-weight: 500;
-  border: 1.5px solid var(--green-mid);
-  transition: all 0.15s;
-}
-
-.copyBtnSecondary:hover:not(:disabled) {
-  background: #f0fae8;
-  transform: translateY(-1px);
-}
-
-.copyBtnSecondary:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-.resetBtn {
-  padding: 11px 16px;
-  border-radius: 22px;
-  border: 1.5px solid var(--green-pale);
-  background: white;
-  color: var(--text-mid);
-  font-size: 14px;
-  transition: all 0.15s;
-}
-
-.resetBtn:hover:not(:disabled) {
-  border-color: var(--green-light);
-  background: #f5fbf0;
-  transform: translateY(-1px);
-}
-
-.resetBtn:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-.rerollBtn {
-  padding: 11px 16px;
-  border-radius: 22px;
-  border: 1.5px solid var(--green-pale);
-  background: white;
-  color: var(--text-mid);
-  font-size: 14px;
-  transition: all 0.15s;
-  cursor: pointer;
-  font-family: inherit;
-}
-
-.rerollBtn:hover:not(:disabled) {
-  border-color: var(--green-light);
-  background: #f5fbf0;
-  color: var(--text-deep);
-  transform: translateY(-1px);
-}
-
-.rerollBtn:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-.rerollBtn:disabled,
-.shareBtn:disabled,
-.copyBtnSecondary:disabled,
-.copyBtn:disabled,
-.resetBtn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.urlStatus {
-  display: inline-flex;
-  align-items: center;
-  font-size: 13px;
-  color: var(--text-mid);
-  font-style: italic;
-  letter-spacing: 0.01em;
-}
-
-.shareError {
-  font-size: 13px;
-  color: var(--error, #bc4a4a);
-  letter-spacing: 0.01em;
-  margin: 4px 0 -2px;
-}
-
 @media print {
-  .header,
-  .nameRow,
   .section,
   .helperRow,
   .actions,
   .actionHint,
-  .designingPanel,
   .escape,
   .error,
-  .shareCard,
   .footer {
     display: none !important;
-  }
-}
-
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -1364,139 +844,24 @@
 /* Belt to the component's braces: it already returns nothing under reduced motion, but this
    holds if it is ever rendered from somewhere else. */
 @media (prefers-reduced-motion: reduce) {
-  .petalFall {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
   .recoveredDraft,
-  .undoToast,
-  .designingPanel,
-  .previewMessage,
-  .previewSecretText,
-  .bouquetNote,
-  .shareCard {
+  .undoToast {
     animation: none;
   }
+  .petalFall,
   .fallPetal {
     display: none;
   }
 }
 
-.textarea {
-  border-width: 1px;
-  border-color: var(--line);
-  border-radius: 16px;
-  background: var(--cream);
-  padding: 18px;
-  font-family: var(--serif);
-  font-size: 19px;
-  line-height: 1.6;
-  min-height: 190px;
-  box-shadow: none;
-}
-.input {
-  min-height: 46px;
-  font-size: 16px;
-  border-width: 1px;
-  background: var(--cream);
-  box-shadow: none;
-}
-.label {
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  font-weight: 600;
-}
-.chip {
-  min-height: 36px;
-  border-width: 1px;
-  border-radius: 10px;
-  font-size: 12px;
-}
-.secretNote {
-  border-radius: 12px;
-  background: var(--cream);
-}
-.secretNote summary {
-  padding: 13px 14px;
-}
-.shareCard,
-.designingPanel,
-.previewMessage {
-  border-radius: 18px;
-  box-shadow: none;
-}
-.shareBtn,
-.copyBtn,
-.copyBtnSecondary,
-.resetBtn,
-.rerollBtn {
-  border-radius: 12px;
-  min-height: 44px;
-}
 @media (max-width: 480px) {
   .textarea {
     padding: 14px;
     font-size: 18px;
   }
-  .nameRow {
-    gap: 10px;
-  }
   .helper {
     font-size: 11px;
   }
-}
-
-.shareTitle {
-  font-size: clamp(29px, 4.2vw, 47px);
-  letter-spacing: -0.035em;
-  line-height: 1.1;
-  text-wrap: balance;
-}
-.shareActionsPrimary > button {
-  min-height: 52px;
-  font-size: 15px;
-}
-.shareMore {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-.shareMore button {
-  font-size: 12px;
-}
-.designingPanel {
-  padding: 28px;
-  background: var(--cream);
-}
-.growingAside {
-  font-family: var(--serif);
-  font-style: italic;
-  color: var(--text-mid);
-  font-size: 17px;
-}
-@media (max-width: 480px) {
-  .shareMore button {
-    width: auto;
-  }
-}
-
-.writingPaper,
-.shareCard,
-.designingPanel {
-  background: var(--folio-paper);
-  border: 1px solid var(--line);
-  border-radius: var(--folio-radius);
-  padding: clamp(14px, 2.3vw, 26px);
-  min-width: 0;
-}
-
-.writingPaper {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
 }
 
 .noteOptions {
@@ -1520,45 +885,15 @@
   margin-top: 6px;
 }
 
-.writingPaper .label {
-  font-size: 13px;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.writingPaper .textarea {
-  font-size: clamp(19px, 2.3vw, 25px);
-  min-height: 132px;
-  line-height: 1.46;
-}
-
 @media (pointer: coarse) {
   .noteOptions button {
     min-height: 44px;
   }
 }
 
-.previewMessage {
-  padding: 18px 12px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--cream);
-}
-
-.writingPaper .textarea,
-.writingPaper .input {
-  border-color: var(--folio-control);
-}
-
-.optional {
-  color: var(--text-light);
-  font-weight: 400;
-}
-
 .promptLink,
 .scheduleToggle,
 .scheduleClear,
-.presetChip,
-.cancelBtn {
+.presetChip {
   min-height: 44px;
 }

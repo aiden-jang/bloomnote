@@ -1,5 +1,5 @@
 import type { Env } from './env.js'
-import { safeMeta } from './eventMeta.js'
+import { safeMeta } from '../../../analytics/meta.js'
 
 /*
  * Every app writes to one dataset, so the column meanings have to be the same everywhere:
@@ -8,7 +8,7 @@ import { safeMeta } from './eventMeta.js'
  *   double1 count (always 1)   double2 durationMs   double3 magnitude
  *
  * `variant` is the categorical dimension the event is really about (a split type, a game mode);
- * `detail` is the secondary one. Anything not in eventMeta's allowlist never reaches here.
+ * `detail` is the secondary one. Anything not in the metadata allowlist never reaches here.
  */
 const APP = 'bloomnote'
 

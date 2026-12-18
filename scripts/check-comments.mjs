@@ -1,6 +1,5 @@
 // Check comment budgets, repeated explanations, and comments stranded by moves.
-import { readFileSync } from 'node:fs'
-import { globSync } from 'node:fs'
+import { globSync, readFileSync } from 'node:fs'
 
 // Use a share so a documented new module does not consume an absolute prose budget.
 const MAX_SRC_DENSITY = 0.06

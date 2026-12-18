@@ -95,7 +95,7 @@ function repairFlower(value: unknown): Record<string, unknown> {
   }
 }
 
-export function looksLikeGarden(value: unknown): boolean {
+function looksLikeGarden(value: unknown): boolean {
   if (!value || typeof value !== 'object') return false
   const g = value as Record<string, unknown>
   // Both renderers are laid out for the 3-5 the design path produces. Cap the write at 5 so a
@@ -107,7 +107,7 @@ export function looksLikeGarden(value: unknown): boolean {
   return true
 }
 
-export function repairGarden(value: unknown): unknown {
+function repairGarden(value: unknown): unknown {
   if (!value || typeof value !== 'object') return value
   const g = value as Record<string, unknown>
   if (!Array.isArray(g.flowers)) return value
@@ -181,8 +181,8 @@ export async function readOgImage(env: Env, id: string): Promise<ArrayBuffer | n
 }
 
 const MAX_WATERS = 99
-export const FEELINGS = ['love', 'comfort', 'joy', 'hug'] as const
-export type Feeling = (typeof FEELINGS)[number]
+const FEELINGS = ['love', 'comfort', 'joy', 'hug'] as const
+type Feeling = (typeof FEELINGS)[number]
 export type GardenResponse = { waters: number; feelings: Partial<Record<Feeling, number>> }
 
 function parseResponse(raw: string | null): GardenResponse {

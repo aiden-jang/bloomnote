@@ -4,7 +4,7 @@ import type { FlowerJournalEntry } from './flowerJournal'
 /* Describes subjects, never cadence: no day counts, no comparison to last week, nothing to fall
    behind on. */
 
-export const RECENT_WINDOW_DAYS = 14
+const RECENT_WINDOW_DAYS = 14
 
 export interface GardenRecap {
   entryCount: number

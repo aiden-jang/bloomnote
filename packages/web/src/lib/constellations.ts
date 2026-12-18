@@ -1,6 +1,6 @@
 import type { FlowerJournalEntry } from './flowerJournal'
 
-export type ConstellationKind = 'person' | 'place' | 'feeling'
+type ConstellationKind = 'person' | 'place' | 'feeling'
 
 export interface Constellation {
   key: string
@@ -263,7 +263,7 @@ export function mentionsIn(entry: FlowerJournalEntry): Mention[] {
 }
 
 /** How many entries a thing has to appear in before it counts as a thread rather than a word. */
-export const MIN_ENTRIES = 2
+const MIN_ENTRIES = 2
 
 /** Recency before size: "what has been on my mind", not an all-time chart. */
 export function constellations(entries: FlowerJournalEntry[], minEntries = MIN_ENTRIES): Constellation[] {

@@ -1,6 +1,6 @@
 import { SELF } from 'cloudflare:test'
 import { describe, expect, it } from 'vitest'
-import { safeMeta } from '../src/eventMeta.js'
+import { safeMeta } from '../../../analytics/meta.js'
 
 /**
  * /api/event is public and unauthenticated, and what it logs goes to Workers Logs. bloomnote
