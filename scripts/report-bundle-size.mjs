@@ -1,9 +1,10 @@
+import { fileURLToPath } from 'node:url'
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
 // Report compressed bundle sizes without enforcing an arbitrary threshold.
-const dist = new URL('../packages/web/dist/', import.meta.url).pathname
+const dist = fileURLToPath(new URL('../packages/web/dist/', import.meta.url))
 
 async function walk(dir) {
   const out = []

@@ -21,6 +21,8 @@
 .links button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 44px;
   min-height: 44px;
   background: transparent;
   font: inherit;
@@ -70,6 +72,6 @@
     font-size: clamp(11px, 3.1vw, 12px);
   }
   [data-compact-header] .account {
-    max-width: clamp(26px, 55vw - 150px, 7rem);
+    max-width: clamp(44px, 55vw - 150px, 7rem);
   }
 }

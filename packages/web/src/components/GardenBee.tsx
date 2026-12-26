@@ -3,7 +3,7 @@ import { flowerHeadOffset } from './FlowerSVG'
 import { Bee } from './GardenScenery'
 import ClayBee from './ClayBee'
 import { occasionTone } from '../lib/occasions'
-import { prefersReducedMotion } from '../lib/motion'
+import { useReducedMotion } from '../lib/useMotion'
 import { usePetalHat } from '../lib/usePetalHat'
 import type { Placement } from '../lib/scene'
 import styles from './GardenBee.module.css'
@@ -11,12 +11,14 @@ import styles from './GardenBee.module.css'
 export default function GardenBee({
   placements,
   perches,
+  paused = false,
   active,
   clay,
   occasion,
 }: {
   placements: Placement[]
   perches?: number[]
+  paused?: boolean
   active: boolean
   clay: boolean
   occasion?: string | undefined
@@ -25,7 +27,7 @@ export default function GardenBee({
   const { hat, toggleHat } = usePetalHat()
   const [focused, setFocused] = useState(false)
   const [hovered, setHovered] = useState(false)
-  const [reduced, setReduced] = useState(prefersReducedMotion)
+  const reduced = useReducedMotion()
   const [frozen, setFrozen] = useState<{ left: number; bottom: number; edge: string } | null>(null)
   const host = useRef<HTMLDivElement>(null)
   const tone = occasionTone(occasion)
@@ -34,17 +36,10 @@ export default function GardenBee({
   const resting = hat || focused || hovered || reduced
 
   useEffect(() => {
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const update = () => setReduced(preference.matches)
-    preference.addEventListener('change', update)
-    return () => preference.removeEventListener('change', update)
-  }, [])
-
-  useEffect(() => {
-    if (!visible || resting) return
+    if (paused || !visible || resting) return
     const interval = setInterval(() => setAt((index) => (index + 1) % placements.length), 3700)
     return () => clearInterval(interval)
-  }, [visible, resting, placements.length])
+  }, [paused, visible, resting, placements.length])
 
   // Freeze the displayed position, including an in-flight transition, rather than jumping to its end.
   const freeze = () => {

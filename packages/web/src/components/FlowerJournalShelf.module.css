@@ -53,6 +53,9 @@
   margin: 16px 0 0;
   border-bottom: 1px solid var(--letter-line);
 }
+.tabs button:first-child {
+  min-width: 44px;
+}
 .tabs button {
   font-size: 13px;
   color: var(--text-mid);

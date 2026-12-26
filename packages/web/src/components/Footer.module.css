@@ -20,6 +20,8 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
   color: inherit;
   text-underline-offset: 3px;
 }

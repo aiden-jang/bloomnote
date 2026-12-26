@@ -1,21 +1,24 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { EXAMPLE_GARDENS } from '../data/exampleGardens'
-import { prefersReducedMotion } from './motion'
+import { useInView, useReducedMotion } from './useMotion'
 
 /** Long enough to be looked at rather than watched. */
 const CYCLE_MS = 7000
 
-export function useHeroDemo(showDemo: boolean) {
+export function useHeroDemo(showDemo: boolean, writing: boolean) {
+  const portrait = useRef<HTMLDivElement>(null)
+  const visible = useInView(portrait, writing)
+  const reduced = useReducedMotion()
   const [index, setIndex] = useState(0)
   const [previewId, setPreviewId] = useState<string | null>(null)
 
   useEffect(() => {
     // Pausing on a pointed-at card matters: without it the plot swaps out from under somebody who
     // deliberately asked to look at one.
-    if (!showDemo || previewId || prefersReducedMotion()) return
+    if (!showDemo || previewId || reduced || !visible) return
     const timer = setInterval(() => setIndex((i) => (i + 1) % EXAMPLE_GARDENS.length), CYCLE_MS)
     return () => clearInterval(timer)
-  }, [showDemo, previewId])
+  }, [showDemo, previewId, reduced, visible])
 
   const preview = useCallback((id: string | null) => {
     setPreviewId(id)
@@ -25,5 +28,5 @@ export function useHeroDemo(showDemo: boolean) {
   }, [])
 
   const demo = showDemo ? EXAMPLE_GARDENS[index % EXAMPLE_GARDENS.length] : undefined
-  return { samples: demo?.flowers, activeId: demo?.id, preview }
+  return { portrait, visible, samples: demo?.flowers, activeId: demo?.id, preview }
 }

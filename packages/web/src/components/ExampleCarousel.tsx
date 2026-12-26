@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import FlowerSVG from './FlowerSVG'
 import { EXAMPLE_GARDENS, type ExampleGarden } from '../data/exampleGardens'
 import styles from './ExampleCarousel.module.css'
@@ -9,7 +10,7 @@ interface Props {
   onPreview?: (id: string | null) => void
 }
 
-export default function ExampleCarousel({ onSelect, collapsed = false, activeId, onPreview }: Props) {
+function ExampleCarousel({ onSelect, collapsed = false, activeId, onPreview }: Props) {
   return (
     <div className={`${styles.collapser} ${collapsed ? styles.collapsed : ''}`}>
       {/* Inner element owns the overflow clip. The collapser animates grid-template-rows 1fr to 0fr
@@ -65,17 +66,18 @@ function ExampleCard({
         onBlur={() => onPreview?.(null)}
       >
         <div className={styles.miniGarden} aria-hidden>
-          {garden.flowers.slice(0, 3).map((f, i) => (
-            <div
-              key={i}
-              className={styles.miniSlot}
-              style={{ ['--slot-rotate' as string]: `${(i - 1) * 2}deg` }}
-            >
-              <div className={styles.miniFlower}>
-                <FlowerSVG flower={f} index={i} bloomed swayDelay={i} />
+          {!disabled &&
+            garden.flowers.slice(0, 3).map((f, i) => (
+              <div
+                key={i}
+                className={styles.miniSlot}
+                style={{ ['--slot-rotate' as string]: `${(i - 1) * 2}deg` }}
+              >
+                <div className={styles.miniFlower}>
+                  <FlowerSVG flower={f} index={i} bloomed staticRender />
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
         </div>
 
         <div className={styles.body}>
@@ -98,3 +100,5 @@ function truncate(s: string, max: number): string {
   const lastSpace = slice.lastIndexOf(' ')
   return slice.slice(0, lastSpace > max - 20 ? lastSpace : max).trimEnd() + '…'
 }
+
+export default memo(ExampleCarousel)

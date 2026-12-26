@@ -31,6 +31,7 @@
 }
 
 .thread {
+  min-height: 44px;
   font: inherit;
   font-size: 12.5px;
   line-height: 1;
@@ -100,6 +101,9 @@
 }
 
 .detail li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-size: 12.5px;
   color: var(--green-deep);
 }

@@ -7,7 +7,7 @@ const DOCS = [
   ...globSync('*.md').filter((f) => !['AGENTS.md', 'CLAUDE.md'].includes(f)),
   ...globSync('.github/**/*.md'),
   ...globSync('docs/**/*.md'),
-]
+].map((file) => file.replaceAll('\\', '/'))
 
 /* Absent on purpose, or somebody else's API. Never add a name the code actually lost. */
 const NOT_OURS = new Set([
@@ -42,7 +42,7 @@ const files = new Set(
     ...globSync('*.mjs', { withFileTypes: true }),
   ]
     .filter((d) => d.isFile())
-    .map((d) => `${d.parentPath}/${d.name}`),
+    .map((d) => `${d.parentPath.replaceAll('\\', '/')}/${d.name}`),
 )
 
 const problems = []

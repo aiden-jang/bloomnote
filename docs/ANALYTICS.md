@@ -37,3 +37,27 @@ ORDER BY app, events DESC
 Cloudflare dashboard → Storage & databases → Analytics Engine → `aidenjang_events`
 → Studio. Filter `blob1` to `bloomnote`. Browser-only events remain affected by blockers
 and offline use.
+
+## Comparing releases
+
+Run this comparison a week after rollout. The two windows cover the same
+weekdays. Adjust both intervals together for a different window length.
+The most recent week has `after_release` set to true.
+
+```sql
+SELECT blob2 AS event,
+       timestamp >= NOW() - INTERVAL '7' DAY AS after_release,
+       SUM(_sample_interval * double1) AS events
+FROM aidenjang_events
+WHERE blob1 = 'bloomnote'
+  AND timestamp >= NOW() - INTERVAL '14' DAY
+  AND timestamp < NOW()
+  AND blob2 IN ('garden_generated', 'share_link_copied', 'share_link_shared',
+                'garden_opened', 'garden_bloomed', 'garden_reshared', 'reply_started')
+GROUP BY event, after_release
+ORDER BY event, after_release
+```
+
+Compare each event separately. A copy or share action cannot confirm delivery,
+and a reply start cannot confirm a sent reply. Repeated visits count again.
+The aggregate counts cannot link a sender to a recipient.

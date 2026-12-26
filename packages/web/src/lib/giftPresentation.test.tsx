@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { renderToStaticMarkup as render } from 'react-dom/server'
+import { PassThrough } from 'node:stream'
+import { text } from 'node:stream/consumers'
+import { renderToPipeableStream, renderToStaticMarkup as render } from 'react-dom/server'
+// Compile the preview with the test module so the first assertion only waits for rendering.
+import '../components/RecipientView'
 import GiftPacket from '../components/GiftPacket'
 import { SecretNote } from '../components/SecretEnvelope'
 import ShareCard from '../components/ShareCard'
@@ -45,16 +49,24 @@ const props = {
   onReroll() {},
   onStartOver() {},
 }
-const card = (overrides: Partial<Parameters<typeof ShareCard>[0]> = {}) =>
-  render(
-    <AuthProvider>
-      <ShareCard {...props} {...overrides} />
-    </AuthProvider>,
-  )
+const gift = (overrides: Partial<Parameters<typeof ShareCard>[0]> = {}) => (
+  <AuthProvider>
+    <ShareCard {...props} {...overrides} />
+  </AuthProvider>
+)
+const card = (overrides: Partial<Parameters<typeof ShareCard>[0]> = {}) => render(gift(overrides))
 
 describe('ready-to-give presentation', () => {
-  it('addresses the gift without revealing the note or secret before opening', () => {
-    const html = card()
+  it('addresses the gift without revealing the note or secret before opening', async () => {
+    // Wait for the lazy preview, then join text separated by React hydration markers.
+    const output = new PassThrough()
+    const { pipe } = renderToPipeableStream(gift(), {
+      onAllReady: () => pipe(output),
+      onError: (error) => {
+        output.destroy(error instanceof Error ? error : new Error(String(error)))
+      },
+    })
+    const html = (await text(output)).replaceAll('<!-- -->', '')
     expect(html).toContain('for Sam &lt;3')
     expect(html).toContain('from Alex &amp; Bea')
     expect(html).toContain('aria-label="preview the opening"')

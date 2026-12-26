@@ -3,8 +3,11 @@ import { useResultHeading } from '../lib/useResultHeading'
 import { supportsViewTransition } from '../lib/viewTransition'
 import { occasionTone } from '../lib/occasions'
 import DeskPlant from './DeskPlant'
-import RecipientView from './RecipientView'
+import { Suspense } from 'react'
+import { lazyWithReload } from '../lib/lazyWithReload'
 import styles from './GardenResult.module.css'
+
+const RecipientView = lazyWithReload(() => import('./RecipientView'))
 
 interface Props {
   garden: GardenData
@@ -79,7 +82,9 @@ export default function ShareCard({
         </div>
       ) : (
         <section key={gardenId} className={styles.recipientPreview} aria-label="Recipient preview">
-          <RecipientView gardenData={garden} gardenId={gardenId} preview />
+          <Suspense fallback={<p role="status">Opening the preview…</p>}>
+            <RecipientView gardenData={garden} gardenId={gardenId} preview />
+          </Suspense>
         </section>
       )}
       <div className={styles.paper}>

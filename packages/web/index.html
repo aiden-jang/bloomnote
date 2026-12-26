@@ -10,17 +10,17 @@
          theme-color tints the mobile browser chrome to the cream
          background so the page feels seamless from the address bar
          down. -->
-    <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png?v=20261010" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261010" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png?v=20261226" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261226" />
     <!-- Raster fallbacks for surfaces that don't accept SVG icons:
          the iOS share sheet, "Add to Home Screen", PWA install prompts
          on Android, and older browsers. Without apple-touch-icon, iOS
          falls back to a generic Safari snapshot on those surfaces.
          All icon PNGs are generated from favicon.svg by
          `pnpm run gen-icons` — re-run after editing the SVG. -->
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261010" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261010" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png?v=20261010" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261226" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261226" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png?v=20261226" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#E8EFE4" />
 
@@ -59,19 +59,17 @@
          - `display=swap` in the URL means text renders in fallback
            font immediately and swaps to Fraunces when the woff2
            arrives — eliminates the invisible-text window. There's
-           still a brief visible swap (FOUT) on first uncached load;
-           Playfair Display is in the font stack as a closer-shape
-           fallback than Georgia. -->
+           still a brief visible swap (FOUT) on first uncached load. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="preload"
       as="style"
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=DM+Sans:wght@300..600&display=swap"
     />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=DM+Sans:wght@300..600&display=swap"
     />
   </head>
   <body>

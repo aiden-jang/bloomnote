@@ -740,3 +740,7 @@
   stroke: #9fb783;
   stroke-width: 2;
 }
+
+.scene[data-paused='true'] * {
+  animation-play-state: paused !important;
+}

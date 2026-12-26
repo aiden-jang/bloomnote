@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Reject references to undeclared CSS custom properties, including references with fallbacks.
+import { fileURLToPath } from 'node:url'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
-const ROOT = new URL('..', import.meta.url).pathname
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const SRC = join(ROOT, 'packages/web/src')
 
 /* Properties set by something this scan cannot see. An entry here is a promise that some runtime

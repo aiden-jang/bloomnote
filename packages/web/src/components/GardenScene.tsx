@@ -1,5 +1,6 @@
 import {
   useState,
+  useMemo,
   useEffect,
   useRef,
   useCallback,
@@ -11,7 +12,7 @@ import FlowerSVG, { flowerBoxHeight } from './FlowerSVG'
 import type { FlowerSpec, GardenData } from '../garden'
 import LivingGarden from './LivingGarden'
 import { useSceneMotion } from '../lib/useSceneMotion'
-import { prefersReducedMotion } from '../lib/motion'
+import { useInView, useReducedMotion } from '../lib/useMotion'
 import { ritualTime } from '../lib/rituals'
 import { occasionTone } from '../lib/occasions'
 import { playBloom, pulse } from '../sound'
@@ -102,8 +103,17 @@ export default function GardenScene({
     ['--sun-strength' as string]: String(time.sunStrength),
     ['--garden-h' as string]: `${gardenHeight}px`,
   }
-  const [bloomedCount, setBloomedCount] = useState(instant ? flowers.length : 0)
-  const placed = placeFlowers(flowers)
+  const sceneRef = useRef<HTMLDivElement>(null)
+  const visible = useInView(sceneRef)
+  const reduced = useReducedMotion()
+  useSceneMotion(sceneRef, visible && !reduced, !recipient)
+  // The replay button remounts the scene. Changing preferences must never replay chimes.
+  const [skipIntro, setSkipIntro] = useState(reduced)
+  useEffect(() => {
+    if (reduced) setSkipIntro(true)
+  }, [reduced])
+  const [bloomedCount, setBloomedCount] = useState(instant || reduced ? flowers.length : 0)
+  const placed = useMemo(() => placeFlowers(flowers), [flowers])
   /* Focus returns to the flower that opened the panel, so tabbing carries on from there rather
      than restarting at the top of the page. */
   const slotRefs = useRef<Array<HTMLButtonElement | null>>([])
@@ -135,7 +145,7 @@ export default function GardenScene({
   useEffect(() => {
     if (!autoBloom || sprouting) return
 
-    if (instant || prefersReducedMotion()) {
+    if (instant || skipIntro) {
       setBloomedCount(placed.length)
       return
     }
@@ -154,7 +164,7 @@ export default function GardenScene({
     })
 
     return () => timers.forEach(clearTimeout)
-  }, [autoBloom, flowerSig, placed.length, silent, stagger, sprouting, instant])
+  }, [autoBloom, flowerSig, placed.length, silent, stagger, sprouting, instant, skipIntro])
 
   const drifters =
     !recipient && !sprouting && !gentle && autoBloom && flowers.length > 0
@@ -167,9 +177,6 @@ export default function GardenScene({
           }
         })
       : []
-
-  const sceneRef = useRef<HTMLDivElement>(null)
-  useSceneMotion(sceneRef)
 
   const flowerControl = (i: number): ComponentPropsWithRef<'button'> => {
     const flower = flowers[i]!
@@ -210,6 +217,7 @@ export default function GardenScene({
         <LivingGarden
           instant={instant}
           sceneRef={sceneRef}
+          paused={!visible}
           recipient={recipient}
           placements={placed}
           bloomed={bloomedCount}
@@ -229,6 +237,7 @@ export default function GardenScene({
             .filter(Boolean)
             .join(' ')}
           ref={sceneRef}
+          data-paused={!visible}
           style={sceneStyle}
         >
           <div className={styles.sky} />
@@ -260,6 +269,7 @@ export default function GardenScene({
               <>
                 <GardenBee
                   placements={placed}
+                  paused={!visible}
                   active={autoBloom && bloomedCount >= placed.length}
                   occasion={occasion}
                   clay={clay}

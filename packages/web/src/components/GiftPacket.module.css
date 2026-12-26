@@ -20,9 +20,21 @@
   outline-offset: 6px;
   border-radius: 24px;
 }
-.packet:disabled {
-  cursor: default;
+.packet {
+  position: relative;
+}
+.packet[data-opening='true'] .cta {
   opacity: 1;
+}
+/* Make the whole envelope tappable while keeping its address separate from the action name. */
+.cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.packet .cta:active:not(:disabled) {
+  translate: none;
 }
 .picture {
   isolation: isolate;
@@ -144,10 +156,10 @@
   animation: away 210ms both;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .packet:enabled:focus-visible .stamp {
+  .packet:has(.cta:focus-visible) .stamp {
     transform: rotate(9deg) scale(1.1);
   }
-  .packet:enabled:active .picture .stamp {
+  .packet[data-opening='false']:active .picture .stamp {
     transform: rotate(-5deg) scale(0.88);
   }
   .packet[data-opening='false'] .picture[data-finish='true'] {
@@ -250,13 +262,13 @@
   transition: transform 0.3s ease;
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .packet:enabled:hover .envelope {
+  .packet[data-opening='false']:hover .envelope {
     transform: translateY(-5px) rotate(-0.8deg);
   }
-  .packet:enabled:hover .stamp {
+  .packet[data-opening='false']:hover .stamp {
     transform: rotate(8deg) scale(1.06);
   }
-  .packet:enabled:hover .cta svg {
+  .packet[data-opening='false']:hover .cta svg {
     transform: translateX(3px);
   }
   .secret[data-open='false'] .toggle:hover .mini {

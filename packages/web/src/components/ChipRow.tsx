@@ -148,7 +148,8 @@ export default function ChipRow({ labelledBy, selectable = true, children }: Pro
     event.preventDefault()
     const target = radios[next]
     if (!target) return
-    target.focus()
+    target.focus({ preventScroll: true })
+    target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
     target.click()
   }
 

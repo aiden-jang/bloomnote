@@ -65,3 +65,8 @@
     transition: none;
   }
 }
+
+.row:has(:focus-visible) {
+  mask-image: none;
+  scroll-snap-type: none;
+}

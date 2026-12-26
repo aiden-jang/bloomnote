@@ -44,9 +44,10 @@ export function Wrap({ garden, options, update, next }: StudioProps & { next: ()
   return (
     <section className="gw-desk">
       <Stage type="wrap" flowers={garden.flowers} open={() => show('zoom')}>
-        <button type="button" className="gw-parcel" onClick={open} aria-label="Open garden preview">
+        <div className="gw-parcel">
           {parcel}
-        </button>
+          <button type="button" className="gw-surface" onClick={open} aria-label="Open garden preview" />
+        </div>
         <button type="button" className="gw-under" onClick={open}>
           Preview opening <Icon kind="next" w={16} />
         </button>

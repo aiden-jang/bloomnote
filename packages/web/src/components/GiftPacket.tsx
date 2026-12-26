@@ -39,18 +39,12 @@ export default function GiftPacket({
   const playful = occasionTone(occasion) === 'ordinary'
   const post = preview && !wrap && flowers?.length ? flowers : undefined
   return (
-    <button
-      type="button"
-      ref={buttonRef}
+    <div
       className={styles.packet}
       style={{ '--gift-open-ms': `${GIFT_OPEN_MS}ms` } as CSSProperties}
       data-opening={opening}
       data-post={post ? true : undefined}
       data-delivery={!preview || undefined}
-      onClick={onOpen}
-      disabled={opening}
-      aria-label={actionLabel}
-      aria-describedby={id}
     >
       {wrap ? (
         <span className={styles.picture} aria-hidden="true">
@@ -79,7 +73,15 @@ export default function GiftPacket({
             {count} {count === 1 ? 'flower' : 'flowers'} inside
           </span>
         )}
-        <span className={`${styles.cta} ${preview ? styles.preview : styles.open}`}>
+        <button
+          type="button"
+          ref={buttonRef}
+          className={`${styles.cta} ${preview ? styles.preview : styles.open}`}
+          onClick={onOpen}
+          disabled={opening}
+          aria-label={actionLabel}
+          aria-describedby={id}
+        >
           {opening ? 'Opening…' : actionLabel}
           <svg
             viewBox="0 0 24 24"
@@ -92,8 +94,8 @@ export default function GiftPacket({
           >
             <path d="M3 12H20M13 5l7 7-7 7" />
           </svg>
-        </span>
+        </button>
       </span>
-    </button>
+    </div>
   )
 }

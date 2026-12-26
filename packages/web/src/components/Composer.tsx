@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { occasionTone } from '../lib/occasions'
 import NoteField from './NoteField'
 import ExampleCarousel from './ExampleCarousel'
-import GardenScene from './GardenScene'
+import { lazyWithReload } from '../lib/lazyWithReload'
 import RemixContext from './RemixContext'
 import ShareCard from './ShareCard'
 import ComposerFrame from './ComposerFrame'
@@ -30,6 +30,8 @@ import { useShareActions } from '../lib/useShareActions'
 interface ComposerProps {
   remixSeed?: GardenData | undefined
 }
+
+const GardenScene = lazyWithReload(() => import('./GardenScene'))
 
 export default function Composer({ remixSeed }: ComposerProps = {}) {
   const design = useGardenDesign(remixSeed)
@@ -82,11 +84,11 @@ export default function Composer({ remixSeed }: ComposerProps = {}) {
     }
   }, [phase])
 
+  const errorRef = useRef<HTMLDivElement>(null)
   const previousPhase = useRef(phase)
   useEffect(() => {
-    if (previousPhase.current === 'designing' && phase === 'idle' && !errorText) {
-      messageRef.current?.focus()
-    }
+    if (phase === 'idle' && errorText) errorRef.current?.focus()
+    else if (phase === 'idle' && previousPhase.current === 'designing') messageRef.current?.focus()
     previousPhase.current = phase
   }, [phase, errorText])
 
@@ -126,11 +128,12 @@ export default function Composer({ remixSeed }: ComposerProps = {}) {
   const forecast = useMemo(() => gardenForecast(message, mood, occasion), [message, mood, occasion])
 
   const showDemo = phase === 'idle' && !remixSeed && !hasDraft
-  const hero = useHeroDemo(showDemo)
+  const hero = useHeroDemo(showDemo, phase === 'idle')
 
+  const applyExample = draft.applyExample
   const handleExampleSelect = useCallback(
     (g: ExampleGarden) => {
-      draft.applyExample({
+      applyExample({
         from: g.from,
         recipient: g.to,
         message: g.message,
@@ -144,7 +147,7 @@ export default function Composer({ remixSeed }: ComposerProps = {}) {
         if (t) t.setSelectionRange(t.value.length, t.value.length)
       }, 0)
     },
-    [draft],
+    [applyExample],
   )
 
   const handleClear = draft.clear
@@ -185,6 +188,8 @@ export default function Composer({ remixSeed }: ComposerProps = {}) {
       }
       writing={phase === 'idle'}
       stage={message.trim() ? 'bud' : recipient.trim() ? 'sprout' : 'pot'}
+      portrait={hero.portrait}
+      visible={hero.visible}
       samples={hero.samples}
     >
       {phase === 'idle' && (
@@ -209,7 +214,7 @@ export default function Composer({ remixSeed }: ComposerProps = {}) {
               scheduleError={scheduleError}
             />
             {errorText && (
-              <div className={styles.error} role="alert">
+              <div className={styles.error} role="alert" ref={errorRef} tabIndex={-1}>
                 {errorText}
               </div>
             )}
@@ -267,14 +272,16 @@ export default function Composer({ remixSeed }: ComposerProps = {}) {
           statusText={statusText}
           onCancel={design.cancel}
           scene={
-            <GardenScene
-              variant="meadow"
-              flowers={flowers}
-              autoBloom
-              occasion={occasion}
-              mood={mood}
-              sprouting
-            />
+            <Suspense fallback={<div aria-hidden="true" style={{ height: 132 }} />}>
+              <GardenScene
+                variant="meadow"
+                flowers={flowers}
+                autoBloom
+                occasion={occasion}
+                mood={mood}
+                sprouting
+              />
+            </Suspense>
           }
           message={message}
         />

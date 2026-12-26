@@ -105,8 +105,7 @@ for (const width of [320, 1440]) {
     await mockApp(page)
     await page.goto('/g/AbCdEf')
     const packet = page.getByRole('button', { name: 'open the garden', exact: true })
-    await expect(packet).toContainText('for Sam')
-    await expect(packet).toContainText('from Alex')
+    await expect(packet).toHaveAccessibleDescription(/for Sam.*from Alex/)
     await packet.focus()
     await page.keyboard.press('Enter')
     await expect(page.getByRole('heading', { name: /Just for you/ })).toBeFocused()
@@ -153,8 +152,8 @@ for (const width of [320, 1440]) {
       expect(box.x).toBeGreaterThanOrEqual(plot.x - 1)
       expect(box.x + box.width).toBeLessThanOrEqual(plot.x + plot.width + 1)
     }
-    const seal = page.getByRole('button', { name: 'a secret for you', exact: true })
-    const fold = page.getByRole('button', { name: 'Fold it back', exact: true })
+    const seal = page.getByRole('button', { name: 'A secret for you Break the seal', exact: true })
+    const fold = page.getByRole('button', { name: 'Fold it back Close the note', exact: true })
     const secret = page.getByText(garden.secret, { exact: true })
     await expect(secret).toHaveCount(0)
     await seal.click()
@@ -383,4 +382,88 @@ test('a connected garden keeps each note with its flowers and saves the pair', a
     else expect(original.y + original.height).toBeLessThanOrEqual(address.y)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
+})
+
+test('the desk keeps guidance and keyboard targets available as a draft replaces the examples', async ({
+  page,
+}) => {
+  await mockApp(page)
+  await page.setViewportSize({ width: 320, height: 700 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const examples = page.getByRole('region', { name: 'example gardens' })
+  await expect(examples).toBeVisible()
+  await expect
+    .poll(() =>
+      examples.evaluate(
+        (el) =>
+          el.getAnimations({ subtree: true }).filter((a) => a.effect?.getTiming().iterations === Infinity)
+            .length,
+      ),
+    )
+    .toBe(0)
+  await page.getByLabel('your note', { exact: true }).fill('한🌿A'.repeat(100))
+  await expect(page.locator('[aria-label="example gardens"] svg')).toHaveCount(0)
+  const secret = page.getByText('add a secret', { exact: true })
+  await secret.press('Enter')
+  const aside = page.getByLabel('a little aside they can tap to reveal')
+  await expect(aside).toHaveAccessibleDescription(/anyone with the link/i)
+  await aside.fill('A secret')
+  await aside.fill('')
+  await expect(aside).toBeVisible()
+  await page.getByText('occasion & mood', { exact: true }).press('Enter')
+  const row = page.getByRole('radiogroup', { name: 'occasion' })
+  const final = row.getByRole('radio').last()
+  await row.getByRole('radio').first().press('End')
+  await expect(final).toBeFocused()
+  await expect(final).toBeChecked()
+  await expect(final).toBeInViewport({ ratio: 0.95 })
+  for (const el of [
+    final,
+    page.getByRole('button', { name: 'clear draft' }),
+    page.getByRole('link', { name: 'bloomnote home' }),
+  ]) {
+    const rect = await el.boundingBox()
+    expect(rect?.height).toBeGreaterThanOrEqual(44)
+  }
+  const schedule = page.getByRole('button', { name: 'choose when it opens' })
+  await schedule.press('Enter')
+  const title = page.getByText('when should it open?', { exact: true })
+  await expect(title).toBeFocused()
+  await expect(title).toHaveAccessibleDescription(/anyone with the link/i)
+  await page.getByRole('button', { name: 'cancel schedule' }).press('Enter')
+  await expect(schedule).toBeFocused()
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+  ).toBe(true)
+})
+
+test('garden motion rests outside the viewport and responds to changing motion preferences', async ({
+  page,
+}) => {
+  await mockApp(page)
+  await page.setViewportSize({ width: 375, height: 580 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/g/AbCdEf')
+  await page.getByRole('button', { name: 'read the note now' }).click()
+  const scene = page.locator('[data-meadow]')
+  const running = () =>
+    scene.evaluate(
+      (el) =>
+        el
+          .getAnimations({ subtree: true })
+          .filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations === Infinity).length,
+    )
+  await scene.scrollIntoViewIfNeeded()
+  await expect.poll(running).toBeGreaterThan(0)
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect(scene).not.toBeInViewport()
+  await expect.poll(running).toBe(0)
+  await scene.scrollIntoViewIfNeeded()
+  await expect.poll(running).toBeGreaterThan(0)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect.poll(running).toBe(0)
+  await expect(scene.getByRole('button', { name: /Dahlia/ })).toBeEnabled()
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect.poll(running).toBeGreaterThan(0)
 })

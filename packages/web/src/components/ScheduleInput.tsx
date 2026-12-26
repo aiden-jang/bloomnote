@@ -1,7 +1,7 @@
 // A custom inline calendar rather than <input type="datetime-local">: the native control pops
 // an OS modal on click. Everything here renders inline in the card.
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ScheduleCalendar, { sameDay } from './ScheduleCalendar'
 import styles from './Composer.module.css'
 
@@ -110,10 +110,19 @@ export default function ScheduleInput({ open, value, error, onOpen, onChange, on
   const [time, setTime] = useState<{ h: number; m: number }>(() =>
     selected ? { h: selected.getHours(), m: selected.getMinutes() } : { h: 9, m: 0 },
   )
+  const toggle = useRef<HTMLButtonElement>(null)
+  const title = useRef<HTMLSpanElement>(null)
+  const wasOpen = useRef(open)
+  useEffect(() => {
+    if (open === wasOpen.current) return
+    wasOpen.current = open
+    if (open) title.current?.focus()
+    else toggle.current?.focus()
+  }, [open])
   if (!open) {
     return (
       <section className={styles.schedule}>
-        <button type="button" className={styles.scheduleToggle} onClick={onOpen}>
+        <button type="button" ref={toggle} className={styles.scheduleToggle} onClick={onOpen}>
           choose when it opens
         </button>
       </section>
@@ -196,13 +205,15 @@ export default function ScheduleInput({ open, value, error, onOpen, onChange, on
     <section className={styles.schedule}>
       <div className={styles.scheduleBlock}>
         <div className={styles.scheduleHead}>
-          <span className={styles.scheduleTitle}>when should it open?</span>
+          <span ref={title} tabIndex={-1} aria-describedby="schedule-access" className={styles.scheduleTitle}>
+            when should it open?
+          </span>
           <button type="button" className={styles.scheduleClear} onClick={onCancel}>
             cancel schedule
           </button>
         </div>
 
-        <p className={styles.scheduleSummary}>
+        <p id="schedule-access" className={styles.scheduleSummary}>
           You share the link yourself. The envelope opens at the time you choose, but anyone with the link can
           access the note earlier.
         </p>
@@ -274,7 +285,7 @@ export default function ScheduleInput({ open, value, error, onOpen, onChange, on
         </label>
 
         {selected && !error && (
-          <p className={styles.scheduleSummary}>
+          <p role="status" className={styles.scheduleSummary}>
             opens{' '}
             {selected.toLocaleDateString(undefined, {
               weekday: 'short',

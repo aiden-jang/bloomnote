@@ -4,19 +4,7 @@ import { MAX_OG_BYTES } from '../../../../shared/linkPreview'
 import { encodePng } from './previewPng'
 import { keepsakeFilename } from './keepsakeFilename'
 import type { FlowerSpec } from '../garden'
-import {
-  GardenDuetImage,
-  H,
-  OG_H,
-  OG_W,
-  OgCard,
-  PressedFlowerImage,
-  ShareImage,
-  W,
-  type GardenDuetImageOpts,
-  type GardenImageOpts,
-  type GardenImageSaveResult,
-} from './imageCards'
+import type { GardenDuetImageOpts, GardenImageOpts, GardenImageSaveResult } from './imageCards'
 
 export type { GardenDuetImageOpts, GardenImageOpts, GardenImageSaveResult }
 
@@ -48,6 +36,7 @@ export async function rasterize(
 }
 
 async function renderGardenPng(opts: GardenImageOpts): Promise<Blob> {
+  const { ShareImage, W, H } = await import('./imageCards')
   return rasterize(<ShareImage {...opts} />, W, H)
 }
 
@@ -115,6 +104,7 @@ export async function saveGardenImage(opts: GardenImageOpts): Promise<GardenImag
 }
 
 export async function saveGardenDuetImage(opts: GardenDuetImageOpts): Promise<GardenImageSaveResult> {
+  const { GardenDuetImage, W, H } = await import('./imageCards')
   const blob = await rasterize(<GardenDuetImage {...opts} />, W, H)
   const participant = opts.current.to || opts.current.from || 'garden-duet'
   const filename = keepsakeFilename(`duet-${participant}`, 'png')
@@ -134,6 +124,7 @@ export async function saveGardenDuetImage(opts: GardenDuetImageOpts): Promise<Ga
 }
 
 export async function saveFlowerImage(flower: FlowerSpec, meaning: string): Promise<GardenImageSaveResult> {
+  const { PressedFlowerImage, W, H } = await import('./imageCards')
   const blob = await rasterize(<PressedFlowerImage flower={flower} meaning={meaning} />, W, H)
   const filename = keepsakeFilename(flower.name || 'flower', 'png')
   const file = new File([blob], filename, { type: 'image/png' })
@@ -160,6 +151,7 @@ export async function uploadOgImage(id: string, opts: GardenImageOpts): Promise<
   try {
     // 1x for the card. 1200x630 is already the declared size, and a 2x PNG is around a megabyte,
     // over the Worker's cap and slower to unfurl than it is prettier.
+    const { OgCard, OG_W, OG_H } = await import('./imageCards')
     const png = await rasterize(<OgCard {...opts} />, OG_W, OG_H, 1, MAX_OG_BYTES)
     await fetch(`/api/garden/${id}/og`, {
       method: 'POST',

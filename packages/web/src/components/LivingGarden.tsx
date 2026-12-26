@@ -16,6 +16,7 @@ import styles from './LivingGarden.module.css'
 type FlowerControls = (index: number) => ComponentPropsWithRef<'button'>
 type Recipient = Pick<GardenData, 'from' | 'to'>
 interface GardenProps {
+  paused?: boolean
   instant?: boolean
   placements: Placement[]
   occasion?: string | undefined
@@ -55,6 +56,7 @@ function ZoomIcon({ close = false }: { close?: boolean }) {
 }
 
 function Picture({
+  paused = false,
   instant,
   time,
   aspect,
@@ -136,6 +138,7 @@ function Picture({
             ({ top, base, spec }) =>
               100 - base + ((base - top) * flowerHeadOffset(spec)) / flowerBoxHeight(spec) + 5,
           )}
+          paused={paused}
           active={bloomed >= plants.length}
           occasion={occasion}
           clay={plants.some((p) => p.spec.artVersion === 3)}
@@ -228,6 +231,7 @@ function FullGarden({
 }
 
 export default function LivingGarden({
+  paused = false,
   instant,
   recipient,
   sceneRef,
@@ -251,10 +255,11 @@ export default function LivingGarden({
         data-meadow=""
         data-time={time}
         data-watered={watered}
-        data-paused={open}
+        data-paused={open || paused}
       >
         <Picture
           {...common}
+          paused={open || paused}
           instant={!!instant}
           controls={controls}
           focused={focused}

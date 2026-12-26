@@ -2,8 +2,6 @@ import { usePageAnalytics } from './usePageAnalytics.js'
 import { pageForPath } from '../../../analytics/schema.js'
 import { AppUpdate } from './AppUpdate'
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
-import RecipientView from './components/RecipientView'
-import SealedView from './components/SealedView'
 import Footer from './components/Footer'
 import LetterHeader from './components/LetterHeader'
 import { fetchGarden, type GardenData } from './garden'
@@ -11,8 +9,9 @@ import { lazyWithReload } from './lib/lazyWithReload'
 import { parseRoute } from './lib/route'
 import notice from './components/Notice.module.css'
 
-/* Everything except the recipient view is code-split. That one stays in the main chunk because
-   it is the screen a shared link lands on, and it should not wait on a second round trip. */
+const loadRecipient = () => import('./components/RecipientView')
+const RecipientView = lazyWithReload(loadRecipient)
+const SealedView = lazyWithReload(() => import('./components/SealedView'))
 const Composer = lazyWithReload(() => import('./components/Composer'))
 const MyGardens = lazyWithReload(() => import('./components/MyGardens'))
 const LegalPage = lazyWithReload(() =>
@@ -68,6 +67,8 @@ export default function App() {
   // a fast navigation superseding the in-flight request.
   useEffect(() => {
     if (!parsed.short) return
+    // Fetch the artwork alongside the garden. The lazy boundary handles chunk failures.
+    if (parsed.view === 'recipient') void loadRecipient().catch(() => {})
     const ctrl = new AbortController()
     const timeout = window.setTimeout(() => {
       ctrl.abort()

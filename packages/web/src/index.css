@@ -71,7 +71,7 @@
   --folio-radius: 18px;
 
   --pink-deep: #98445a;
-  --serif: 'Fraunces', 'Playfair Display', Georgia, serif;
+  --serif: 'Fraunces', Georgia, serif;
   --sans: 'DM Sans', system-ui, sans-serif;
   --type-caption: clamp(13px, 1.1vw, 14px);
   --type-letter: 400 clamp(21px, 2.1vw, 27px) / 1.5 var(--serif);

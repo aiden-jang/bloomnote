@@ -349,6 +349,7 @@ test.describe('compose → bloom → share → recipient', () => {
     await page.getByRole('button', { name: /grow .* garden/i }).click()
 
     await expect(page.getByRole('alert')).toContainText('has reached its daily limit')
+    await expect(page.getByRole('alert')).toBeFocused()
     // The note has to survive: losing what someone wrote because generation failed is the one
     // outcome this screen cannot have.
     await expect(page.getByLabel('your note')).toHaveValue(NOTE)

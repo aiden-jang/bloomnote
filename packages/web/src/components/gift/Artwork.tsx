@@ -134,7 +134,7 @@ export default function Artwork({
   const name = garden.to?.trim()
   const story = <Story design={design} garden={garden} sky={sky} signed={showName} />
   const front = <Postcard design={design} garden={garden} back={false} signed={signed} code={null} />
-  const reverse = <Postcard design={design} garden={garden} back signed={signed} code={code} />
+  const reverse = <Postcard key="back" design={design} garden={garden} back signed={signed} code={code} />
   const card = back ? reverse : front
   const failed = qr && !code
   return (
@@ -142,9 +142,10 @@ export default function Artwork({
       {page === 'story' ? (
         <>
           <Stage type="story" theme={sky} open={open}>
-            <button type="button" className="gw-art" aria-label="View full story" onClick={open}>
+            <div className="gw-art">
               {story}
-            </button>
+              <button type="button" className="gw-surface" aria-label="View full story" onClick={open} />
+            </div>
           </Stage>
           <div className="gw-inside">
             <small className="gw-kicker">{design ? stationery[design].label : 'Story'} · 9 × 16</small>
@@ -177,15 +178,10 @@ export default function Artwork({
       ) : (
         <>
           <Stage type="print" open={open}>
-            <button
-              type="button"
-              className="gw-art"
-              aria-label="Turn postcard over"
-              onClick={flip}
-              key={String(back)}
-            >
+            <div className="gw-art">
               {card}
-            </button>
+              <button type="button" className="gw-surface" aria-label="Turn postcard over" onClick={flip} />
+            </div>
             <button type="button" onClick={flip} className="gw-under">
               <Icon kind="flip" w={17} />
               Show {back ? 'front' : 'back'}
@@ -212,17 +208,18 @@ export default function Artwork({
             <Toggle value={signed} onChange={(signed) => update({ signed })}>
               Include names
             </Toggle>
-            <Toggle value={qr} onChange={(qr) => update({ qr, back: true })}>
+            <Toggle describedBy="qr-access" value={qr} onChange={(qr) => update({ qr, back: true })}>
               QR code on the back
             </Toggle>
             {failed ? (
-              <small role="alert" className="gw-warning">
+              <small id="qr-access" role="alert" className="gw-warning">
                 Couldn’t make a QR code. Turn it off to print without one.
               </small>
             ) : (
-              <small className="gw-warning">
+              <small id="qr-access" className="gw-warning" role="status">
                 {qr
-                  ? 'Anyone with the code can open your garden, including the note.'
+                  ? 'Anyone with the code can open your garden, including the note.' +
+                    (garden.unlockAt ? ' They can read it before the scheduled opening.' : '')
                   : 'The postcard won’t include a link to your garden.'}
               </small>
             )}

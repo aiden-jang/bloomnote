@@ -103,8 +103,10 @@ export function Toggle({
   children,
   value,
   onChange,
+  describedBy,
 }: {
   children: ReactNode
+  describedBy?: string
   value: boolean
   onChange: (next: boolean) => void
 }) {
@@ -114,6 +116,7 @@ export function Toggle({
       type="button"
       role="switch"
       aria-checked={value}
+      aria-describedby={describedBy}
       onClick={() => onChange(!value)}
     >
       <i />

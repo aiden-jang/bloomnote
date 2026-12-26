@@ -46,14 +46,12 @@ export function SecretNote({ secret }: { secret: string }) {
         className={styles.toggle}
         aria-expanded={open}
         aria-controls={id}
-        aria-label={open ? 'Fold it back' : 'a secret for you'}
-        aria-describedby={id + '-hint'}
         onClick={() => setOpen((current) => !current)}
       >
         <SecretEnvelope />
         <span className={styles.label}>
           <span>{open ? 'Fold it back' : 'A secret for you'}</span>
-          <small id={id + '-hint'}>{open ? 'Close the note' : 'Break the seal'}</small>
+          <small>{open ? 'Close the note' : 'Break the seal'}</small>
         </span>
         <svg
           className={styles.chevron}

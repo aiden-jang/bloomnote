@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { occasionTone } from '../lib/occasions'
 import styles from './Composer.module.css'
 
@@ -10,8 +11,13 @@ export default function ComposerSecret({
   value: string
   onChange: (value: string) => void
 }) {
+  const [expanded, setExpanded] = useState(!!value)
   return (
-    <details className={styles.secretNote} open={value.length > 0 ? true : undefined}>
+    <details
+      className={styles.secretNote}
+      open={expanded}
+      onToggle={(e) => setExpanded(e.currentTarget.open)}
+    >
       <summary>
         <svg viewBox="0 0 32 24" width="26" height="20" aria-hidden="true">
           <rect x="1" y="2" width="30" height="20" rx="3" fill="#ffd9c8" stroke="#c68173" />
@@ -22,8 +28,10 @@ export default function ComposerSecret({
       </summary>
       <div className={styles.secretNoteField}>
         <label htmlFor="secret-note">a little aside they can tap to reveal</label>
+        <p id="secret-access">Anyone with the link can read this, even before a scheduled opening.</p>
         <textarea
           id="secret-note"
+          aria-describedby="secret-access"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={

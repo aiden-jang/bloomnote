@@ -130,8 +130,6 @@
   position: relative;
 }
 
-/* Has to be a separate element from the flower itself: FlowerSVG runs an infinite sway on its
-   own transform, and a scale here would be overwritten by it. */
 .miniFlower {
   position: absolute;
   bottom: 0;

@@ -1,11 +1,13 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import KeepsakeActions from './KeepsakeActions'
 import StationeryArt from './StationeryArt'
-import FlowerJournalShelf from './FlowerJournalShelf'
+import { lazyWithReload } from '../lib/lazyWithReload'
 import { buildRemixUrl, type GardenData } from '../garden'
 import { trackReplyStarted } from '../lib/analytics'
 import { useRecipientKeepsakes } from '../lib/useRecipientKeepsakes'
 import styles from './RecipientView.module.css'
+
+const FlowerJournalShelf = lazyWithReload(() => import('./FlowerJournalShelf'))
 
 export default function RecipientActions({
   gardenData,
@@ -20,6 +22,7 @@ export default function RecipientActions({
   const keepsakes = useRecipientKeepsakes(gardenData)
   const { shareStatus, shareError, handleShareGarden } = keepsakes
   const [showActions, setShowActions] = useState(false)
+  const [journalLoaded, setJournalLoaded] = useState(false)
   const remixHref = buildRemixUrl(gardenId)
   const handleReplyClick = () => trackReplyStarted()
   return (
@@ -61,7 +64,10 @@ export default function RecipientActions({
       <details
         className={styles.keepsake}
         onToggle={(event) => {
-          if (event.currentTarget === event.target) setShowActions(event.currentTarget.open)
+          if (event.currentTarget !== event.target) return
+          setShowActions(event.currentTarget.open)
+          // Keep unfinished journal entries intact when the details close.
+          if (event.currentTarget.open) setJournalLoaded(true)
         }}
       >
         <summary>
@@ -71,7 +77,11 @@ export default function RecipientActions({
         {showActions && (
           <KeepsakeActions gardenId={gardenId} garden={gardenData} actions={keepsakes} onReplay={onReplay} />
         )}
-        <FlowerJournalShelf currentGardenId={gardenId} />
+        {journalLoaded && (
+          <Suspense fallback={<p role="status">Opening your journal…</p>}>
+            <FlowerJournalShelf currentGardenId={gardenId} />
+          </Suspense>
+        )}
       </details>
       <p className={styles.ctaSub}>
         <a href="/" className={styles.ctaSubLink}>

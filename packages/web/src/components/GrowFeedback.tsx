@@ -34,10 +34,12 @@ export default function GrowFeedback({
         <DeskPlant stage="bloom" playful={playful} />
       </div>
       <div>
-        <p className={styles.designingRow} role="status">
+        <p className={styles.designingRow} role="status" aria-atomic="true">
           {statusText || 'choosing flowers…'}
         </p>
-        <div className={styles.garden}>{scene}</div>
+        <div className={styles.garden} aria-hidden="true">
+          {scene}
+        </div>
         <button className={styles.cancelBtn} onClick={onCancel}>
           cancel
         </button>

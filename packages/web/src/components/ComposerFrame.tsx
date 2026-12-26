@@ -1,5 +1,5 @@
 import { occasionTone } from '../lib/occasions'
-import type { ReactNode } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import type { FlowerSpec } from '../garden'
 import FlowerSVG from './FlowerSVG'
 import DeskPlant from './DeskPlant'
@@ -7,6 +7,8 @@ import LetterHeader from './LetterHeader'
 import styles from './ComposerFrame.module.css'
 
 export default function ComposerFrame({
+  portrait,
+  visible,
   recovered,
   replyContext,
   occasion,
@@ -16,6 +18,8 @@ export default function ComposerFrame({
   children,
   footer,
 }: {
+  portrait: RefObject<HTMLDivElement>
+  visible: boolean
   recovered: boolean
   replyContext?: ReactNode
   occasion: string
@@ -47,7 +51,7 @@ export default function ComposerFrame({
                     : 'Write someone a note. We’ll grow a garden from the details.'}
               </p>
             </div>
-            <div className={styles.portrait}>
+            <div ref={portrait} className={styles.portrait} data-paused={!visible}>
               {samples && (
                 <aside className={styles.specimen} aria-label="Garden preview">
                   <div className={styles.flowers} aria-hidden="true">
