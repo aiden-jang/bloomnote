@@ -38,13 +38,20 @@ export function toggleSound(): boolean {
   return !muted
 }
 
-function getCtx(): AudioContext {
+function getCtx(): AudioContext | null {
+  if (typeof window === 'undefined') return null
   if (!ctx) {
     // Older iOS Safari only exposes the prefixed constructor.
     const Ctor =
       window.AudioContext ??
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-    ctx = new Ctor()
+    if (typeof Ctor !== 'function') return null
+    try {
+      ctx = new Ctor()
+    } catch {
+      // A blocked audio device must never prevent a garden from being created or opened.
+      return null
+    }
   }
   return ctx
 }
@@ -56,6 +63,7 @@ export function unlockAudio(): void {
   unlockInstalled = true
   const unlock = () => {
     const ac = getCtx()
+    if (!ac) return
     // iOS Safari won't produce sound until a node is actually started inside a user gesture.
     // resume() alone leaves every later play silent, so unlock with a one-sample silent buffer.
     if (!bufferUnlocked) {
@@ -98,6 +106,7 @@ interface ToneOptions {
 
 function playTone({ freq = 440, type = 'sine', duration = 0.4, gain = 0.15, delay = 0 }: ToneOptions): void {
   const ac = getCtx()
+  if (!ac) return
   const start = ac.currentTime + LOOKAHEAD
   const osc = ac.createOscillator()
   const gainNode = ac.createGain()
@@ -148,6 +157,7 @@ export function playChime(): void {
 export function playWater(): void {
   if (muted) return
   const ac = getCtx()
+  if (!ac) return
   const drops = [
     { from: 620, to: 1180, at: 0, gain: 0.09 },
     { from: 520, to: 980, at: 0.09, gain: 0.07 },
@@ -181,6 +191,7 @@ export function playSuccess(): void {
 export function playWhoosh(): void {
   if (muted) return
   const ac = getCtx()
+  if (!ac) return
   const bufferSize = ac.sampleRate * 0.3
   const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate)
   const data = buffer.getChannelData(0)

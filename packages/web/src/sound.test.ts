@@ -97,6 +97,27 @@ async function loadSound() {
 
 afterEach(() => vi.unstubAllGlobals())
 
+describe('unavailable audio', () => {
+  it.each(['missing', 'blocked'])('keeps the garden usable when audio is %s', async (reason) => {
+    const { listeners } = setupWindow()
+    Object.defineProperty(window, 'AudioContext', {
+      value:
+        reason === 'missing'
+          ? undefined
+          : class {
+              constructor() {
+                throw new Error('Audio unavailable')
+              }
+            },
+    })
+    const sound = await loadSound()
+    expect(() => listeners.get('click')?.()).not.toThrow()
+    expect(sound.playWhoosh).not.toThrow()
+    expect(sound.playSuccess).not.toThrow()
+    expect(sound.playWater).not.toThrow()
+  })
+})
+
 describe('the mute preference', () => {
   it('starts unmuted on a device that has never chosen', async () => {
     setupWindow()

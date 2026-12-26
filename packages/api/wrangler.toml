@@ -7,6 +7,9 @@ workers_dev = false
 
 # Local dev port — matches the bloomnote-web Vite proxy target (packages/web/vite.config.ts).
 [dev]
+# Keep the local Vite proxy and Worker on loopback instead of inferring the live domain.
+host = "localhost"
+upstream_protocol = "http"
 port = 32200
 
 # Shared auth service, used server-side to validate sessions. Local dev overrides with
@@ -47,7 +50,7 @@ binding = "ASSETS"
 not_found_handling = "single-page-application"
 run_worker_first = true
 
-# Custom domain. Provisioned on `wrangler deploy`; ignored by local `wrangler dev`.
+# Custom domain provisioned on `wrangler deploy`.
 [[routes]]
 pattern = "bloomnote.aidenjang.com"
 custom_domain = true
