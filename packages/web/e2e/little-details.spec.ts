@@ -62,6 +62,12 @@ test('garden library filters survive opening a garden and going back', async ({ 
   await page.goto('/mine?q=soup&sort=oldest&pinned=1')
   await expect(page.getByRole('searchbox')).toHaveValue('soup')
   await expect(page.getByLabel('Sort gardens')).toHaveValue('oldest')
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 844 })
+    const sort = await page.getByLabel('Sort gardens').boundingBox()
+    expect(sort!.height).toBeLessThan(70)
+    await expect(page.getByRole('listitem').first()).toBeInViewport()
+  }
   const libraryHeader = page
     .locator('header')
     .filter({ has: page.getByRole('heading', { name: 'Your gardens.' }) })
