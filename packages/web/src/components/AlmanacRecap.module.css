@@ -18,6 +18,17 @@
   align-self: stretch;
   padding: 40px 25px;
 }
+.printplace > div::after {
+  content: '';
+  position: absolute;
+  width: 36%;
+  height: clamp(18px, 2.3vw, 28px);
+  top: -2%;
+  left: 32%;
+  transform: rotate(6deg);
+  clip-path: polygon(0 0, 100% 0, 97% 35%, 100% 60%, 98% 85%, 100% 100%, 0 100%, 2% 66%, 0 40%, 2% 20%);
+  background: repeating-linear-gradient(45deg, #fff5 0 3px, transparent 3px 9px), #edbcacd9;
+}
 .printplace > div {
   background: #fffef5;
   padding: 10px;
@@ -263,7 +274,7 @@
   .month {
     font-size: 16px;
     letter-spacing: 0;
-    min-height: 40px;
+    min-height: 44px;
     text-transform: none;
     margin-top: -9px;
     margin-bottom: 3px;

@@ -35,3 +35,22 @@ export const printedFlowers = [
   blossom('Cosmos', ['#e5ae69', '#f3c784', '#ffe5b8']),
   specimens.comfort,
 ]
+
+// Calendar and print share a palette selected only by the month.
+const chapters: Record<string, [FlowerSpec, FlowerSpec, FlowerSpec]> = {
+  January: [ivory, specimens.comfort, lilac],
+  February: [specimens.love, ivory, specimens.water],
+  March: [lilac, ivory, specimens.hug],
+  April: [printedFlowers[0]!, ivory, lilac],
+  May: [specimens.hug, printedFlowers[0]!, ivory],
+  June: [specimens.love, printedFlowers[7]!, ivory],
+  July: [specimens.comfort, lilac, ivory],
+  August: [specimens.joy, printedFlowers[4]!, ivory],
+  September: [printedFlowers[4]!, specimens.water, printedFlowers[7]!],
+  October: [printedFlowers[7]!, printedFlowers[4]!, specimens.joy],
+  November: [specimens.water, specimens.hug, printedFlowers[7]!],
+  December: [ivory, specimens.love, specimens.comfort],
+}
+export function chapterFlowers(month: string) {
+  return chapters[month] ?? chapters.January!
+}

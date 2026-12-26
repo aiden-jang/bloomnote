@@ -6,6 +6,7 @@ import { FLOWER_JOURNAL_EVENT, loadFlowerJournal } from '../lib/flowerJournal'
 import { loadSentGardens } from '../lib/mine'
 import { useAccountGardens } from '../lib/useAccountGardens'
 import { loadResponses, type GardenResponse } from '../lib/water'
+import { lazyWithReload } from '../lib/lazyWithReload'
 import LetterHeader from './LetterHeader'
 import StationeryArt from './StationeryArt'
 import AlmanacCalendar from './AlmanacCalendar'
@@ -15,8 +16,11 @@ import AlmanacResponses from './AlmanacResponses'
 import AlmanacRecap from './AlmanacRecap'
 import styles from './GardenAlmanac.module.css'
 
+const FlowerJournalShelf = lazyWithReload(() => import('./FlowerJournalShelf'))
+
 const pages = [
   { id: 'calendar', label: 'Calendar', icon: 'M4 6h16v15H4zM4 10h16M8 4v4m8-4v4M9 14h1m4 0h1m-6 3h1' },
+  { id: 'journal', label: 'Journal', icon: 'M5 4h14v16H5zM8 4v16m4-5c0-3 1-5 4-6 0 3-1 5-4 6Z' },
   { id: 'postcards', label: 'Postcards', icon: 'M2 5h20v14H2zm0 1 10 8L22 6' },
   {
     id: 'stars',
@@ -31,9 +35,9 @@ const pages = [
   { id: 'recap', label: 'Recap', icon: 'M5 3h14v18H5zM5 16l5-5 3 3 2-2 4 4M14 8h1' },
 ] as const
 type Page = (typeof pages)[number]['id']
-type CollectionProps = { page: Exclude<Page, 'stars'>; onRecap: () => void }
+type CollectionProps = { page: Exclude<Page, 'stars' | 'journal'>; onRecap: () => void }
 
-function Journal() {
+function JournalStars() {
   const [entries, setEntries] = useState(() => loadFlowerJournal())
   useEffect(() => {
     const refresh = () => setEntries(loadFlowerJournal())
@@ -106,7 +110,7 @@ function Collection({ gardens, page, onRecap }: CollectionProps & { gardens: Alm
   const [today] = useState(() => new Date())
   if (!gardens.length) return <Empty sentOnly={false} />
   if (page === 'calendar') return <AlmanacCalendar gardens={gardens} />
-  if (page === 'postcards') return <AlmanacPostcards gardens={postcardDeck(gardens, today)} />
+  if (page === 'postcards') return <AlmanacPostcards today={today} gardens={postcardDeck(gardens, today)} />
   const sent = gardens.filter((g) => !g.received)
   return sent.length ? <Feedback gardens={sent} page={page} onRecap={onRecap} /> : <Empty sentOnly />
 }
@@ -195,7 +199,13 @@ export default function GardenAlmanac({ initial }: { initial: string }) {
             ))}
           </nav>
         </div>
-        {page === 'stars' ? <Journal /> : <Archive page={page} onRecap={onRecap} />}
+        {page === 'journal' ? (
+          <FlowerJournalShelf />
+        ) : page === 'stars' ? (
+          <JournalStars />
+        ) : (
+          <Archive page={page} onRecap={onRecap} />
+        )}
       </div>
     </div>
   )

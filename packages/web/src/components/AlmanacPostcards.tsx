@@ -2,6 +2,7 @@ import { useRef, useState, type KeyboardEvent, type TouchEvent } from 'react'
 import type { FlowerSpec } from '../garden'
 import type { AlmanacGarden } from '../lib/almanac'
 import { postcardSeason, postcardSwipe } from '../lib/almanacPostcards'
+import { gardenMemoryLabel, isAnniversary } from '../lib/gardenMemories'
 import { useAlmanacGarden } from '../lib/useAlmanacGarden'
 import FlowerSVG, { FlowerHead } from './FlowerSVG'
 import PostcardLake from './PostcardLake'
@@ -33,7 +34,15 @@ function Stamp({ flower, date }: { flower: FlowerSpec; date: string }) {
   )
 }
 
-function Postcard({ garden, onKeyDown }: { garden: AlmanacGarden; onKeyDown: (e: KeyboardEvent) => void }) {
+function Postcard({
+  garden,
+  today,
+  onKeyDown,
+}: {
+  garden: AlmanacGarden
+  today: Date
+  onKeyDown: (e: KeyboardEvent) => void
+}) {
   const { flowers, message, status, retry } = useAlmanacGarden(garden)
   const date = postcardDate.format(garden.date)
   const season = postcardSeason(garden.date)
@@ -43,6 +52,9 @@ function Postcard({ garden, onKeyDown }: { garden: AlmanacGarden; onKeyDown: (e:
     <article className={styles.card} data-season={season}>
       <div className={styles.art} key={garden.id}>
         <PostcardLake season={season} />
+        {isAnniversary(garden.date, today) && (
+          <span className={styles.anniversary}>{gardenMemoryLabel(garden.date.toISOString(), today)}</span>
+        )}
         {stamp && (
           <>
             <div className={styles.plot} aria-hidden="true">
@@ -94,7 +106,7 @@ function Postcard({ garden, onKeyDown }: { garden: AlmanacGarden; onKeyDown: (e:
   )
 }
 
-export default function AlmanacPostcards({ gardens }: { gardens: AlmanacGarden[] }) {
+export default function AlmanacPostcards({ gardens, today }: { gardens: AlmanacGarden[]; today: Date }) {
   const [selected, setSelected] = useState<string | null>(null)
   const start = useRef<{ x: number; y: number } | null>(null)
   const count = gardens.length
@@ -139,7 +151,7 @@ export default function AlmanacPostcards({ gardens }: { gardens: AlmanacGarden[]
         start.current = null
       }}
     >
-      <Postcard garden={garden} onKeyDown={onKeyDown} />
+      <Postcard today={today} garden={garden} onKeyDown={onKeyDown} />
       {count > 1 && (
         <div className={styles.pager}>
           <button

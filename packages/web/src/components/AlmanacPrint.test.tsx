@@ -30,3 +30,11 @@ it.each(skies.map((s, i) => [i, s.name] as const))(
     }
   },
 )
+it('changes the botanical artwork with the month, even when counts are hidden', () => {
+  const print = (month: string) =>
+    renderToStaticMarkup(<AlmanacPrint data={{ ...data, month }} theme={0} show={false} />).replaceAll(
+      month,
+      '',
+    )
+  expect(print('January')).not.toBe(print('September'))
+})

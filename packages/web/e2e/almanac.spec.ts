@@ -79,6 +79,20 @@ async function library(page: Page) {
   return { reads, writes, go: (name: string) => nav.getByRole('button', { name, exact: true }).click() }
 }
 
+test('a pinned search cannot hide the received collection when switching tabs', async ({ page }) => {
+  const { reads, writes } = await library(page)
+  await page.goto('/mine')
+  await page.getByRole('button', { name: 'Pin garden for Rena', exact: true }).click()
+  await page.getByRole('button', { name: 'pinned (1)', exact: true }).click()
+  await page.getByRole('searchbox').fill('Rena')
+  await expect(page.getByRole('listitem')).toHaveCount(1)
+  await page.getByRole('tab', { name: /received/ }).click()
+  await expect(page.getByRole('link', { name: /^from Ravi.*kept/ })).toHaveAttribute('href', '/g/' + kept.id)
+  await expect(page).not.toHaveURL(/[?&](pinned|q)=/)
+  expect(reads.size).toBe(0)
+  expect(writes).toEqual([])
+})
+
 test('the calendar opens one letter at a time, including gardens kept on a later date', async ({ page }) => {
   const { reads, writes, go } = await library(page)
   await page.setViewportSize({ width: 320, height: 740 })
@@ -188,6 +202,9 @@ test('responses filter the real gardens and the recap exports an anonymous PNG w
   await go('Recap')
   const print = page.locator('svg[aria-label^="Illustrated garden recap"]')
   const toggle = page.getByRole('switch', { name: 'Show counts on the card' })
+  await expect(toggle).toHaveAttribute('aria-checked', 'false')
+  await expect(print).not.toContainText(/waterings|feelings/i)
+  await toggle.click()
   await expect(toggle).toHaveAttribute('aria-checked', 'true')
   const title = 'Illustrated garden recap for November 2026'
   await expect(print).toHaveAccessibleName(title + ', 2 gardens, 4 waterings, 3 feelings')
@@ -217,4 +234,53 @@ test('responses filter the real gardens and the recap exports an anonymous PNG w
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([960, 1200])
   expect(reads.size).toBe(0)
   expect(writes).toEqual([])
+})
+
+test('the flower journal can be opened and edited from the library without reading gardens', async ({
+  page,
+}) => {
+  const { reads, writes, go } = await library(page)
+  await page.setViewportSize({ width: 320, height: 740 })
+  await page.addInitScript(
+    (entry) => localStorage.setItem('bloomnote.flower-journal.v1', JSON.stringify([entry])),
+    {
+      id: kept.id + ':0',
+      gardenId: kept.id,
+      flowerName: 'Cosmos',
+      flowerIndex: 0,
+      colors,
+      savedAt: november(23),
+      meaning: 'For an old friend.',
+      memory: 'Ravi in the rain.',
+    },
+  )
+  await page.goto('/mine')
+  await page.getByRole('link', { name: 'Flower journal' }).click()
+  const journal = page.getByRole('region', { name: 'my flower journal' })
+  await expect(journal).toContainText('Ravi in the rain.')
+  await expect(journal.locator('time')).toHaveAttribute('datetime', november(23))
+  await journal.getByRole('button', { name: 'Manage Cosmos' }).click()
+  await journal.getByRole('textbox').fill('Our first walk by the lake.')
+  await journal.getByRole('button', { name: 'save', exact: true }).click()
+  await go('Stars')
+  await go('Journal')
+  await expect(journal).toContainText('Our first walk by the lake.')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  await journal.getByRole('button', { name: 'Manage Cosmos' }).click()
+  await journal.getByRole('button', { name: 'Remove Cosmos from flower journal' }).click()
+  await expect(journal).toContainText('Keep in my flower journal')
+  expect(reads.size).toBe(0)
+  expect(writes).toEqual([])
+})
+
+test('postcards mark the anniversary of the day a garden was kept', async ({ page }) => {
+  const { reads } = await library(page)
+  await page.clock.setFixedTime(new Date(2028, 10, 23, 12))
+  await page.goto('/mine?almanac=postcards')
+  const deck = page.getByRole('region', { name: 'Seasonal postcards' })
+  await expect(deck).toContainText('on this day, 2 years ago')
+  await expect(deck.getByRole('heading')).toContainText('From Ravi')
+  await deck.getByRole('button', { name: 'Next postcard' }).click()
+  await expect(deck).not.toContainText('on this day,')
+  expect([...reads]).toContain(kept.id)
 })

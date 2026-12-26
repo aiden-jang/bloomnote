@@ -4,6 +4,8 @@ import type { AlmanacGarden } from '../lib/almanac'
 import { calendarMonth } from '../lib/almanacCalendar'
 import { meadowTime } from '../lib/meadow'
 import { useAlmanacGarden } from '../lib/useAlmanacGarden'
+import { postcardSeason } from '../lib/almanacPostcards'
+import { chapterFlowers } from './almanacFlowers'
 import ClayHead from './ClayHead'
 import FlowerSVG from './FlowerSVG'
 import { Landscape } from './Landscape'
@@ -130,7 +132,7 @@ function GardenLeaf({
         <div className={styles.caption}>
           <span className={styles.small}>{caption.format(garden.date)}</span>
           <h3>
-            {garden.received ? 'From' : 'For'} {garden.name}
+            {garden.received ? 'From' : 'For'} <bdi>{garden.name}</bdi>
           </h3>
           {status === 'error' ? (
             <button type="button" className={styles.retry} onClick={retry}>
@@ -155,13 +157,46 @@ export default function AlmanacCalendar({ gardens }: { gardens: AlmanacGarden[] 
   const garden = gardens.find((g) => g.id === active) ?? gardens[0]
   if (!garden) return null
   const date = garden.date
+  const month = date.toLocaleDateString('en-US', { month: 'long' })
+  const season = postcardSeason(date)
+  const flowers = chapterFlowers(month)
   const { days, cells, previous, next, sent, received } = calendarMonth(gardens, date)
   return (
     <section className={styles.book} aria-label="Bloom calendar">
-      <div className={styles.paper}>
+      <div className={styles.paper} data-season={season}>
+        <div className={styles.chapter} key={month}>
+          <svg viewBox="0 0 124 56" aria-hidden>
+            <path
+              d="M64 41Q36 43 7 18M63 41Q92 43 117 15"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            />
+            {[-1, 1].map((side) => (
+              <g key={side} transform={`translate(62 41) scale(${side} 1)`} fill="currentColor">
+                <path
+                  d="M17-1Q44 13 51 0Q30-8 17-1M33-8Q57-9 61-19Q43-23 33-8M44-14Q29-24 36-36Q50-28 44-14M50-17Q49-34 60-35Q63-26 50-17"
+                  opacity=".86"
+                />
+                <circle cx="26" cy="-31" r="4" fill="#efb457" />
+                <circle cx="20" cy="4" r="3" fill="#d58a72" />
+              </g>
+            ))}
+            {[
+              [35, 27, 0.4, -25],
+              [90, 29, 0.44, 20],
+              [62, 22, 0.6, 10],
+            ].map(([x, y, scale, rotation], i) => (
+              <g key={i} transform={`translate(${x} ${y}) rotate(${rotation}) scale(${scale})`}>
+                <ClayHead flower={flowers[(i + 1) % 3]!} />
+              </g>
+            ))}
+          </svg>
+          <span>{season}</span>
+        </div>
         <div className={styles.top}>
           <h2 aria-live="polite">
-            {date.toLocaleDateString('en-US', { month: 'long' })} <span>{date.getFullYear()}</span>
+            {month} <span>{date.getFullYear()}</span>
           </h2>
           <div className={styles.nav}>
             <Arrow back unit="month with gardens" target={previous} select={select} />

@@ -49,6 +49,10 @@ function LibraryTools({
     <div className={styles.libraryTools}>
       <label className={styles.search}>
         <span className={styles.srOnly}>Find a garden</span>
+        <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
+          <circle cx="8" cy="8" r="6" />
+          <path d="m13 13 5 5" />
+        </svg>
         <input
           type="search"
           value={query}
@@ -78,7 +82,20 @@ function LibraryTools({
           aria-pressed={pinnedOnly}
           onClick={() => setPinnedOnly((value) => !value)}
         >
-          ★ pinned ({visiblePinned})
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 30 32"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            aria-hidden
+          >
+            <path d="M6 26l7-8m-5-5 9 9M9 14c5 0 7-4 9-6l-1-2 2-2 8 8-2 2-2-1c-2 2-6 4-6 9Z" />
+          </svg>
+          pinned ({visiblePinned})
         </button>
       )}
     </div>
@@ -116,6 +133,7 @@ function AccountGardens() {
     history.replaceState(history.state, '', url)
     // A search for a recipient must not make the other collection look empty on arrival.
     setQuery('')
+    setPinnedOnly(false)
   }
 
   return (
@@ -139,15 +157,16 @@ function AccountGardens() {
           </button>
         </div>
       )}
-      <LibraryTabs tab={tab} sent={sent.length} received={received.length} onChange={switchTab} />
-      <section role="tabpanel" id="garden-collection" aria-labelledby={`garden-tab-${tab}`}>
-        {list.length > 1 && (
+      <div className={styles.filters}>
+        <LibraryTabs tab={tab} sent={sent.length} received={received.length} onChange={switchTab} />
+        {(list.length > 1 || query || pinnedOnly) && (
           <LibraryTools
             library={library as GardenLibrary<CardData>}
             searchPlaceholder={tab === 'received' ? 'find someone’s garden' : 'find a garden'}
           />
         )}
-
+      </div>
+      <section role="tabpanel" id="garden-collection" aria-labelledby={`garden-tab-${tab}`}>
         {busy ? (
           <p className={styles.status} role="status">
             loading…
@@ -259,7 +278,7 @@ function LocalGardens() {
         </div>
       ) : (
         <>
-          {records.length > 1 && (
+          {(records.length > 1 || query || pinnedOnly) && (
             <LibraryTools library={library as GardenLibrary<CardData>} searchPlaceholder="find a garden" />
           )}
           {filtered.length === 0 ? (

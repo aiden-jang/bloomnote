@@ -99,20 +99,24 @@ to writing and signed-in visitors keep a direct link to their gardens.
 Controls wrap on narrow screens and long account names stay bounded. Shared wordmarks return
 home. The crash page uses a static wordmark because the failed tree includes the account provider.
 
-The garden library uses three columns on wide screens and one on phones. Ivory paper cards place
-static, color-based full-plant silhouettes above recipient names and quiet action rows. These
-previews use the list's color summaries without fetching complete gardens. Search and sorting
-precede the list. Recaps, backup and restore follow the gardens in reading and keyboard order.
+The garden library uses three columns on wide screens, two on tablets and one on phones.
+Taped paper cards show a bouquet tied with ribbon, a date stamp and a pushpin. Received gardens
+use lilac paper and the date they were kept. Scheduled gifts carry a sealed envelope and their
+opening date. These arrangements use the list's color summaries without fetching complete
+gardens. Each card keeps sharing in reach and groups image saving and removal under More actions.
+Search and sorting precede the list. Recaps, backup and restore follow the gardens in reading and keyboard order.
 Empty sent, received and device-only libraries share the potted seedling. Each has its own
 copy and actions. Empty libraries do not mount a garden scene.
 
-The Garden almanac opens from the library. Its calendar groups gardens by local send or
-receipt date. Seasonal postcards lead with anniversaries. Both views load the full note
-only for the selected garden and skip gifts that are still sealed. Constellations connect
-recurring subjects in the journal on this device. Responses group sent gardens by gesture.
-Each illustrated recap shows the gardens sent in one month and the responses received so
-far. Its export includes the month, artwork and optional totals. Names, notes and garden
-links stay private.
+The Garden almanac and flower journal open directly from the library. The journal shares
+its dated pressed flowers, shelves, voice memories and tally preference with the journal in
+an open garden. The journal and its constellation map read only this device's memories.
+The botanical calendar groups gardens by local send or receipt date. Seasonal postcards
+lead with anniversaries, marked with a ribbon. Both views load the full note only for the
+selected garden and skip gifts that are still sealed. Responses group sent gardens by gesture.
+Each calendar month and its downloadable recap share a flower palette. A print includes
+the month, year and artwork. Totals for gardens sent and responses received so far are opt-in.
+Names, notes, garden links and journal entries stay off the print.
 
 Gift wrap opens from the share screen or the sent collection. The message preview pairs
 a short caption with the wrapped link. A story shows the flowers against a choice of skies,

@@ -47,11 +47,16 @@ test('a large library keeps every response and search result without mounting ev
   await expect(gardensLink).toHaveCount(1)
   await expect(gardensLink).toHaveAttribute('href', '/mine')
   await page.evaluate(() => document.fonts.ready)
-  const columns = await cards.evaluateAll((items) => {
-    const tops = items.map((card) => card.getBoundingClientRect().top)
-    return tops.filter((top) => top === tops[0]).length
-  })
-  expect(columns).toBe(page.viewportSize()!.width > 800 ? 3 : 1)
+  const columns = () =>
+    cards.evaluateAll((items) => {
+      const tops = items.map((card) => card.getBoundingClientRect().top)
+      return tops.filter((top) => top === tops[0]).length
+    })
+  const viewport = page.viewportSize()!
+  expect(await columns()).toBe(viewport.width > 1050 ? 3 : viewport.width > 660 ? 2 : 1)
+  await page.setViewportSize({ ...viewport, width: 820 })
+  expect(await columns()).toBe(2)
+  await page.setViewportSize(viewport)
   const last = (await cards.last().boundingBox())!
   expect((await impact.boundingBox())!.y).toBeGreaterThan(last.y + last.height)
   const backup = page.getByText('backup & restore', { exact: true })

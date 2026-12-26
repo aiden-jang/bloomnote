@@ -84,7 +84,7 @@ export default function AlmanacRecap({
   const months = useMemo(() => recapMonths(gardens), [gardens])
   const [selected, select] = useState('')
   const [theme, setTheme] = useState(0)
-  const [show, toggle] = useState(true)
+  const [show, toggle] = useState(false)
   const [preview, setPreview] = useState<PrintProps | null>(null)
   const month = months.find((x) => x.key === selected) ?? months[0]
   if (!month) return null
@@ -120,7 +120,10 @@ export default function AlmanacRecap({
           Your month <br />
           in bloom.
         </h2>
-        <p>A little print of the gardens you sent in {data.month} and what came back.</p>
+        <p>
+          A keepsake for the gardens you sent in {data.month}. You can include how many you sent and the
+          responses so far.
+        </p>
         <div className={styles.swatchrow} role="group" aria-label="Choose a sky">
           {skies.map((v, i) => (
             <button type="button" key={v.name} aria-pressed={theme === i} onClick={() => setTheme(i)}>

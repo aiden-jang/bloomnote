@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import ClayHead from './ClayHead'
-import { printedFlowers } from './almanacFlowers'
+import { chapterFlowers, printedFlowers } from './almanacFlowers'
 import type { recapData } from '../lib/almanac'
 export const skies = [
   {
@@ -65,6 +65,7 @@ export default function AlmanacPrint({ theme, show, data }: PrintProps) {
     [data.waterings, 'watering'],
     [data.feelings, 'feeling'],
   ] as const
+  const flowers = chapterFlowers(data.month)
   const heading = 'Illustrated garden recap for ' + data.month + ' ' + data.year
   const alt = show
     ? heading + ', ' + counts.map(([n, label]) => n + ' ' + label + (n === 1 ? '' : 's')).join(', ')
@@ -157,7 +158,20 @@ export default function AlmanacPrint({ theme, show, data }: PrintProps) {
             </g>
           ))}
       </g>
-      <g fill={ink}>{!show && <path d={star} transform="translate(240 216) scale(1.5)" />}</g>
+      {!show && (
+        <g transform="translate(240 218)">
+          {[-1, 1].map((side) => (
+            <g key={side} transform={`scale(${side} 1)`} fill={gold}>
+              <path d="M15 0Q49 12 97-15" stroke={gold} fill="none" strokeWidth="1.8" />
+              <path d="M32 4Q50 5 58 18Q42 20 32 4M49 3Q50-12 65-16Q63-4 49 3M62-1Q81-1 86 8Q72 12 62-1M74-5Q77-21 91-24Q86-9 74-5" />
+              <path d={star} transform="translate(108 -17) scale(.7)" />
+            </g>
+          ))}
+          <g transform="scale(.79)">
+            <ClayHead flower={flowers[0]} />
+          </g>
+        </g>
+      )}
       <circle cx="240" cy="337" r="130" fill={'url(#' + id + 'aLight)'} />
       {theme === 0 ? (
         <path
@@ -222,7 +236,7 @@ export default function AlmanacPrint({ theme, show, data }: PrintProps) {
               'translate(' + x + ' ' + y + ') scale(' + s + ') rotate(' + (((i * 75) % 61) - 30) + ')'
             }
           >
-            <ClayHead flower={printedFlowers[k]!} />
+            <ClayHead flower={i % 2 === 0 ? flowers[i % flowers.length]! : printedFlowers[k]!} />
           </g>
         ))}
       </g>

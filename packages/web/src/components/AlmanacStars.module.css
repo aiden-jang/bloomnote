@@ -2,22 +2,37 @@
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(331px, 1fr);
   background: var(--letter-paper);
-  border-radius: 24px;
+  border-radius: 15px;
   overflow: hidden;
   color: var(--green-deep);
   box-shadow:
-    0 0 0 1px #1d442017,
-    0 12px 26px -10px #224d381a;
+    0 0 0 1px #ac926c,
+    0 3px 0 1px #eee1bd,
+    0 5px 0 1px #cdbf97,
+    0 7px 0 1px #fff4dc,
+    0 5px 0 6px #193854,
+    0 22px 36px -15px #25496c66;
 }
 .map {
   position: relative;
   isolation: isolate;
-  min-height: 466px;
+  min-height: 490px;
   overflow: hidden;
   color: #fff7dd;
   background:
     radial-gradient(ellipse at 87% 0%, #344770 0%, transparent 52%),
     linear-gradient(165deg, #0c2131 4%, #152e48 41%, #276578 72%, #a7b6b3 98%);
+}
+.map::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 9px;
+  border: 1px solid #f8d69b78;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 3px #10294236,
+    inset 0 0 0 4px #f8d69b33;
 }
 .sky,
 .sprigs,
@@ -142,6 +157,11 @@
   font-size: 20px;
 }
 .paper {
+  position: relative;
+  background:
+    linear-gradient(90deg, #96753929, transparent 7%),
+    radial-gradient(ellipse at 40% 50%, var(--letter-paper), #fbf3de);
+  border-left: 1px solid #bcaa79;
   min-width: 0;
   overflow-wrap: anywhere;
   padding: 30px clamp(23px, 2.65vw, 37px);
@@ -150,11 +170,22 @@
   justify-content: space-between;
   gap: 18px;
 }
+.paper::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 8%;
+  width: 22px;
+  height: 42px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  background: linear-gradient(90deg, #9f5165, #da8191 10%, #bc5e74 92%, #893f57);
+}
 .head {
   display: flex;
   flex-direction: column-reverse;
   gap: 8px;
   padding-bottom: 18px;
+  padding-right: 30px;
 }
 .head h3 {
   min-width: 0;
@@ -275,7 +306,8 @@
 @media (max-width: 740px) {
   .chart {
     grid-template-columns: 100%;
-    border-radius: 18px;
+    border-radius: 11px;
+    margin-inline: 4px;
   }
   .map {
     min-height: clamp(262px, 74vw, 320px);
@@ -291,6 +323,10 @@
     right: 5%;
     top: 6%;
     width: 13%;
+  }
+  .title {
+    left: 7%;
+    top: 8%;
   }
   .title h2 {
     font-size: clamp(23px, 6.8vw, 29px);
@@ -315,10 +351,18 @@
     font-size: 16px;
   }
   .paper {
-    padding: 17px 19px 15px;
+    border-left: none;
+    background: linear-gradient(#96753929, transparent 16px), var(--letter-paper);
+    padding: 20px 19px 15px;
     gap: 8px;
   }
+  .paper::before {
+    height: 32px;
+    width: 17px;
+    right: 16px;
+  }
   .head {
+    padding-right: 22px;
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: space-between;

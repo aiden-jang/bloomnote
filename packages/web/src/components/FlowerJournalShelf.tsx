@@ -14,12 +14,14 @@ import { isQuiet, QUIET_MODE_EVENT, toggleQuiet } from '../lib/quietMode'
 import { VoiceRecording, VoiceRing } from './VoiceRing'
 import { canRecord } from '../lib/voiceMemory'
 import { useJournalVoice } from '../lib/useJournalVoice'
+import StationeryArt from './StationeryArt'
+import { formatGardenDate } from '../lib/formatDate'
 import FlowerSVG from './FlowerSVG'
 import { journalBloom } from '../lib/journalBloom'
 
 const JOURNAL_PREVIEW = 8
 
-export default function FlowerJournalShelf({ currentGardenId }: { currentGardenId: string }) {
+export default function FlowerJournalShelf({ currentGardenId }: { currentGardenId?: string }) {
   const [entries, setEntries] = useState<FlowerJournalEntry[]>(() => loadFlowerJournal())
   const [showAll, setShowAll] = useState(false)
   const [quiet, setQuietState] = useState(isQuiet)
@@ -48,7 +50,21 @@ export default function FlowerJournalShelf({ currentGardenId }: { currentGardenI
     }
   }, [])
 
-  if (entries.length === 0) return null
+  if (entries.length === 0)
+    return currentGardenId ? null : (
+      <section className={styles.empty} aria-label="my flower journal">
+        <StationeryArt kind="seedling" />
+        <h2>My flower journal</h2>
+        <p>
+          Open a garden, choose a flower and select <strong>Keep in my flower journal</strong> to press it
+          here.
+        </p>
+        <p>Kept only on this device</p>
+        <a className={styles.emptyLink} href="/mine">
+          Your gardens
+        </a>
+      </section>
+    )
 
   // Describes subjects, never cadence, which is why quiet mode leaves it alone. See gardenRecap.ts.
   const recapLine = gardenRecap(entries).line
@@ -78,7 +94,12 @@ export default function FlowerJournalShelf({ currentGardenId }: { currentGardenI
   }
 
   return (
-    <section ref={voice.root} className={styles.shelf} aria-label="my flower journal">
+    <section
+      ref={voice.root}
+      className={styles.shelf}
+      data-album={!currentGardenId || undefined}
+      aria-label="my flower journal"
+    >
       <div className={styles.heading}>
         <h2 id="flower-journal-heading">My flower journal</h2>
         {!quiet && (
@@ -122,6 +143,7 @@ export default function FlowerJournalShelf({ currentGardenId }: { currentGardenI
       <ul className={styles.entries}>
         {visible.map((entry) => {
           const flower = journalBloom(entry)
+          const saved = formatGardenDate(entry.savedAt)
           const open = draft?.id === entry.id
           const shelves = open && draft.shelves ? draft : entry
           const meaning = meaningOf(entry)
@@ -133,12 +155,14 @@ export default function FlowerJournalShelf({ currentGardenId }: { currentGardenI
                 aria-hidden
                 style={{ '--journal-tint': flower.petalColors[0] } as CSSProperties}
               >
-                <FlowerSVG flower={flower} index={entry.flowerIndex} bloomed staticRender />
+                <span>
+                  <FlowerSVG flower={flower} index={entry.flowerIndex} bloomed staticRender />
+                </span>
               </div>
               <div className={styles.copy}>
                 <div className={styles.title}>
                   <a
-                    href={'/g/' + entry.gardenId}
+                    href={'/g/' + encodeURIComponent(entry.gardenId)}
                     aria-current={entry.gardenId === currentGardenId ? 'page' : undefined}
                   >
                     {entry.flowerName}
@@ -158,6 +182,7 @@ export default function FlowerJournalShelf({ currentGardenId }: { currentGardenI
                   </button>
                 </div>
                 <p className={styles.from}>{entry.from ? 'From ' + entry.from : 'From a bloomnote'}</p>
+                {saved && <time dateTime={entry.savedAt}>{saved}</time>}
                 {entry.memory && <p className={styles.memory}>“{entry.memory}”</p>}
                 <button
                   type="button"

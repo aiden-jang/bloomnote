@@ -12,7 +12,7 @@ function memoryDate(garden: DatedGardenMemory): Date {
   return new Date(garden.receivedAt ?? garden.createdAt)
 }
 
-function isAnniversary(date: Date, now: Date): boolean {
+export function isAnniversary(date: Date, now: Date): boolean {
   return (
     date.getFullYear() < now.getFullYear() &&
     date.getMonth() === now.getMonth() &&
