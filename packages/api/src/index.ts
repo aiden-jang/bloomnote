@@ -4,7 +4,7 @@ import { giftPreviewPath } from '../../../shared/linkPreview.js'
 import { bodyLimit } from 'hono/body-limit'
 import { handleAnalytics } from '../../../analytics/worker.js'
 import { Hono, type Context } from 'hono'
-import { resolveSession, type AuthUser } from '@aidenjang/auth-client'
+import { callerOf, expectedAccount, identity, refuse, senderOf, sessionAction } from './session.js'
 import { harden } from './harden.js'
 import type { Env } from './env.js'
 import {
@@ -46,20 +46,6 @@ const limited = async (c: Context<{ Bindings: Env }>, bucket: string, perMinute:
       })
 }
 
-type Caller = { state: 'signed-in'; user: AuthUser } | { state: 'signed-out' } | { state: 'unavailable' }
-
-const callerOf = async (c: Context<{ Bindings: Env }>): Promise<Caller> => {
-  const session = await resolveSession(c.req.raw, c.env.AUTH_URL)
-  return session.state === 'signed-in' ? { state: 'signed-in', user: session.user } : { state: session.state }
-}
-
-/* 503 for an unreachable auth service, not 401: answering 401 tells a signed-in caller they are
-   signed out, and the clients act on that by clearing what they hold. */
-const refuse = (c: Context<{ Bindings: Env }>, caller: Exclude<Caller, { state: 'signed-in' }>): Response =>
-  caller.state === 'unavailable'
-    ? c.json({ error: 'AUTH_UNAVAILABLE' }, 503, { 'retry-after': '30' })
-    : c.json({ error: 'UNAUTHENTICATED' }, 401)
-
 const app = new Hono<{ Bindings: Env }>()
 
 function ogImageUrl(reqUrl: URL, path: string): string {
@@ -87,7 +73,7 @@ const HASHED = /^\/assets\//
 app.use('*', async (c, next) => {
   await next()
   // Gift URLs are access tokens; keep gardens, their images, and account views out of search.
-  if (/^\/(?:api|g|r|og|mine)(?:\/|$)/.test(c.req.path)) {
+  if (/^\/(?:api|auth|g|r|og|mine)(?:\/|$)/.test(c.req.path)) {
     c.header('X-Robots-Tag', 'noindex, nofollow')
   }
   if (HASHED.test(c.req.path)) {
@@ -104,12 +90,10 @@ app.all('/api/analytics', (c) => handleAnalytics(c.req.raw, c.env))
 
 app.get('/health', (c) => c.json({ status: 'ok', service: 'bloomnote' }))
 
-app.get('/api/me', async (c) => {
-  const session = await resolveSession(c.req.raw, c.env.AUTH_URL)
-  if (session.state === 'unavailable') return refuse(c, session)
-  const user = session.state === 'signed-in' ? session.user : null
-  return c.json({ user: user ? { id: user.id, email: user.email, displayName: user.displayName } : null })
-})
+app.get('/api/me', identity)
+app.post('/auth/start', sessionAction('start'))
+app.get('/auth/callback', sessionAction('callback'))
+app.post('/auth/logout', sessionAction('logout'))
 
 // Immutable once created, so it is aggressively cacheable.
 app.get('/api/garden', async (c) => {
@@ -125,10 +109,8 @@ app.post('/api/garden', async (c) => {
   const stop = await limited(c, 'create', LIMITS.create)
   if (stop) return stop
   const body = await c.req.json().catch(() => null)
-  // Also anonymous when auth is unreachable, rather than refusing to send the garden. The sender
-  // keeps an on-device record and /api/mine/claim adopts it on their next visit.
-  const session = await resolveSession(c.req.raw, c.env.AUTH_URL)
-  const result = await createGarden(c.env, body, session.state === 'signed-in' ? session.user.id : undefined)
+  // When identity changes mid-send, keep the gift on the device for explicit later adoption.
+  const result = await createGarden(c.env, body, await senderOf(c))
   if (!result.ok) return c.json({ error: result.message }, result.status)
   return c.json({ id: result.id })
 })
@@ -199,6 +181,7 @@ app.post('/api/garden/:id/receive', async (c) => {
   const caller = await callerOf(c)
   if (caller.state !== 'signed-in') return refuse(c, caller)
   const user = caller.user
+  if (!expectedAccount(c, user.id)) return c.json({ error: 'ACCOUNT_CHANGED' }, 409)
   const saved = await recordReceived(c.env, user.id, c.req.param('id'))
   return c.json({ saved })
 })
@@ -209,6 +192,7 @@ app.delete('/api/garden/:id', async (c) => {
   const caller = await callerOf(c)
   if (caller.state !== 'signed-in') return refuse(c, caller)
   const user = caller.user
+  if (!expectedAccount(c, user.id)) return c.json({ error: 'ACCOUNT_CHANGED' }, 409)
   await removeFromAccount(c.env, user.id, c.req.param('id'))
   return c.json({ ok: true })
 })
@@ -242,6 +226,7 @@ app.get('/api/mine', async (c) => {
   const caller = await callerOf(c)
   if (caller.state !== 'signed-in') return refuse(c, caller)
   const user = caller.user
+  if (!expectedAccount(c, user.id)) return c.json({ error: 'ACCOUNT_CHANGED' }, 409)
   return c.json(await listMine(c.env, user.id))
 })
 
@@ -251,6 +236,7 @@ app.post('/api/mine/claim', async (c) => {
   const caller = await callerOf(c)
   if (caller.state !== 'signed-in') return refuse(c, caller)
   const user = caller.user
+  if (!expectedAccount(c, user.id)) return c.json({ error: 'ACCOUNT_CHANGED' }, 409)
   const body = (await c.req.json().catch(() => ({}))) as { ids?: unknown }
   const ids = Array.isArray(body.ids) ? body.ids.filter((x): x is string => typeof x === 'string') : []
   return c.json({ claimed: await claimGardens(c.env, user.id, ids) })

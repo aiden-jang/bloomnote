@@ -50,11 +50,23 @@ putting IDs in logs or analytics. Private routes request no indexing. The Worker
 Writing, opening, watering and sending feelings work anonymously. Response totals are capped
 and device preferences remember local choices. They cannot establish unique visitors.
 
-The optional Accounts service resolves sessions through the Worker. `/api/me` returns a null
-user when signed out. Protected routes return 401 for an absent session and 503 with a retry
-delay during an outage. `AuthContext` preserves the current identity on failure. If account
-access fails during creation, the device retains the anonymous record for `/api/mine/claim`
-after sign-in. Only discard local records after a successful claim.
+The Worker selects one sign-in protocol from the explicit `APP_SESSIONS` flag. In legacy mode it
+uses the domain cookie for identity lookup with an app and SDK version label. Isolated mode reads
+only the host-only `__Host-bloomnote-session` and checks it live through the private Accounts
+binding. A missing flag, invalid configuration or outage blocks account access. A revoked session
+stays signed out. The browser checks `/api/me` to decide which sign-in controls to show.
+
+In isolated mode the person chooses sign-in, the SDK keeps the full return path on Bloomnote
+and the browser takes only a short-lived handle to Accounts. On return the Worker checks state,
+exchanges a single-use code over the private binding and redirects to the local page. The service
+worker bypasses all auth paths. Local logout revokes only this app. Accounts asks for confirmation
+before signing out all linked apps in this browser.
+
+Protected routes return 401 for an absent session, 503 on outages and 409 if the live account
+differs from the expected `X-Bloomnote-Account`. Sending still works when the account cannot
+be confirmed. Bloomnote keeps the link on the device, then offers individual saves to the named
+account via `/api/mine/claim`. A confirmed listing under that account clears the device copy.
+Loading a library alone never adopts anonymous entries.
 
 KV indexes under `sent:` and `recv:` keep summaries in their values and, when they fit, in
 list metadata. Older entries use bounded fallback reads. Removing a library entry deletes

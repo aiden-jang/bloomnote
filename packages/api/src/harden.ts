@@ -44,8 +44,7 @@ export function applySecurityHeaders(headers: Headers, opts: SecurityHeaderOptio
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 
-/** Defense in depth. The primary CSRF defense is the platform_session cookie's SameSite=Lax,
-    so this is the second lock, not the only one. */
+/** Sibling apps are same-site. Compare browser write origins before resolving identity. */
 export function enforceSameOrigin(request: Request): Response | null {
   if (SAFE_METHODS.has(request.method)) return null
   const origin = request.headers.get('Origin')
@@ -56,8 +55,10 @@ export function enforceSameOrigin(request: Request): Response | null {
   } catch {
     return forbidden()
   }
-  if (originUrl.hostname === 'localhost' || originUrl.hostname === '127.0.0.1') return null
-  if (originUrl.host !== new URL(request.url).host) return forbidden()
+  const target = new URL(request.url)
+  const local = (host: string) => host === 'localhost' || host === '127.0.0.1'
+  if (local(target.hostname) && local(originUrl.hostname)) return null
+  if (origin !== target.origin) return forbidden()
   return null
 }
 

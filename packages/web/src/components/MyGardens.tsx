@@ -11,6 +11,7 @@ import { useAccountGardens } from '../lib/useAccountGardens'
 import { useGardenLibrary, type GardenLibrary } from '../lib/useGardenLibrary'
 import { useGardenResponses } from '../lib/useGardenResponses'
 import styles from './MyGardens.module.css'
+import { DeviceImports } from './DeviceImports'
 import BackupRestore from './BackupRestore'
 import type { CardData, GardenSort, Tab } from '../lib/gardenList'
 
@@ -157,6 +158,7 @@ function AccountGardens() {
           </button>
         </div>
       )}
+      {!busy && !loadError && <DeviceImports onSaved={retryLoad} />}
       <div className={styles.filters}>
         <LibraryTabs tab={tab} sent={sent.length} received={received.length} onChange={switchTab} />
         {(list.length > 1 || query || pinnedOnly) && (

@@ -80,11 +80,15 @@ export function isShortId(value: string): boolean {
 }
 
 /** Null on any failure. The composer surfaces that: a share link that half-works is worse. */
-export async function createShortGarden(data: GardenData, signal?: AbortSignal): Promise<string | null> {
+export async function createShortGarden(
+  data: GardenData,
+  signal?: AbortSignal,
+  accountId?: string,
+): Promise<string | null> {
   try {
     const resp = await fetch('/api/garden', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(accountId && { 'X-Bloomnote-Account': accountId }) },
       body: JSON.stringify(data),
       signal: signal ?? null,
     })

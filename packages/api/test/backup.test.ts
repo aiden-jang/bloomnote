@@ -18,7 +18,7 @@ function session(id: string | null = 'owner', status = 200) {
   })
 }
 const headers = {
-  cookie: 'session=local-test',
+  cookie: 'platform_session=local-test',
   'X-Bloomnote-Account': 'owner',
   'content-type': 'application/json',
 }

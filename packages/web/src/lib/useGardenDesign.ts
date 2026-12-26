@@ -1,3 +1,4 @@
+import { useAuth } from '../auth/AuthContext'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { buildShareUrl, createShortGarden, type FlowerSpec, type GardenData } from '../garden'
 import { buildMineRecord, classifyError } from './composerHelpers'
@@ -51,6 +52,8 @@ export interface GardenDesign {
  * `phase` to know when to stop restoring, so it has to be built after this one.
  */
 export function useGardenDesign(remixSeed: GardenData | undefined): GardenDesign {
+  const { user, loading, sessionError } = useAuth()
+  const accountId = loading || sessionError ? undefined : user?.id
   const [phase, setPhase] = useState<Phase>('idle')
   const { statusText, say, think } = useStatusLine()
   const [errorText, setErrorText] = useState<string | null>(null)
@@ -58,6 +61,7 @@ export function useGardenDesign(remixSeed: GardenData | undefined): GardenDesign
   const [isRerolling, setIsRerolling] = useState(false)
   const [garden, setGarden] = useState<GardenDesignResult | null>(null)
   const [gardenId, setGardenId] = useState<string | null>(null)
+  const author = useRef<string | undefined>(undefined)
   // Keep flowers and the share link derived from the saved design.
   const flowers = garden?.flowers ?? []
   const shareUrl = gardenId === null ? null : buildShareUrl(gardenId)
@@ -143,12 +147,14 @@ export function useGardenDesign(remixSeed: GardenData | undefined): GardenDesign
         const shortId = await createShortGarden(
           data,
           AbortSignal.any([ctrl.signal, AbortSignal.timeout(SHORTEN_TIMEOUT_MS)]),
+          accountId,
         )
         ctrl.signal.throwIfAborted()
         if (!shortId) throw new Error('Couldn’t save the garden link. Your note is still here. Try again.')
 
         // Only once it is saved. Clearing on the way out would take the note with it when
         // generation fails, which is the one thing this screen must not do.
+        author.current = accountId
         recordSentGarden(buildMineRecord(shortId, data))
         onSaved()
 
@@ -203,7 +209,7 @@ export function useGardenDesign(remixSeed: GardenData | undefined): GardenDesign
         designingRef.current = false
       }
     },
-    [buildGardenData, remixSeed, say, think],
+    [accountId, buildGardenData, remixSeed, say, think],
   )
 
   const cancel = useCallback(() => {
@@ -239,6 +245,8 @@ export function useGardenDesign(remixSeed: GardenData | undefined): GardenDesign
         const shortId = await createShortGarden(
           data,
           AbortSignal.any([ctrl.signal, AbortSignal.timeout(SHORTEN_TIMEOUT_MS)]),
+          // A replacement made after switching accounts still needs a deliberate claim.
+          accountId === author.current ? accountId : undefined,
         )
         ctrl.signal.throwIfAborted()
         if (!shortId) throw new Error("couldn't save the new garden. try again?")
@@ -271,7 +279,7 @@ export function useGardenDesign(remixSeed: GardenData | undefined): GardenDesign
         setIsRerolling(false)
       }
     },
-    [buildGardenData, garden, gardenId, rerollAttempt, say],
+    [accountId, buildGardenData, garden, gardenId, rerollAttempt, say],
   )
 
   const startOver = useCallback((resetTheForm: () => void) => {

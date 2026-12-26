@@ -24,7 +24,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
 
   if (url.origin !== self.location.origin) return;
-  if (/^\/(?:api|og)(?:\/|$)/.test(url.pathname)) return;
+  if (/^\/(?:api|auth|og)(?:\/|$)/.test(url.pathname)) return;
   if (request.method !== 'GET') return;
 
   // Only the public homepage can replace the offline shell; gift HTML carries private metadata.

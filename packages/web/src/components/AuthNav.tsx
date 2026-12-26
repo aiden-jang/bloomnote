@@ -1,8 +1,19 @@
+import { SessionExit } from './SessionExit'
 import { useAuth } from '../auth/AuthContext'
 import styles from './AuthNav.module.css'
 
 export function AuthNav() {
-  const { user, loading, sessionError, retrySession, login, logout, accountUrl } = useAuth()
+  const {
+    user,
+    loading,
+    sessionError,
+    retrySession,
+    login,
+    loginError,
+    isolated,
+    globalLogoutUrl,
+    accountUrl,
+  } = useAuth()
 
   return (
     <div className={styles.links}>
@@ -10,15 +21,20 @@ export function AuthNav() {
         <a href="/">write a note</a>
         <a href="/mine">your gardens</a>
       </nav>
+      {loginError && <span role="alert">Couldn’t start sign-in. Try again.</span>}
       {!loading &&
         (user ? (
           <>
             <a className={styles.account} href={accountUrl} title={user.displayName}>
               <span>{user.displayName}</span>
             </a>
-            <button type="button" onClick={() => logout()}>
-              sign out
-            </button>
+            {isolated ? (
+              <SessionExit />
+            ) : (
+              <button type="button" onClick={() => window.location.assign(globalLogoutUrl)}>
+                sign out
+              </button>
+            )}
           </>
         ) : (
           <button type="button" onClick={() => (sessionError ? void retrySession() : login())}>

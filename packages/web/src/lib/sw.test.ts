@@ -110,6 +110,12 @@ describe('service worker', () => {
     const { handlers } = runWorker()
     expect(await respondTo(handlers, request('https://bloomnote.test/api/garden?id=kWzDsL'))).toBeUndefined()
     expect(await respondTo(handlers, request('https://bloomnote.test/api/me'))).toBeUndefined()
+    expect(
+      await respondTo(
+        handlers,
+        request('https://bloomnote.test/auth/callback?code=one-use', { mode: 'navigate' }),
+      ),
+    ).toBeUndefined()
   })
 
   it('leaves anything that is not a GET alone', async () => {

@@ -9,6 +9,7 @@ export default defineConfig({
     // Proxy /api to the Worker so the browser sees one origin in dev, the way production does
     // (a single Worker serving both the SPA and the API).
     proxy: {
+      '/auth/': { target: 'http://localhost:32200', changeOrigin: true },
       '/api': { target: 'http://localhost:32200', changeOrigin: true },
     },
   },

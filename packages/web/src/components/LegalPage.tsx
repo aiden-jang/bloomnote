@@ -7,7 +7,7 @@ interface Section {
   body: string
 }
 
-const UPDATED = 'November 10, 2026'
+const UPDATED = 'December 26, 2026'
 
 const PRIVACY: Section[] = [
   {
@@ -20,7 +20,7 @@ const PRIVACY: Section[] = [
   },
   {
     heading: 'accounts are optional',
-    body: 'bloomnote works fully signed out. Optional sign-in through Accounts uses a session cookie and adds a synced archive of sent and received gardens. Anonymous library entries, pinned gardens and flower memories stay on this device; working drafts use tab storage. Optional voice memories require microphone permission and stay in this browser’s local database, separate from the shared garden.',
+    body: 'bloomnote works fully signed out. Optional sign-in adds a synced archive of sent and received gardens. During the switch from a shared sign-in cookie, Bloomnote can use its own cookie and check your session with Accounts. Your garden links stay out of the sign-in request to Accounts. You can choose which device gardens to add to the account shown. Pinned gardens and flower memories stay on this device. Working drafts use tab storage. Optional voice memories require microphone permission and stay in this browser’s local database, separate from the shared garden.',
   },
   {
     heading: 'keeping and deleting',

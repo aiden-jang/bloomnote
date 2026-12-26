@@ -90,7 +90,7 @@ budgets; check the provider console's current project quotas before changing the
 - `POST /api/garden/:id/og` has no auth by design, but is write-once: a second image gets a 409,
   so a stranger cannot replace the picture on somebody's gift.
 - Creating a garden falls back to anonymous when auth is unreachable rather than refusing. That is
-  only safe because the sender keeps an on-device record and `/api/mine/claim` adopts it later.
+  only safe because the sender keeps an on-device record and can explicitly adopt it later through `/api/mine/claim`.
 
 ## Where logic goes
 

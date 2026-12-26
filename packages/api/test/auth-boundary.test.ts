@@ -21,7 +21,10 @@ function authReplies(status: number, body: unknown): void {
 afterEach(() => vi.unstubAllGlobals())
 
 const authed = (path: string, init: RequestInit = {}) =>
-  SELF.fetch(`https://x${path}`, { headers: { cookie: 'session=abc' }, ...init })
+  SELF.fetch(`https://x${path}`, {
+    headers: { cookie: 'platform_session=abc', 'X-Bloomnote-Account': 'u1' },
+    ...init,
+  })
 
 describe('the authenticated routes', () => {
   it('answers 401 when there is no session at all', async () => {

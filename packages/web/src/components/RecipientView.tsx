@@ -36,18 +36,22 @@ export default function RecipientView({ gardenData, gardenId, preview = false }:
   const { flowers, message, secret, from, to, bouquetNote, previous, createdAt, occasion, mood } = gardenData
   const grownOn = formatGardenDate(createdAt)
 
-  const { user } = useAuth()
+  const { user, loading } = useAuth()
+  const openedBy = useRef<{ gardenId: string; accountId: string | undefined } | null>(null)
   const [savedFor, setSavedFor] = useState<{ accountId: string; gardenId: string } | null>(null)
   useEffect(() => {
-    if (preview || !user || !gardenId) return
+    if (preview || loading || !gardenId) return
+    // Restoring this page under another identity must not file a private gift there.
+    if (openedBy.current?.gardenId !== gardenId) openedBy.current = { gardenId, accountId: user?.id }
+    if (!user || openedBy.current.accountId !== user.id) return
     let cancelled = false
-    void recordReceived(gardenId).then((saved) => {
+    void recordReceived(gardenId, user.id).then((saved) => {
       if (saved && !cancelled) setSavedFor({ accountId: user.id, gardenId })
     })
     return () => {
       cancelled = true
     }
-  }, [user, gardenId, preview])
+  }, [user, loading, gardenId, preview])
   const [phase, setPhase] = useState<Phase>('sealed')
   const [twoColumns, setTwoColumns] = useState(false)
   // Keep the focus order consistent with the page when the meanings move below the letter.

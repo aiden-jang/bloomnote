@@ -36,6 +36,25 @@ Open the writing desk, an existing garden link, and the library. Verify optional
 from the account service. Creating a real garden spends model quota; use an existing link for
 routine read-only smoke checks.
 
+## Session rollout
+
+The Bloomnote maintainer owns this release. The pre-migration revision is `1af6c5d`.
+Release the Worker and SPA together with auth-client 0.3.0 and the `ACCOUNTS` binding
+to `aidenjang-auth` entrypoint `BloomnoteSessions`. Keep query logging redaction enabled.
+The registered callback is `https://bloomnote.aidenjang.com/auth/callback`.
+
+1. Deploy with `APP_SESSIONS = "legacy"` and record the Actions commit and smoke result.
+2. After the Worth pilot and a binding check, change only the flag to `"isolated"` and
+   deploy through the same workflow. Confirm a signed-out `/api/me` reports isolated mode.
+3. Test sign-in, cancellation and both sign-out choices on HTTPS. Check that a device
+   garden needs consent for the displayed account. In the local tests, simulate a failed
+   claim, a changed account during send and unavailable Accounts. Never record gift URLs,
+   cookies or callback parameters in release logs.
+4. To back out, restore the previously verified Worker and assets with the same session
+   policy. If isolated sign-in is unavailable, keep anonymous use available and account
+   access closed. Re-enabling legacy sign-in requires a deliberate rollout decision,
+   never a retry against a different cookie.
+
 ## Rollback and diagnosis
 
 Revert the offending commit on main and let the same checks and automatic release run. For an urgent incident, Cloudflare’s dashboard can restore a previously deployed Worker
@@ -50,8 +69,8 @@ pnpm --filter @bloomnote/api exec wrangler tail
 ```
 
 Accounts outages return 503 on session checks and account mutations. A successful session check
-without a user returns 200; account mutations return 401 when signed out. Garden creation can fall back to anonymous; the local library
-is claimed when account access returns. Model failures retain the draft and show recovery copy.
+without a user returns 200. Account mutations return 401 when signed out. Anonymous sends stay on the device
+until the user chooses the account to save them to. Model failures retain the draft and show recovery copy.
 
 ## Manual recovery and initial provisioning
 

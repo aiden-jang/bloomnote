@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { claimGardens, fetchMine, removeFromAccount, type GardenSummary } from './account'
+import { fetchMine, removeFromAccount, type GardenSummary } from './account'
+import { useAuth } from '../auth/AuthContext'
 import { loadSentGardens, removeSentGarden } from './mine'
 
 type Entry = { item: GardenSummary; index: number }
@@ -14,6 +15,7 @@ function restoreEntry(items: GardenSummary[], entry: Entry): GardenSummary[] {
 
 /** Account loading and undoable removals retain server confirmation and recovery together. */
 export function useAccountGardens() {
+  const accountId = useAuth().user?.id
   const [sent, setSent] = useState<GardenSummary[]>([])
   const [received, setReceived] = useState<GardenSummary[]>([])
   const [busy, setBusy] = useState(true)
@@ -30,14 +32,13 @@ export function useAccountGardens() {
     void (async () => {
       setBusy(true)
       setLoadError(false)
-      const localIds = loadSentGardens().map((record) => record.id)
-      if (localIds.length > 0) {
-        const claimed = await claimGardens(localIds)
-        if (claimed !== null) localIds.forEach(removeSentGarden)
-      }
       try {
-        const mine = await fetchMine()
+        if (!accountId) throw new Error('Sign in first')
+        const mine = await fetchMine(accountId)
         if (cancelled) return
+        // The live archive is the receipt. A failed claim or delayed KV listing keeps the device copy.
+        const synced = new Set(mine.sent.map((g) => g.id))
+        for (const local of loadSentGardens()) if (synced.has(local.id)) removeSentGarden(local.id)
         setSent(mine.sent)
         setReceived(mine.received)
       } catch {
@@ -49,7 +50,7 @@ export function useAccountGardens() {
     return () => {
       cancelled = true
     }
-  }, [retry])
+  }, [retry, accountId])
 
   const restore = useCallback((removal: Removal) => {
     if (removal.sent) setSent((items) => restoreEntry(items, removal.sent!))
@@ -61,14 +62,14 @@ export function useAccountGardens() {
     timer.current = null
     const removal = pendingRemoval.current
     pendingRemoval.current = null
-    if (!removal) return
+    if (!removal || !accountId) return
     if (active.current) setPending(null)
-    void removeFromAccount(removal.id).catch(() => {
+    void removeFromAccount(removal.id, accountId).catch(() => {
       if (!active.current) return
       restore(removal)
       setRemovalError(true)
     })
-  }, [restore])
+  }, [restore, accountId])
 
   useEffect(() => {
     active.current = true

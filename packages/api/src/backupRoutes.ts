@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
-import { resolveSession } from '@aidenjang/auth-client'
+import { callerOf, expectedAccount } from './session.js'
 import { BackupError } from '../../../shared/backup.js'
 import { exportBackupPage, restoreBackupEntry, RestoreConflict } from './backup.js'
 import type { Env } from './env.js'
@@ -9,12 +9,12 @@ import { checkRate, clientIp } from './rateLimit.js'
 export const backupRoutes = new Hono<{ Bindings: Env; Variables: { backupUser: string } }>()
 
 backupRoutes.use('/api/backup/*', async (c, next) => {
-  const session = await resolveSession(c.req.raw, c.env.AUTH_URL)
+  const session = await callerOf(c)
   if (session.state === 'unavailable')
     return c.json({ error: 'Sign-in could not be checked. Try again.' }, 503)
   if (session.state !== 'signed-in')
     return c.json({ error: 'Sign in to back up or restore your account gardens.' }, 401)
-  if (c.req.header('X-Bloomnote-Account') !== session.user.id)
+  if (!expectedAccount(c, session.user.id))
     return c.json({ error: 'Your account changed. Reload before continuing.' }, 409)
   c.set('backupUser', session.user.id)
   // A full file plus one interrupted retry must fit; the atomic daily copy budget bounds writes.

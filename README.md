@@ -8,6 +8,11 @@ a garden in reply. Neither person needs an account.
 note to design the flowers. Removing a garden from your library leaves its link working.
 See [privacy](https://bloomnote.aidenjang.com/privacy) and [backups](ARCHITECTURE.md#library-backups).
 
+Sign-in is optional. You can keep sent gardens on your device and choose which ones to
+save to the account shown in your library. During the [session rollout](DEPLOY.md#session-rollout),
+the isolated sign-out control applies to Bloomnote. A separate Accounts confirmation covers all
+linked apps in this browser.
+
 ## Run locally
 
 Use Node 22 and `pnpm` 9.15.0.
