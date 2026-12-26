@@ -21,11 +21,10 @@ import {
   TIME_SKY,
   STARS,
   PETAL_DRIFTERS,
-  WAIT_SPROUTS,
   MOTES,
   SoilLine,
   SeedBed,
-  GhostSprout,
+  SproutRow,
 } from './GardenScenery'
 import styles from './GardenScene.module.css'
 import { gradientFor, mixHex, placeFlowers, placementKey } from '../lib/scene'
@@ -46,8 +45,6 @@ interface Props {
   sprouting?: boolean
   sealed?: boolean
   silent?: boolean
-  compact?: boolean
-  draftGrowth?: 0 | 1 | 2 | 3
   focused?: number | null
   onPreview?: (index: number | null) => void
   onFocus?: (index: number | null) => void
@@ -68,8 +65,6 @@ export default function GardenScene({
   sprouting = false,
   sealed = false,
   silent = false,
-  compact = false,
-  draftGrowth = 0,
   focused = null,
   onFocus,
   onPreview,
@@ -158,7 +153,7 @@ export default function GardenScene({
         })
       : []
 
-  const showGhostSprout = flowers.length === 0
+  const waiting = sprouting && flowers.length === 0
 
   const sceneRef = useRef<HTMLDivElement>(null)
   useSceneMotion(sceneRef)
@@ -210,10 +205,9 @@ export default function GardenScene({
         />
       ) : (
         <div
-          // Compact only ever applies to an empty plot, so a stale flag can never crop a real garden.
           className={[
             styles.scene,
-            compact && flowers.length === 0 && styles.sceneCompact,
+            waiting && styles.sceneCompact,
             variant === 'meadow' && styles.sceneMeadow,
             clay && styles.sceneClay,
           ]
@@ -223,7 +217,7 @@ export default function GardenScene({
           style={sceneStyle}
         >
           <div className={styles.sky} />
-          {isNight && (
+          {isNight && !waiting && (
             <div className={styles.stars} aria-hidden>
               {STARS.map(([left, top, delay]) => (
                 <span
@@ -245,26 +239,7 @@ export default function GardenScene({
           )}
           <div className={styles.garden}>
             {sealed && placed.length > 0 && <SeedBed placements={placed} />}
-            {showGhostSprout &&
-              (sprouting ? (
-                <div className={styles.sproutRow} aria-hidden>
-                  {WAIT_SPROUTS.map(([left, scale, delay], i) => (
-                    <span
-                      key={i}
-                      className={styles.sproutSlot}
-                      style={{
-                        ['--left' as string]: `${left}%`,
-                        ['--scale' as string]: String(scale),
-                        ['--sprout-delay' as string]: `${delay}s`,
-                      }}
-                    >
-                      <GhostSprout growth={3} />
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <GhostSprout growth={draftGrowth} />
-              ))}
+            {waiting && <SproutRow gentle={gentle} />}
             <GardenBee
               placements={placed}
               active={autoBloom && bloomedCount >= placed.length}

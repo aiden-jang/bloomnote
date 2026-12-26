@@ -1,7 +1,7 @@
 # Bloomnote UI
 
 The shared Flower Post styles come from the [Flower Post studies](docs/flower-post/README.md).
-The animated companion, picnic and moonlit treatments remain studies.
+The picnic and moonlit treatments remain studies.
 
 The writing desk, open letter and library use a continuous sage wash. Use the tokens in
 `packages/web/src/index.css` and compose the sheet, stamp, primary and secondary styles from
@@ -29,8 +29,17 @@ retain their existing focus behavior. Writing has one described hint: an empty, 
 the time-of-day invitation; focus or entered words show the occasion-aware helper. The character
 count stays alongside it, and both suggestion controls retain generous touch targets.
 
-The empty desk shows sample flowers drawn with the same artwork as the garden. The sample
-disappears when a draft begins. While the garden grows, the live meadow and Cancel button
+The empty desk shows sample flowers around a terracotta pot. The samples disappear when a
+draft begins. Addressing the note brings up a sprout. Any nonblank message produces the same
+bud, even when the writer starts with the message. The stamp flower opens while generation
+is underway. Cancelling brings the bud back and returns focus to the note immediately.
+Clearing, undoing and restoring drafts all use
+the current fields, with no separate plant state to save. The illustration reserves its space
+beside the headline on phones so the letter stays put as the writer types.
+
+The bee wears a petal hat on click, tap or keyboard activation. Sympathy and get-well notes
+keep the pot and plant still and omit the face, bee and sparkles. Reduced motion shows each
+pose immediately. While the garden grows, the live meadow and Cancel button
 appear above the sender's note on paper. The finished composer presents an addressed
 ivory packet with a clay flower sticker and small specimens of the chosen flowers. On desktop
 the packet sits beside the sharing controls. On phones it appears above them. Its inline

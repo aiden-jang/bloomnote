@@ -170,7 +170,8 @@ export function useGardenDesign(remixSeed: GardenData | undefined): GardenDesign
         })
       } catch (err) {
         if (ctrl.signal.aborted) {
-          withViewTransition(() => setPhase('idle'))
+          // Capturing the draft for a view transition while restoring focus can crash WebKit.
+          setPhase('idle')
           trackGardenCanceled()
           return
         }

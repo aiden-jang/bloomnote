@@ -1,27 +1,3 @@
-.recoveredDraft {
-  margin: -0.25rem 0 0;
-  color: var(--text-mid);
-  font-size: 12px;
-  animation: recoveredNote 0.35s ease both;
-}
-
-@media (max-width: 800px) {
-  .recoveredDraft {
-    align-self: center;
-  }
-}
-
-@keyframes recoveredNote {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .section {
   display: flex;
   flex-direction: column;
@@ -815,7 +791,6 @@
 /* Belt to the component's braces: it already returns nothing under reduced motion, but this
    holds if it is ever rendered from somewhere else. */
 @media (prefers-reduced-motion: reduce) {
-  .recoveredDraft,
   .undoToast {
     animation: none;
   }

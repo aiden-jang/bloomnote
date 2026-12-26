@@ -13,8 +13,26 @@
   align-items: start;
 }
 .designingPanel {
-  max-width: 760px;
+  display: grid;
+  grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+  gap: clamp(28px, 5vw, 64px);
   text-align: center;
+}
+.growingIntro {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+  text-align: left;
+}
+.growingIntro > [data-plant] {
+  max-width: 380px;
+  margin-inline: auto;
+}
+.growingIntro .shareTitle {
+  font-size: clamp(42px, 5vw, 54px);
+}
+.designingPanel .garden {
+  margin: 12px 0 0;
 }
 .shareTitle {
   font: 400 54px/1.1 var(--serif);
@@ -224,9 +242,21 @@
     font-size: 40px;
     line-height: 1.12;
   }
-  .designingPanel .shareTitle {
-    max-width: 300px;
-    margin-inline: auto;
+  .designingPanel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .growingIntro {
+    grid-template-columns: 1fr min(36%, 168px);
+    gap: 4px;
+    align-items: start;
+  }
+  .growingIntro .shareTitle {
+    font-size: clamp(29px, 8.8vw, 44px);
+  }
+  .growingIntro .growingAside {
+    font-size: 16px;
+    margin-top: 12px;
   }
   .garden {
     margin: 32px 0 20px;

@@ -1,5 +1,6 @@
 import type { RitualTime } from '../lib/rituals'
 import type { Placement } from '../lib/scene'
+import ClayPaint, { useClayPaint } from './ClayPaint'
 import styles from './GardenScene.module.css'
 
 const MOOD_AURAS = {
@@ -106,11 +107,6 @@ export function SoilLine() {
 }
 
 // prettier-ignore
-export const WAIT_SPROUTS: Array<[number, number, number]> = [
-  [16, 0.78, 0], [31, 1, 0.55], [50, 0.88, 1.1], [68, 1.05, 0.3], [84, 0.74, 0.85],
-]
-
-// prettier-ignore
 export const MOTES: Array<[number, number, number]> = [
   [14, 22, 0], [31, 46, 2.7], [48, 16, 5.1], [63, 38, 1.4],
   [77, 27, 3.9], [88, 52, 6.3], [22, 63, 4.6],
@@ -144,25 +140,33 @@ export function SeedBed({ placements }: { placements: Placement[] }) {
   )
 }
 
-export function GhostSprout({ growth }: { growth: 0 | 1 | 2 | 3 }) {
+export function SproutRow({ gentle }: { gentle: boolean }) {
+  const { id, paint } = useClayPaint()
   return (
-    <div className={`${styles.ghostSprout} ${styles[`ghostSproutGrowing${growth}`] ?? ''}`} aria-hidden>
-      <svg viewBox="0 0 20 60" className={styles.ghostSproutSvg}>
-        <line
-          x1="10"
-          y1="60"
-          x2="10"
-          y2="20"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          className={styles.ghostStem}
-        />
-        <path d="M 10 28 Q 18 22, 15 30 Q 12 29, 10 28" fill="currentColor" className={styles.ghostLeaf} />
-        <path d="M 10 38 Q 2 31, 5 40 Q 8 40, 10 38" fill="currentColor" className={styles.ghostLeafSecond} />
-        <path d="M 10 20 Q 3 14, 6 23 Q 9 23, 10 20" fill="currentColor" className={styles.ghostLeafThird} />
-        <circle cx="10" cy="17" r="2.2" className={styles.ghostBud} />
-      </svg>
-    </div>
+    <svg
+      className={styles.sproutRow}
+      viewBox="0 0 380 108"
+      preserveAspectRatio="xMidYMax meet"
+      aria-hidden="true"
+      data-gentle={gentle}
+    >
+      <ClayPaint id={id} colors={{ leaf: '#9fc769', pink: '#ff9fae', gold: '#ffca56', lilac: '#bcb8ee' }} />
+      {['gold', 'pink', 'lilac', 'gold', 'pink'].map((color, index) => (
+        <g key={index} style={{ animationDelay: `${index * 160}ms` }}>
+          <g
+            transform={`translate(${46 + index * 72} 108) scale(${[0.72, 0.94, 0.86, 1, 0.7][index]}) rotate(${(index - 2) * 4})`}
+          >
+            <path d="M0 0Q4-32 -4-76" stroke="#568246" strokeWidth="4" fill="none" />
+            <path d="M1-28Q-25-27-32-48Q-7-52 1-28" fill={paint('leaf')} />
+            <path d="M0-41Q24-41 29-65Q5-64 0-41" fill={paint('leaf')} />
+            <g transform="translate(-4 -80) rotate(-8)">
+              <ellipse cy="-3" rx="13" ry="17" fill={paint(color)} />
+              <path d="M-16-9Q-5-6 0 7Q4-6 16-9C16 20-16 20-16-9" fill={paint(color)} />
+              <path d="M-12 7Q-7 6 0 12Q7 6 12 7Q6 16 0 16Q-7 16-12 7" fill={paint('leaf')} />
+            </g>
+          </g>
+        </g>
+      ))}
+    </svg>
   )
 }

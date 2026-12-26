@@ -99,6 +99,7 @@ export function useComposerDraft(input: {
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const clear = useCallback(() => {
+    setShowRecovered(false)
     if (undoTimer.current) clearTimeout(undoTimer.current)
     setFields((current) => {
       setUndoDraft(current)
@@ -153,7 +154,10 @@ export function useComposerDraft(input: {
     }
   }, [])
 
-  const reset = useCallback(() => setFields(EMPTY), [])
+  const reset = useCallback(() => {
+    setShowRecovered(false)
+    setFields(EMPTY)
+  }, [])
 
   return {
     fields,

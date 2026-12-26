@@ -1,0 +1,109 @@
+.plant {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+}
+.plant > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.shadow {
+  filter: blur(5px);
+}
+.bee {
+  position: absolute;
+  left: 74%;
+  top: 20%;
+  translate: -50% -50%;
+  width: 22%;
+  aspect-ratio: 1;
+  min-width: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.bee:focus-visible {
+  outline: 2px solid var(--green-deep);
+  outline-offset: 2px;
+}
+.bee svg {
+  width: min(100%, 24cqw);
+  rotate: 24deg;
+}
+.shoot {
+  transform-origin: 177px 158px;
+}
+.plant[data-plant='sprout'] .shoot {
+  scale: 0.68;
+}
+.plant[data-plant='sprout'] .leaves {
+  transform: translate(-12px, -51px);
+}
+.bud {
+  transform-origin: 162px 91px;
+}
+.bloom {
+  transform-origin: 162px 65px;
+  rotate: -12deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plant[data-playful='true'] {
+    .shoot {
+      transition: scale 360ms ease-out;
+    }
+    .leaves {
+      transition: transform 360ms ease-out;
+    }
+    &:not([data-plant='bloom']) .shoot {
+      animation: unfurl 440ms cubic-bezier(0.22, 0.78, 0.34, 1.12) both;
+    }
+    .bud {
+      animation: unfurl 320ms 100ms ease-out both;
+    }
+    .bloom {
+      animation: open 560ms cubic-bezier(0.25, 0.8, 0.3, 1.12) both;
+    }
+    &[data-plant='bloom'] .bee svg {
+      animation: visit 1.6s ease-in-out both;
+    }
+    .bee:is(:hover, :focus, [aria-pressed='true']) svg {
+      animation-play-state: paused;
+    }
+  }
+}
+@keyframes visit {
+  0% {
+    transform: none;
+  }
+  45% {
+    transform: translate(-42%, -21%) rotate(-16deg);
+  }
+  100% {
+    transform: translate(-22%, 5%) rotate(-9deg);
+  }
+}
+@keyframes unfurl {
+  from {
+    opacity: 0;
+    transform: scale(0.35, 0.06);
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes open {
+  from {
+    transform: scale(0.34, 0.6) rotate(-16deg);
+  }
+  to {
+    transform: none;
+  }
+}

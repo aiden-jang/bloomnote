@@ -4,10 +4,9 @@ import { Bee } from './GardenScenery'
 import ClayBee from './ClayBee'
 import { occasionTone } from '../lib/occasions'
 import { prefersReducedMotion } from '../lib/motion'
+import { usePetalHat } from '../lib/usePetalHat'
 import type { Placement } from '../lib/scene'
 import styles from './GardenBee.module.css'
-
-const PETAL_HAT_MS = 4000
 
 export default function GardenBee({
   placements,
@@ -23,13 +22,12 @@ export default function GardenBee({
   occasion?: string | undefined
 }) {
   const [at, setAt] = useState(0)
-  const [hat, setHat] = useState(false)
+  const { hat, toggleHat } = usePetalHat()
   const [focused, setFocused] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [reduced, setReduced] = useState(prefersReducedMotion)
   const [frozen, setFrozen] = useState<{ left: number; bottom: number; edge: string } | null>(null)
   const host = useRef<HTMLDivElement>(null)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const tone = occasionTone(occasion)
   const interactive = clay && tone === 'ordinary'
   const visible = active && placements.length > 0 && tone !== 'sensitive'
@@ -47,20 +45,6 @@ export default function GardenBee({
     const interval = setInterval(() => setAt((index) => (index + 1) % placements.length), 3700)
     return () => clearInterval(interval)
   }, [visible, resting, placements.length])
-
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current)
-    },
-    [],
-  )
-
-  const toggleHat = () => {
-    freeze()
-    if (timer.current) clearTimeout(timer.current)
-    setHat(!hat)
-    if (!hat) timer.current = setTimeout(() => setHat(false), PETAL_HAT_MS)
-  }
 
   // Freeze the displayed position, including an in-flight transition, rather than jumping to its end.
   const freeze = () => {
@@ -110,7 +94,10 @@ export default function GardenBee({
             aria-label="give the bee a petal hat"
             aria-pressed={hat}
             title="a tiny bee"
-            onClick={toggleHat}
+            onClick={() => {
+              freeze()
+              toggleHat()
+            }}
             onFocus={() => {
               freeze()
               setFocused(true)

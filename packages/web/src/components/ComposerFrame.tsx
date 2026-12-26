@@ -2,24 +2,25 @@ import { occasionTone } from '../lib/occasions'
 import type { ReactNode } from 'react'
 import type { FlowerSpec } from '../garden'
 import FlowerSVG from './FlowerSVG'
+import DeskPlant from './DeskPlant'
 import LetterHeader from './LetterHeader'
 import styles from './ComposerFrame.module.css'
 
 export default function ComposerFrame({
-  intro,
+  recovered,
   replyContext,
   occasion,
-  flowers,
-  demo,
+  samples,
+  stage,
   writing,
   children,
   footer,
 }: {
-  intro: string | undefined
+  recovered: boolean
   replyContext?: ReactNode
   occasion: string
-  flowers: FlowerSpec[]
-  demo: boolean
+  samples: FlowerSpec[] | undefined
+  stage: 'pot' | 'sprout' | 'bud'
   writing: boolean
   children: ReactNode
   footer: ReactNode
@@ -30,7 +31,7 @@ export default function ComposerFrame({
       <div
         className={`${styles.studio} ${writing ? styles.writing : ''} ${replyContext ? styles.replying : ''}`}
       >
-        {intro && (
+        {writing && (
           <div className={styles.intro}>
             <div className={styles.introCopy}>
               <h2 className={styles.headline}>
@@ -38,23 +39,32 @@ export default function ComposerFrame({
                 <br />
                 With flowers.
               </h2>
-              <p className={styles.subtitle}>{intro}</p>
+              <p className={styles.subtitle} role={recovered ? 'status' : undefined}>
+                {recovered
+                  ? 'Your draft is still here. Pick up wherever you left off.'
+                  : replyContext
+                    ? 'A garden came your way. Leave something back.'
+                    : 'Write someone a note. We’ll grow a garden from the details.'}
+              </p>
             </div>
-            {demo && (
-              <aside className={styles.specimen} aria-label="Garden preview">
-                <div className={styles.flowers} aria-hidden="true">
-                  {flowers.slice(0, 4).map((flower, index) => (
-                    <span key={`${flower.name}-${index}`}>
-                      <FlowerSVG flower={flower} index={index} bloomed staticRender />
-                    </span>
-                  ))}
-                </div>
-                <p className={styles.specimenLabel}>A garden, grown from a note.</p>
-                <p className={styles.caption}>
-                  {occasionTone(occasion) === 'ordinary' ? 'No vase required.' : 'A garden for your note.'}
-                </p>
-              </aside>
-            )}
+            <div className={styles.portrait}>
+              {samples && (
+                <aside className={styles.specimen} aria-label="Garden preview">
+                  <div className={styles.flowers} aria-hidden="true">
+                    {samples.slice(0, 4).map((flower, index) => (
+                      <span key={`${flower.name}-${index}`}>
+                        <FlowerSVG flower={flower} index={index} bloomed staticRender />
+                      </span>
+                    ))}
+                  </div>
+                  <p className={styles.specimenLabel}>A garden, grown from a note.</p>
+                  <p className={styles.caption}>
+                    {occasionTone(occasion) === 'ordinary' ? 'No vase required.' : 'A garden for your note.'}
+                  </p>
+                </aside>
+              )}
+              <DeskPlant stage={stage} playful={occasionTone(occasion) === 'ordinary'} />
+            </div>
           </div>
         )}
         {replyContext}

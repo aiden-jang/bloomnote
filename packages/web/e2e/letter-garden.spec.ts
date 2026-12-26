@@ -122,6 +122,39 @@ for (const width of [320, 1440]) {
   })
 }
 
+test('the flower follows the note through editing, undo and recovery', async ({ page }) => {
+  await mockApp(page)
+  await page.goto('/')
+  const note = page.getByLabel('your note', { exact: true })
+  const pot = page.getByRole('img', { name: 'A little terracotta pot' })
+  const bud = page.getByRole('img', { name: 'A pink bud on the sprout' })
+  const bee = page.getByRole('button', { name: 'give the bee a petal hat' })
+  await bee.focus()
+  await page.keyboard.press('Space')
+  await expect(bee).toHaveAttribute('aria-pressed', 'true')
+  await expect(bee.locator('[data-petal-hat]')).toBeVisible()
+  await page.keyboard.press('Enter')
+  await expect(bee).toHaveAttribute('aria-pressed', 'false')
+  await page.getByPlaceholder('your name').fill('Alex')
+  await note.fill('   ')
+  await expect(pot).toBeVisible()
+  await note.fill('x')
+  await expect(bud).toBeVisible()
+  await page.getByRole('button', { name: 'clear draft' }).click()
+  await expect(pot).toBeVisible()
+  await page.getByRole('button', { name: 'undo', exact: true }).click()
+  await expect(bud).toBeVisible()
+  await expect(note).toBeFocused()
+  await page.reload()
+  await expect(note).toHaveValue('x')
+  await expect(bud).toBeVisible()
+  await page.getByLabel('to', { exact: true }).fill('Sam')
+  await note.clear()
+  await expect(page.getByRole('img', { name: 'A sprout with two leaves' })).toBeVisible()
+  await page.getByLabel('to', { exact: true }).clear()
+  await expect(pot).toBeVisible()
+})
+
 for (const width of [320, 390, 840, 1440]) {
   test(`the desk fits the garden preview and writing area with one hint at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
@@ -135,6 +168,11 @@ for (const width of [320, 390, 840, 1440]) {
     const hint = page.locator('#note-hint')
     const previewBox = (await preview.boundingBox())!
     const toBox = (await recipient.boundingBox())!
+    const greetingTop = await recipient.evaluate((el) => el.getBoundingClientRect().top + scrollY)
+    await expect(page.getByRole('img', { name: 'A little terracotta pot' })).toBeVisible()
+    const bee = page.getByRole('button', { name: 'give the bee a petal hat' })
+    const beeBox = (await bee.boundingBox())!
+    expect(Math.min(beeBox.width, beeBox.height)).toBeGreaterThanOrEqual(44)
     const signIn = page.getByRole('button', { name: 'sign in', exact: true })
     await expect(signIn).toBeVisible()
     await expect(signIn).toHaveCSS('white-space', 'nowrap')
@@ -162,7 +200,17 @@ for (const width of [320, 390, 840, 1440]) {
         (await page.getByRole('button', { name, exact: true }).boundingBox())!.height,
       ).toBeGreaterThanOrEqual(44)
     }
+    await recipient.fill('Sam')
+    await expect(page.getByRole('img', { name: 'A sprout with two leaves' })).toBeVisible()
+    expect(await recipient.evaluate((el) => el.getBoundingClientRect().top + scrollY)).toBeCloseTo(
+      greetingTop,
+      0,
+    )
     await note.fill('My note stays exactly as written.')
+    await expect(page.getByRole('img', { name: 'A pink bud on the sprout' })).toBeVisible()
+    expect(
+      await page.locator('[data-plant]').evaluate((el) => el.getAnimations({ subtree: true }).length),
+    ).toBe(0)
     await expect(preview).toHaveCount(0)
     await expect(hint).toHaveText('One specific detail goes a long way.')
     await expect(note).toHaveValue('My note stays exactly as written.')
@@ -171,6 +219,7 @@ for (const width of [320, 390, 840, 1440]) {
     const nameBox = (await recipient.boundingBox())!
     expect(nameBox.x + nameBox.width).toBeLessThanOrEqual((await stamp.boundingBox())!.x)
     await note.fill('A little longer. '.repeat(23))
+    await expect(page.getByRole('img', { name: 'A pink bud on the sprout' })).toBeVisible()
     await page.getByPlaceholder('your name').focus()
     expect(await note.evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true)
     await expect(page.getByRole('button', { name: /grow .* garden/i })).toHaveCSS('transition-duration', '0s')

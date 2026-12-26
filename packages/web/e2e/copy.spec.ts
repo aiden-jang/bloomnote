@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 for (const occasion of ['sympathy', 'get well', 'birthday']) {
   test(`${occasion} keeps its supporting copy when a playful note starts growing`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.emulateMedia({ reducedMotion: occasion === 'get well' ? 'reduce' : 'no-preference' })
     // Keep generation pending: the aside must be checked during the actual designing phase.
     await page.route('**/api/design-garden', () => {})
     await page.goto('/')
@@ -17,6 +17,8 @@ for (const occasion of ['sympathy', 'get well', 'birthday']) {
       .getByRole('radio', { name: 'playful', exact: true })
       .click()
     const ordinary = occasion === 'birthday'
+    const bee = page.getByRole('button', { name: 'give the bee a petal hat' })
+    await expect(bee).toHaveCount(ordinary ? 1 : 0)
     const preview = page.getByRole('complementary', { name: 'Garden preview' })
     await expect(preview.getByText('A garden, grown from a note.', { exact: true })).toBeVisible()
     const caption = preview.getByText(ordinary ? 'No vase required.' : 'A garden for your note.', {
@@ -41,6 +43,12 @@ for (const occasion of ['sympathy', 'get well', 'birthday']) {
     )
     await secret.fill('and this stays mine too.')
     await page.getByRole('button', { name: /grow .* garden/ }).click()
+    await expect(page.getByRole('img', { name: 'An open pink flower' })).toBeVisible()
+    await expect(bee).toHaveCount(ordinary ? 1 : 0)
+    const moving = await page
+      .locator('[data-plant]')
+      .evaluate((el) => el.getAnimations({ subtree: true }).length > 0)
+    expect(moving).toBe(ordinary)
     await expect(
       page.getByText(ordinary ? 'A small botanical overreaction.' : 'Choosing flowers for your note.', {
         exact: true,
@@ -52,6 +60,8 @@ for (const occasion of ['sympathy', 'get well', 'birthday']) {
       }),
     ).toHaveCount(0)
     await page.getByRole('button', { name: 'cancel', exact: true }).click()
+    await expect(page.getByRole('img', { name: 'A pink bud on the sprout' })).toBeVisible()
+    await expect(page.getByLabel('your note', { exact: true })).toBeFocused()
     await expect(page.getByLabel('your note', { exact: true })).toHaveValue(
       'my words, exactly as i wrote them.',
     )

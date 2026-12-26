@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { occasionTone } from '../lib/occasions'
 import NoteField from './NoteField'
 import ExampleCarousel from './ExampleCarousel'
 import GardenScene from './GardenScene'
@@ -79,7 +80,15 @@ export default function Composer({ remixSeed }: ComposerProps = {}) {
       ta.removeEventListener('focus', onFocus)
       ta.removeEventListener('blur', cancel)
     }
-  }, [])
+  }, [phase])
+
+  const previousPhase = useRef(phase)
+  useEffect(() => {
+    if (previousPhase.current === 'designing' && phase === 'idle' && !errorText) {
+      messageRef.current?.focus()
+    }
+    previousPhase.current = phase
+  }, [phase, errorText])
 
   useEffect(() => {
     trackComposerOpened(remixSeed ? 'remix' : 'fresh')
@@ -116,15 +125,8 @@ export default function Composer({ remixSeed }: ComposerProps = {}) {
   }, [design, draft])
   const forecast = useMemo(() => gardenForecast(message, mood, occasion), [message, mood, occasion])
 
-  const showDemo = phase === 'idle' && !remixSeed && !hasDraft && flowers.length === 0
-  const hero = useHeroDemo({
-    showDemo,
-    flowers,
-    occasion,
-    mood,
-    message,
-    gardenSignature: garden ? garden.flowers.map((f) => f.name).join('-') : null,
-  })
+  const showDemo = phase === 'idle' && !remixSeed && !hasDraft
+  const hero = useHeroDemo(showDemo)
 
   const handleExampleSelect = useCallback(
     (g: ExampleGarden) => {
@@ -159,21 +161,6 @@ export default function Composer({ remixSeed }: ComposerProps = {}) {
   const { copied, shareStatus, imageStatus, canShare, shareError, handleCopy, handleShare, handleSaveImage } =
     useShareActions(shareUrl, recipient, from, flowers, occasion)
 
-  const scene = (
-    <GardenScene
-      variant="meadow"
-      flowers={hero.flowers}
-      autoBloom
-      occasion={hero.occasion}
-      mood={hero.mood}
-      silent={showDemo}
-      sprouting={phase === 'designing'}
-      compact={hasDraft}
-      draftGrowth={hero.draftGrowth}
-      key={hero.sceneKey}
-    />
-  )
-
   return (
     <ComposerFrame
       occasion={occasion}
@@ -186,15 +173,7 @@ export default function Composer({ remixSeed }: ComposerProps = {}) {
           </footer>
         )
       }
-      intro={
-        phase === 'idle'
-          ? remixSeed
-            ? 'A garden came your way. Leave something back.'
-            : draft.showRecovered
-              ? 'Your note is still here. Pick up wherever you left it.'
-              : 'Write someone a note. We’ll grow a garden from the details.'
-          : undefined
-      }
+      recovered={draft.showRecovered}
       replyContext={
         phase === 'idle' &&
         remixSeed && (
@@ -205,15 +184,9 @@ export default function Composer({ remixSeed }: ComposerProps = {}) {
         )
       }
       writing={phase === 'idle'}
-      demo={showDemo}
-      flowers={hero.flowers}
+      stage={message.trim() ? 'bud' : recipient.trim() ? 'sprout' : 'pot'}
+      samples={hero.samples}
     >
-      {draft.showRecovered && (
-        <p className={styles.recoveredDraft} role="status">
-          Your draft is still here.
-        </p>
-      )}
-
       {phase === 'idle' && (
         <>
           <div>
@@ -293,7 +266,16 @@ export default function Composer({ remixSeed }: ComposerProps = {}) {
           occasion={occasion}
           statusText={statusText}
           onCancel={design.cancel}
-          scene={scene}
+          scene={
+            <GardenScene
+              variant="meadow"
+              flowers={flowers}
+              autoBloom
+              occasion={occasion}
+              mood={mood}
+              sprouting
+            />
+          }
           message={message}
         />
       )}
@@ -315,7 +297,9 @@ export default function Composer({ remixSeed }: ComposerProps = {}) {
         </div>
       )}
 
-      {phase === 'designed' && garden && <PetalFall key={gardenId ?? 'fall'} flowers={garden.flowers} />}
+      {phase === 'designed' && garden && occasionTone(occasion) === 'ordinary' && (
+        <PetalFall key={gardenId ?? 'fall'} flowers={garden.flowers} />
+      )}
 
       {phase === 'designed' && garden && gardenId && shareUrl && (
         <ShareCard
