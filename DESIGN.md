@@ -63,9 +63,16 @@ journal edits. The sender's scheduled-gift screen displays its saved opening tim
 timezone. The sender can preview the opening early. Scheduling controls the reveal. Anyone
 with the link can still access the note and any secret before the opening time.
 
+The recipient's sealed envelope has a name tag and a flower seal. The bee delivers ordinary
+gifts in blush paper. The recipient sees the chosen flowers only once the flap opens.
+Read the note now goes straight to the letter. Escape during opening does the same.
+Opening with reduced motion or a sensitive occasion goes straight to the open garden.
+The letter arrives with the meadow. Replaying the bloom leaves the letter and reactions in place.
+
 On desktop the open meadow sits to the left of the letter, with flower meanings below
-the meadow. On phones the garden leads, followed by the letter and meanings. The garden has
-a soft atmospheric ground and a thin baseline. Flower geometry and growth, sway, bee,
+the meadow. On phones the garden leads, followed by the letter and meanings. A shortcut
+on the paper frame leads to the full list, even when the note is long. Each row opens
+the corresponding flower and closing it returns focus to that row. Flower geometry and growth, sway, bee,
 watering, mood and time-of-day behavior remain in the live scene. Reduced motion and keyboard
 focus remain available. Flower tools and their journal editor open in paper panels below the
 meadow. Flower details and journal entries use static full-plant art. The journal keeps
@@ -75,12 +82,16 @@ Voice controls show elapsed recording time and remaining playback time.
 
 The recipient heading addresses the recipient directly. The sender's note sits on a paper sheet,
 with its signature, reading-size control, generated explanation and optional secret. Recipients can
-send love, comfort, joy or a hug immediately after reading, independently of watering. These controls follow the note; sending a feeling confirms only after the write succeeds.
+send love, comfort, joy or a hug independently of watering. Confirmation waits for a saved
+count for that feeling. The heart expands, the cloud closes its eyes, the star twinkles
+and the bear hugs its heart. Returning to the garden keeps the receipt still.
 Sympathy and get-well gardens offer love, comfort and a hug without joy or entrance motion.
 Replying and sharing follow a quiet rule below the letter, with a filled main action and readable secondary tools. Opening the keepsake reveals
 illustrated choices for saving a single garden or the pair, followed by copy, print, replay and the
 private journal. The original note sits beside the reply form on desktop and above it on phones.
 Both gardens opens a pair of facing pages that stack in reading order on narrow screens.
+New reply links include the original note and flowers. They omit the original secret and
+any earlier thread. The new writer can still tuck a separate secret into the reply.
 
 Normal routes share the in-flow letter header with the wordmark, account controls and sound.
 Desktop navigation links to writing and the garden library. On phones the wordmark returns

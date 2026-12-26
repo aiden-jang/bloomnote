@@ -1,20 +1,22 @@
 .list {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  padding: 16px 4px;
+  padding: 9px 4px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  animation: fadeUp 0.4s var(--ease-spring) forwards;
 }
 
 .heading {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--text-mid);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font: 400 clamp(21px, 2vw, 26px)/1.25 var(--serif);
+  color: var(--green-deep);
+  letter-spacing: -0.035em;
+}
+.heading::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--letter-line);
 }
 
 .items {
@@ -23,27 +25,35 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0;
 }
 
 .item {
+  width: 100%;
+  font-family: var(--sans);
+  color: var(--text-mid);
+  text-align: left;
+  background: none;
+  border: 0;
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  opacity: 0;
-  animation: itemReveal 0.5s ease forwards;
-  /* animation-delay is applied inline per row from FlowerLegend.tsx, so each row matches the bloom
-     it describes. */
+  gap: 12px;
+  padding: 10px 5px;
+  border-radius: 12px;
+  cursor: pointer;
 }
-
-@keyframes itemReveal {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+.item > svg {
+  align-self: center;
+  flex-shrink: 0;
+}
+.item:hover,
+.item:focus-visible,
+.itemOn {
+  background: #fffdf5bc;
+}
+@media print {
+  .item > svg {
+    display: none;
   }
 }
 
@@ -70,22 +80,16 @@
 
 .name {
   font-family: var(--serif);
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 500;
   color: var(--green-deep);
   letter-spacing: -0.2px;
 }
 
 .meaning {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--text-mid);
-}
-
-/* Applied to the row's children, not the row. `.item` carries `itemReveal` with a fill mode, so
-   a transform here would be overwritten by the animation's final frame. */
-.item {
-  cursor: default;
 }
 
 .item .bloom,
@@ -106,27 +110,5 @@
 @media (prefers-reduced-motion: reduce) {
   .itemOn .text {
     transform: none;
-  }
-}
-
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .list {
-    animation: none;
-  }
-  /* .item starts at opacity 0 and is faded in by itemReveal, so it needs the end state spelled
-     out here. Without the opacity the whole legend is invisible under reduced motion. */
-  .item {
-    animation: none;
-    opacity: 1;
   }
 }

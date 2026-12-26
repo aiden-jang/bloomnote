@@ -70,7 +70,8 @@ export async function fetchGardenResponse(id: string): Promise<GardenResponse> {
   try {
     const response = await fetch(`/api/garden/${id}/response`)
     if (!response.ok) return { waters: 0, feelings: {} }
-    return (await response.json()) as GardenResponse
+    const result: unknown = await response.json()
+    return validResponse(result) ? result : { waters: 0, feelings: {} }
   } catch {
     return { waters: 0, feelings: {} }
   }
@@ -85,7 +86,8 @@ export async function sendFeeling(id: string, feeling: Feeling): Promise<GardenR
       signal: AbortSignal.timeout(10_000),
     })
     if (!response.ok) return null
-    const result = (await response.json()) as GardenResponse
+    const result: unknown = await response.json()
+    if (!validResponse(result) || !result.feelings[feeling]) return null
     rememberFeeling(id, feeling)
     return result
   } catch {

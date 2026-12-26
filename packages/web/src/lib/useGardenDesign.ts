@@ -79,9 +79,19 @@ export function useGardenDesign(remixSeed: GardenData | undefined): GardenDesign
           unlockAt = new Date(t).toISOString()
         }
       }
-      // Cap reply depth at 1. The recipient view only renders one level back, and without the
-      // strip a long thread nests a garden per reply.
-      const seedForPrevious = remixSeed ? { ...remixSeed, previous: undefined } : undefined
+      // Only the original garden shown with the reply travels to its new link. Leave out secrets and older replies.
+      const seedForPrevious = remixSeed
+        ? {
+            flowers: remixSeed.flowers,
+            bouquetNote: remixSeed.bouquetNote,
+            message: remixSeed.message,
+            from: remixSeed.from,
+            to: remixSeed.to,
+            createdAt: remixSeed.createdAt,
+            occasion: remixSeed.occasion,
+            mood: remixSeed.mood,
+          }
+        : undefined
       return {
         flowers: result.flowers,
         bouquetNote: result.bouquetNote,

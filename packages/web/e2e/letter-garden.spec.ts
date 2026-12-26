@@ -41,6 +41,63 @@ async function mockApp(page: Page) {
   })
 }
 
+test('read now and Escape both go straight to the letter without waiting for a bloom', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.clock.install()
+  await mockApp(page)
+  for (const interrupt of [false, true]) {
+    await page.goto('/g/AbCdEf')
+    const open = page.getByRole('button', { name: 'open the garden', exact: true })
+    await expect(open).toBeVisible()
+    await expect(page.getByText(garden.message, { exact: true })).toHaveCount(0)
+    if (interrupt) {
+      await open.press('Enter')
+      await expect(open).toBeDisabled()
+      await page.keyboard.press('Escape')
+    } else {
+      await page.getByRole('button', { name: 'read the note now' }).press('Enter')
+    }
+    const letter = page.getByRole('region', { name: 'The letter', exact: true })
+    await expect(letter).toBeFocused()
+    await expect(letter.getByText(garden.message, { exact: true })).toBeInViewport()
+    await expect(page.getByText(garden.secret, { exact: true })).toHaveCount(0)
+    await expect(page.locator('[data-meadow] [data-clay]')).toHaveCount(garden.flowers.length)
+    await page.clock.runFor(1600)
+    await expect(letter).toBeFocused()
+  }
+})
+
+test('a reply carries the visible garden and only the new secret', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await mockApp(page)
+  await page.route('**/api/garden?*', (route) =>
+    route.fulfill({
+      json: { garden: { ...garden, previous: { ...garden, message: 'An earlier exchange.' } } },
+    }),
+  )
+  await page.goto('/g/AbCdEf')
+  await page.getByRole('button', { name: 'open the garden', exact: true }).click()
+  await page.getByRole('link', { name: 'grow Alex a garden', exact: true }).click()
+  await expect(page.getByLabel('to', { exact: true })).toHaveValue('Alex')
+  await expect(page.getByPlaceholder('your name')).toHaveValue('Sam')
+  await expect(page.getByText(garden.secret, { exact: true })).toHaveCount(0)
+  await page.getByLabel('your note', { exact: true }).fill('Same time next week?')
+  await page.getByText('add a secret', { exact: true }).click()
+  await page.getByLabel('a little aside they can tap to reveal', { exact: true }).fill('I kept the recipe.')
+  const saving = page.waitForRequest(
+    (request) => new URL(request.url()).pathname === '/api/garden' && request.method() === 'POST',
+  )
+  await page.getByRole('button', { name: 'grow one back', exact: true }).click()
+  const saved = (await saving).postDataJSON()
+  expect(saved).toMatchObject({
+    secret: 'I kept the recipe.',
+    previous: { message: garden.message, flowers: garden.flowers },
+  })
+  expect(saved.previous).not.toHaveProperty('secret')
+  expect(saved.previous).not.toHaveProperty('previous')
+  await expect(page.getByText(/link includes the original note/)).toBeVisible()
+})
+
 for (const width of [320, 1440]) {
   test(`the recipient's open garden leads into a readable letter at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 })
@@ -60,6 +117,26 @@ for (const width of [320, 1440]) {
     const paperMark = (await page.locator('[class*="paperMark"]').boundingBox())!
     expect(textControl.x + textControl.width).toBeLessThanOrEqual(paperMark.x)
     const scene = page.locator('[data-meadow]')
+    await expect(page.locator('#flower-peek')).toHaveCount(0)
+    const meanings = page.getByRole('region', { name: 'What each flower means' })
+    await page.getByRole('button', { name: 'flower meanings' }).click()
+    await expect(meanings).toBeInViewport()
+    await expect(meanings.getByRole('listitem')).toHaveCount(garden.flowers.length)
+    const cosmos = meanings.getByRole('button', { name: /Cosmos/ })
+    await cosmos.press('Enter')
+    const peek = page.locator('#flower-peek')
+    await expect(peek).toBeFocused()
+    await expect(peek).toContainText('For the very specific jokes.')
+    await page.keyboard.press('Escape')
+    await expect(cosmos).toBeFocused()
+    await expect(peek).toHaveCount(0)
+    if (width === 320) {
+      const love = page.getByRole('button', { name: 'Love', exact: true })
+      expect((await meanings.boundingBox())!.y).toBeLessThan((await love.boundingBox())!.y)
+      await meanings.getByRole('button').last().focus()
+      await page.keyboard.press('Tab')
+      await expect(love).toBeFocused()
+    }
     const plot = (await scene.boundingBox())!
     const letter = (await note.boundingBox())!
     if (width > 800) {
@@ -91,6 +168,13 @@ for (const width of [320, 1440]) {
     await expect(page.getByRole('button', { name: 'Save this garden as an image' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Save both gardens as an image' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Print garden', exact: true })).toBeVisible()
+    await seal.click()
+    const larger = page.getByRole('button', { name: 'Larger text', exact: true })
+    await larger.click()
+    await page.getByRole('button', { name: 'Watch it bloom again', exact: true }).click()
+    await expect(note).toBeVisible()
+    await expect(secret).toBeVisible()
+    await expect(larger).toHaveAttribute('aria-pressed', 'true')
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await page.screenshot({ path: test.info().outputPath(`recipient-${width}.png`), fullPage: true })
   })

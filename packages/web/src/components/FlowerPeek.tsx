@@ -160,6 +160,7 @@ export default function FlowerPeek({
   return (
     <aside
       id="flower-peek"
+      tabIndex={-1}
       className={styles.flowerPeek}
       aria-label={`${name} meaning and journal`}
       aria-live="polite"

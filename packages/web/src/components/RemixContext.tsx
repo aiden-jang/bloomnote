@@ -18,6 +18,10 @@ export default function RemixContext({ previous, label }: Props) {
           <p>{previous.bouquetNote}</p>
         </details>
       )}
+      <p className={styles.reminder}>
+        Your reply link includes this note and its flowers.
+        {previous.secret ? ' The secret stays in the original garden.' : ''}
+      </p>
     </aside>
   )
 }

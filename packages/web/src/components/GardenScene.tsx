@@ -5,6 +5,7 @@ import {
   useCallback,
   type CSSProperties,
   type ComponentPropsWithRef,
+  type RefObject,
 } from 'react'
 import FlowerSVG, { flowerBoxHeight } from './FlowerSVG'
 import type { FlowerSpec, GardenData } from '../garden'
@@ -31,9 +32,7 @@ import { gradientFor, mixHex, placeFlowers, placementKey } from '../lib/scene'
 
 const GARDEN_MIN_HEIGHT = 200
 
-export const BLOOM_STAGGER_MS = 500
-
-const BLOOM_HOLD_MS = 1000
+const BLOOM_STAGGER_MS = 500
 
 function GrowingRow({ flowers, gentle }: { flowers: FlowerSpec[]; gentle: boolean }) {
   if (flowers.length === 0) return <SproutRow gentle={gentle} />
@@ -52,7 +51,7 @@ interface Props {
   variant?: 'plot' | 'meadow'
   flowers: FlowerSpec[]
   autoBloom: boolean
-  onAllBloomed?: () => void
+  instant?: boolean
   occasion?: string | undefined
   mood?: string | undefined
   sprouting?: boolean
@@ -60,6 +59,7 @@ interface Props {
   silent?: boolean
   focused?: number | null
   onPreview?: (index: number | null) => void
+  returnTo?: RefObject<HTMLButtonElement>
   onFocus?: (index: number | null) => void
   recipient?: Pick<GardenData, 'from' | 'to'>
   watered?: boolean
@@ -72,7 +72,7 @@ export default function GardenScene({
   variant = 'plot',
   flowers,
   autoBloom,
-  onAllBloomed,
+  instant = false,
   occasion,
   mood,
   sprouting = false,
@@ -81,6 +81,7 @@ export default function GardenScene({
   focused = null,
   onFocus,
   onPreview,
+  returnTo,
   recipient,
   watered = false,
   journalGardenId,
@@ -101,7 +102,7 @@ export default function GardenScene({
     ['--sun-strength' as string]: String(time.sunStrength),
     ['--garden-h' as string]: `${gardenHeight}px`,
   }
-  const [bloomedCount, setBloomedCount] = useState(0)
+  const [bloomedCount, setBloomedCount] = useState(instant ? flowers.length : 0)
   const placed = placeFlowers(flowers)
   /* Focus returns to the flower that opened the panel, so tabbing carries on from there rather
      than restarting at the top of the page. */
@@ -111,12 +112,17 @@ export default function GardenScene({
   const suppressNextPreview = useRef(false)
   const closeAndRestoreFocus = useCallback(() => {
     const previous = focused
+    const trigger = returnTo?.current
     onFocus?.(null)
+    if (trigger?.isConnected) {
+      trigger.focus()
+      return
+    }
     // Handing focus back counts as keyboard focus, so without this the preview reopens the panel
     // Escape just closed.
     suppressNextPreview.current = true
     if (previous !== null) slotRefs.current[previous]?.focus()
-  }, [focused, onFocus])
+  }, [focused, onFocus, returnTo])
 
   const gentle = occasionTone(occasion) === 'sensitive'
   const aura = auraFor(gentle ? undefined : mood)
@@ -129,9 +135,8 @@ export default function GardenScene({
   useEffect(() => {
     if (!autoBloom || sprouting) return
 
-    if (prefersReducedMotion()) {
+    if (instant || prefersReducedMotion()) {
       setBloomedCount(placed.length)
-      onAllBloomed?.()
       return
     }
     setBloomedCount(0)
@@ -147,12 +152,9 @@ export default function GardenScene({
       }, i * stagger)
       timers.push(t)
     })
-    if (placed.length > 0 && onAllBloomed) {
-      timers.push(setTimeout(onAllBloomed, (placed.length - 1) * stagger + BLOOM_HOLD_MS))
-    }
 
     return () => timers.forEach(clearTimeout)
-  }, [autoBloom, flowerSig, placed.length, onAllBloomed, silent, stagger, sprouting])
+  }, [autoBloom, flowerSig, placed.length, silent, stagger, sprouting, instant])
 
   const drifters =
     !recipient && !sprouting && !gentle && autoBloom && flowers.length > 0
@@ -183,8 +185,9 @@ export default function GardenScene({
         slotRefs.current[i] = element
       },
       title: flower.name,
-      onMouseEnter: () => {
-        if (revealed && window.matchMedia('(hover: hover) and (pointer: fine)').matches)
+      // The new meadow can appear under the pointer that just opened the envelope.
+      onMouseMove: () => {
+        if (revealed && focused !== i && window.matchMedia('(hover: hover) and (pointer: fine)').matches)
           (onPreview ?? onFocus)?.(i)
       },
       onFocus: (event) => {
@@ -205,6 +208,7 @@ export default function GardenScene({
     <div className={styles.plot}>
       {recipient ? (
         <LivingGarden
+          instant={instant}
           sceneRef={sceneRef}
           recipient={recipient}
           placements={placed}

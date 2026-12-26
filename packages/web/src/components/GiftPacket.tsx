@@ -8,7 +8,7 @@ import styles from './GiftPacket.module.css'
 
 const Parcel = lazyWithReload(() => import('./gift/Parcel'))
 
-export const GIFT_OPEN_MS = 1500
+export const GIFT_OPEN_MS = 1280
 
 export default function GiftPacket({
   from,
@@ -36,10 +36,8 @@ export default function GiftPacket({
   const id = useId()
   const actionLabel = preview ? 'preview the opening' : 'open the garden'
   const bunch = opening && flowers ? flowers : []
-  const post =
-    preview && !wrap && flowers?.length
-      ? { flowers, to: to || 'you', playful: occasionTone(occasion) === 'ordinary' }
-      : undefined
+  const playful = occasionTone(occasion) === 'ordinary'
+  const post = preview && !wrap && flowers?.length ? flowers : undefined
   return (
     <button
       type="button"
@@ -48,6 +46,7 @@ export default function GiftPacket({
       style={{ '--gift-open-ms': `${GIFT_OPEN_MS}ms` } as CSSProperties}
       data-opening={opening}
       data-post={post ? true : undefined}
+      data-delivery={!preview || undefined}
       onClick={onOpen}
       disabled={opening}
       aria-label={actionLabel}
@@ -65,7 +64,7 @@ export default function GiftPacket({
           </span>
         </span>
       ) : (
-        <GiftPacketEnvelope flowers={bunch} post={post} />
+        <GiftPacketEnvelope flowers={bunch} post={post} to={to || 'you'} playful={playful} />
       )}
       <span className={styles.meta}>
         <span id={id} className={styles.address}>
@@ -75,6 +74,11 @@ export default function GiftPacket({
             {from ? ' from ' + from : ', chosen for you.'}
           </span>
         </span>
+        {!preview && (
+          <span className={styles.inside} aria-hidden="true">
+            {count} {count === 1 ? 'flower' : 'flowers'} inside
+          </span>
+        )}
         <span className={`${styles.cta} ${preview ? styles.preview : styles.open}`}>
           {opening ? 'Opening…' : actionLabel}
           <svg

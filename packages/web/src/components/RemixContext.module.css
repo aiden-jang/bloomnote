@@ -4,8 +4,30 @@
   color: var(--text-dark);
   text-align: left;
   overflow-wrap: anywhere;
-  border-block: 1px solid var(--letter-line);
-  padding-top: 18px;
+  position: relative;
+  border-radius: 10px 22px 10px 10px;
+  padding: clamp(20px, 3vw, 32px);
+  background: var(--letter-paper);
+  box-shadow:
+    0 2px 4px #644d2e18,
+    0 12px 25px -17px #644d2e55;
+}
+.panel::before {
+  position: absolute;
+  top: -7px;
+  left: 42%;
+  content: '';
+  rotate: 3deg;
+  width: 20%;
+  height: 19px;
+  background: repeating-linear-gradient(112deg, #e5ad92a8 0 5px, #ffe7bfbf 5px 10px);
+}
+.reminder {
+  grid-column: 1/-1;
+  border-top: 1px dashed var(--letter-line);
+  padding-top: 14px;
+  font: 400 14px/1.55 var(--sans);
+  color: var(--text-mid);
 }
 .panel summary {
   color: var(--text-mid);
@@ -26,7 +48,7 @@
     grid-template-columns: minmax(0, 1fr) min(30%, 132px);
     gap: 8px 16px;
     align-items: center;
-    padding-top: 14px;
+    padding: 20px;
   }
   .panel details {
     grid-column: 1 / -1;

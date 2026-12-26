@@ -27,6 +27,7 @@ export default function FeelingMark({ kind }: { kind: Mark }) {
   return (
     <svg
       className={styles.icon}
+      data-feeling={kind}
       width="54"
       height="54"
       viewBox="0 0 64 64"
@@ -75,7 +76,12 @@ export default function FeelingMark({ kind }: { kind: Mark }) {
             fill={clay('cloud')}
           />
           <path d="M19 24Q22 17 29 17" stroke="white" opacity=".55" strokeWidth="2.6" strokeLinecap="round" />
+          <g className={styles.eyes} fill="#495c81">
+            <ellipse cx="26" cy="36" rx="1.85" ry="2.6" />
+            <ellipse cx="39" cy="36" rx="1.85" ry="2.6" />
+          </g>
           <path
+            className={styles.sleep}
             d="M23 36Q26 39.3 29 36M36 36Q39 39.3 42 36"
             stroke="#495c81"
             strokeWidth="1.8"
@@ -101,8 +107,16 @@ export default function FeelingMark({ kind }: { kind: Mark }) {
             strokeLinecap="round"
             opacity=".72"
           />
-          <path d="M13 8Q14 14 20 15Q14 16 13 23Q12 16 6 15Q12 14 13 8Z" fill={clay('star')} />
-          <path d="M51 43Q52 49 58 50Q52 51 51 58Q50 51 44 50Q50 49 51 43Z" fill={clay('star')} />
+          <path
+            className={styles.twinkle}
+            d="M13 8Q14 14 20 15Q14 16 13 23Q12 16 6 15Q12 14 13 8Z"
+            fill={clay('star')}
+          />
+          <path
+            className={styles.twinkle}
+            d="M51 43Q52 49 58 50Q52 51 51 58Q50 51 44 50Q50 49 51 43Z"
+            fill={clay('star')}
+          />
         </g>
       )}
       {kind === 'hug' && (
@@ -127,8 +141,20 @@ export default function FeelingMark({ kind }: { kind: Mark }) {
             strokeLinecap="round"
           />
           <path d="M32 57C13 47 26 35 32 43C39 35 52 47 32 57" fill={clay('pink')} />
-          <ellipse cx="18.5" cy="45" rx="12" ry="7.8" transform="rotate(29 18.5 45)" fill={clay('tan')} />
-          <ellipse cx="45.5" cy="45" rx="12" ry="7.8" transform="rotate(-29 45.5 45)" fill={clay('tan')} />
+          {[1, -1].map((side) => (
+            <g key={side} transform={side === 1 ? undefined : 'translate(64 0) scale(-1 1)'}>
+              <g className={styles.paw}>
+                <ellipse
+                  cx="18.5"
+                  cy="45"
+                  rx="12"
+                  ry="7.8"
+                  transform="rotate(29 18.5 45)"
+                  fill={clay('tan')}
+                />
+              </g>
+            </g>
+          ))}
         </g>
       )}
       {kind === 'water' && (

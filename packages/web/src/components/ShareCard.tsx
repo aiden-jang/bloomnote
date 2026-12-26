@@ -55,6 +55,7 @@ export default function ShareCard({
       <p className={styles.scheduleConfirm} id="link-access">
         Share the link with care. Anyone with it can read the note{garden.secret ? ' and its secret' : ''}
         {unlockAt ? ', even before the envelope opens.' : '.'}
+        {garden.previous && ' The link includes the original note and flowers too.'}
       </p>
       {unlockAt && (
         <p className={styles.scheduleConfirm}>

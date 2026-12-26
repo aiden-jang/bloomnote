@@ -122,6 +122,30 @@ test('a feeling sends before watering and a late initial read cannot erase it', 
   expect(waters).toBe(0)
 })
 
+test('a pending hug is confirmed only after the server records it', async ({ page }) => {
+  await open(page)
+  let release!: () => void
+  const pending = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route('**/api/garden/AbCdEf/feeling', async (route) => {
+    await pending
+    await route.fulfill({ json: { waters: 0, feelings: { hug: 1 } } })
+  })
+  const hug = page.getByRole('button', { name: 'A hug', exact: true })
+  try {
+    await hug.click()
+    await expect(hug).toHaveAttribute('aria-busy', 'true')
+    await expect(page.getByText('Sending a warm hug…')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Love', exact: true })).toBeDisabled()
+    await expect(page.getByText('Sent Alex a warm hug.')).toHaveCount(0)
+  } finally {
+    release()
+  }
+  await expect(page.getByRole('status').filter({ hasText: 'Sent Alex a warm hug.' })).toBeVisible()
+  await expect(page.locator('[data-feeling="hug"]')).toBeVisible()
+})
+
 test('all reaction targets fit a narrow phone after the note', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 })
   await open(page)

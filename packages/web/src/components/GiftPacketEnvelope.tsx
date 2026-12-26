@@ -2,6 +2,7 @@ import { useId, type CSSProperties } from 'react'
 import { drawableFlower, type FlowerSpec } from '../garden'
 import { FlowerHead } from './FlowerSVG'
 import ClayPaint, { useClayPaint } from './ClayPaint'
+import ClayBee from './ClayBee'
 import { Sprig, Star, WaxSeal } from './WaxSeal'
 import styles from './GiftPacket.module.css'
 
@@ -23,7 +24,7 @@ export function PacketBunch({ flowers }: { flowers: FlowerSpec[] }) {
         const [x, y, a] = stems[i + offset]!
         return (
           <g key={i} transform={`translate(${bunch.length % 2 === 0 ? 347 : 300} 206)`}>
-            <g className={styles.stem} style={{ '--stem-delay': `${550 + i * 48}ms` } as CSSProperties}>
+            <g className={styles.stem} style={{ '--stem-delay': `${470 + i * 36}ms` } as CSSProperties}>
               <path
                 d={`M0 82 Q${x * 0.2} ${y * 0.55} ${x} ${y}`}
                 stroke={flower.stemColor}
@@ -46,7 +47,37 @@ export function PacketBunch({ flowers }: { flowers: FlowerSpec[] }) {
   )
 }
 
-type Post = { flowers: FlowerSpec[]; to: string; playful: boolean }
+type Post = { flowers: FlowerSpec[]; playful: boolean }
+
+function DeliverySprigs() {
+  const { id, paint } = useClayPaint()
+  return (
+    <g className={styles.trimmings}>
+      <ClayPaint id={id} colors={{ sage: '#98bd77', mint: '#bbcf80', bud: '#ffac9b' }} />
+      {[1, -1].map((side) => (
+        <g key={side} transform={side === 1 ? 'translate(30 4)' : 'translate(581 214) scale(-.82 .82)'}>
+          <path d="M105 134Q34 118 32 10Q105 47 105 134" fill={paint('sage')} />
+          <path d="M92 164Q7 161-5 79Q66 91 92 164" fill={paint('mint')} />
+          <path d="M88 123Q68 85 45 39M70 154Q29 127 11 100" stroke="#536f3e" strokeWidth="3" opacity=".56" />
+          <path d="M146 93Q130 56 101 46" stroke="#819554" strokeWidth="5" />
+          <ellipse cx="97" cy="39" rx="14" ry="19" transform="rotate(-40 97 39)" fill={paint('bud')} />
+        </g>
+      ))}
+      <path
+        d="M468 16C496 5 518 30 534 33C560 39 562 9 547 12C524 17 550 56 581 49"
+        stroke="#96723e"
+        strokeDasharray="4 7"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <g color="#ebb043">
+        <Star x={28} y={60} r={11} />
+        <Star x={14} y={46} r={5} />
+        <Star x={570} y={200} r={10} />
+      </g>
+    </g>
+  )
+}
 
 function TuckedFlowers({ flowers, playful }: Post) {
   const { id, paint } = useClayPaint()
@@ -95,15 +126,19 @@ function TuckedFlowers({ flowers, playful }: Post) {
 export default function GiftPacketEnvelope({
   flowers,
   post,
+  to,
+  playful,
 }: {
   flowers: FlowerSpec[]
-  post?: Post | undefined
+  post?: FlowerSpec[] | undefined
+  to: string
+  playful: boolean
 }) {
   const id = 'packet' + useId().replace(/:/g, '')
-  const pink = post?.playful
+  const pink = playful
   const seam = pink ? '#c67e75' : '#c7aa77'
   return (
-    <span className={styles.picture} aria-hidden="true" data-finish={pink}>
+    <span className={styles.picture} aria-hidden="true" data-finish={post && playful}>
       <span className={styles.light} />
       <span className={styles.envelope}>
         <svg viewBox={post ? '0 -88 600 492' : '0 0 600 406'} fill="none" focusable="false">
@@ -136,7 +171,8 @@ export default function GiftPacketEnvelope({
             </pattern>
           </defs>
           <g className={styles.body}>
-            {post && <TuckedFlowers {...post} />}
+            {post && <TuckedFlowers flowers={post} playful={playful} />}
+            {!post && playful && <DeliverySprigs />}
             <g className={styles.back}>
               <rect x="51" y="65" rx="7" width="498" height="304" fill={`url(#${id}-lining)`} />
               {(!post || pink) && (
@@ -162,6 +198,25 @@ export default function GiftPacketEnvelope({
               />
             </g>
             <PacketBunch flowers={flowers} />
+            {playful && flowers.length > 0 && (
+              <g className={styles.escape}>
+                {[-223, -150, -75, 59, 145, 224].map((x, i) => (
+                  <g key={x} transform={`translate(${300 + x * 0.38} 144)`}>
+                    <path
+                      d="M0 0C-42 -9 -18 -44 0 -26C16 -47 38 -13 0 0"
+                      fill={flowers[i % flowers.length]!.petalColors[0]}
+                      style={
+                        {
+                          '--drift': x * 0.73 + 'px',
+                          '--rise': -181 + (i % 3) * 36 + 'px',
+                          animationDelay: 465 + (i % 3) * 49 + 'ms',
+                        } as CSSProperties
+                      }
+                    />
+                  </g>
+                ))}
+              </g>
+            )}
             <g className={styles.front}>
               <path
                 d="M51 69L300 228 549 69V362Q549 369 542 369H58Q51 369 51 362Z"
@@ -184,16 +239,6 @@ export default function GiftPacketEnvelope({
                 <Sprig x={500} y={347} angle={12} s={0.69} />
                 <Sprig x={500} y={347} angle={-30} s={0.48} />
               </g>
-              {!post && (
-                <>
-                  <path d="M165 317Q300 306 435 317" stroke="#b5a67d" strokeDasharray="2 5" />
-                  <g color="#b18d51">
-                    <Star x={299} y={336} r={9} />
-                    <Star x={283} y={337} r={3} />
-                    <Star x={315} y={337} r={3} />
-                  </g>
-                </>
-              )}
             </g>
             <g className={styles.lid}>
               <path
@@ -210,10 +255,10 @@ export default function GiftPacketEnvelope({
                 d="M76 78H524L310 221Q300 227 290 221Z"
                 stroke={seam}
                 strokeWidth="1.4"
-                strokeDasharray={post ? '5 5' : undefined}
+                strokeDasharray="5 5"
               />
               <path d="M79 81H521" stroke="#fffcf6" />
-              {post ? (
+              {post || pink ? (
                 <g transform="translate(300 122)" stroke={seam} strokeWidth="2" strokeLinecap="round">
                   <path d="M-84-8Q-56 2-28 2M84-8Q56 2 28 2" />
                   <path d="M0 11C-28-5-9-21 0-7C9-21 28-5 0 11" fill={seam} stroke="none" />
@@ -230,16 +275,19 @@ export default function GiftPacketEnvelope({
             </g>
             <g transform="translate(300 222) scale(1.15)">
               <g className={styles.stamp}>
-                <WaxSeal flower={post?.flowers[0]} />
+                <WaxSeal flower={post?.[0]} />
               </g>
             </g>
           </g>
         </svg>
-        {post && (
-          <span className={styles.tag}>
-            for <bdi>{post.to}</bdi>
+        {!post && playful && (
+          <span className={styles.courier}>
+            <ClayBee />
           </span>
         )}
+        <span className={styles.tag}>
+          for <bdi>{to}</bdi>
+        </span>
       </span>
     </span>
   )

@@ -1,4 +1,5 @@
 .row {
+  width: 100%;
   margin: 24px auto 0;
   max-width: 456px;
   min-width: 0;
@@ -62,7 +63,9 @@
   min-width: 0;
   flex: 1;
   max-width: 112px;
-  border-radius: 14px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--feeling-tone) 7%, var(--letter-paper));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--feeling-tone) 24%, transparent);
   transition: background 0.3s;
   font-size: 13px;
 }
@@ -220,8 +223,95 @@
   width: 70px;
   height: 70px;
 }
-.sent[data-fresh='true'] .flight .icon {
-  animation: feeling-spring 1.18s cubic-bezier(0.18, 0.55, 0.4, 1) both;
+.sleep {
+  opacity: 0;
+}
+.sent .eyes {
+  opacity: 0;
+}
+.sent .sleep {
+  opacity: 1;
+}
+.row[data-gentle='false']
+  :is(.sent[data-fresh='true'], .feelingsChips button:enabled:is(:focus-visible, :hover)) {
+  [data-feeling='love'] > g {
+    transform-origin: center;
+    animation: heartbeat 760ms ease-in-out;
+  }
+  .eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 440ms both;
+  }
+  .sleep {
+    animation: snooze 440ms both;
+  }
+  .twinkle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sparkle 640ms both;
+  }
+  .twinkle:last-child {
+    animation-delay: 130ms;
+  }
+  .paw {
+    transform-origin: 10px 42px;
+    animation: squeeze 870ms ease-in-out;
+  }
+}
+@keyframes heartbeat {
+  45% {
+    scale: 1.21;
+  }
+  70% {
+    scale: 0.97;
+  }
+  86% {
+    scale: 1.06;
+  }
+}
+@keyframes blink {
+  0%,
+  25% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  55%,
+  100% {
+    opacity: 0;
+    transform: scaleY(0.08);
+  }
+}
+@keyframes snooze {
+  0%,
+  40% {
+    opacity: 0;
+  }
+  65%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes sparkle {
+  0% {
+    transform: rotate(-50deg) scale(0.22);
+  }
+  45% {
+    transform: rotate(12deg) scale(1.55);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes squeeze {
+  40%,
+  65% {
+    transform: translate(4px, -1px) rotate(-16deg);
+  }
+}
+.feelingsChips button:disabled[aria-busy='true'] {
+  opacity: 1;
+  background: color-mix(in srgb, var(--feeling-tone) 12%, transparent);
 }
 @keyframes feeling-tip {
   0%,
@@ -248,26 +338,6 @@
   to {
     transform: translate(-4px, 27px);
     opacity: 0;
-  }
-}
-@keyframes feeling-spring {
-  0% {
-    opacity: 0;
-    transform: scale(0.35) rotate(-12deg);
-  }
-  25% {
-    opacity: 1;
-    transform: translateY(-12px) scale(1.13) rotate(9deg);
-  }
-  46% {
-    transform: translateY(2px) scale(0.98, 0.95) rotate(-5deg);
-  }
-  63% {
-    transform: translateY(-4px) scale(1.05) rotate(2deg);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
   }
 }
 @keyframes feeling-petal {

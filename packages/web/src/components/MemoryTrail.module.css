@@ -50,11 +50,26 @@ details[open] > .summary::after {
   list-style: none;
 }
 .page {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
   padding: clamp(26px, 3.4vw, 46px);
   background: linear-gradient(to left, #81715b0c, transparent 22px);
+}
+.page::before {
+  content: '';
+  position: absolute;
+  width: 21%;
+  top: -8px;
+  height: 18px;
+  left: 40%;
+  rotate: -4deg;
+  background: repeating-linear-gradient(112deg, #e5ad92a8 0 5px, #ffe7bfbf 5px 10px);
+}
+.page + .page::before {
+  rotate: 5deg;
+  background: repeating-linear-gradient(65deg, #99b19899 0 5px, #c6d7a888 5px 10px);
 }
 .page + .page {
   background: linear-gradient(to right, #81715b0e, transparent 22px);
@@ -162,6 +177,9 @@ details[open] > .summary::after {
     background: none;
     border-left: none;
     border-top: 1px dashed var(--letter-line);
+  }
+  .page + .page::before {
+    display: none;
   }
   .line {
     grid-column: 1 / -1;

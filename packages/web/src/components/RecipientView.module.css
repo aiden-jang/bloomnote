@@ -2,30 +2,34 @@
   max-width: var(--letter-width);
   margin: 0 auto;
   padding: 0 var(--folio-gutter) 60px;
-  animation: fadeUp 0.6s var(--ease-spring) both;
+  text-align: left;
 }
 
 .topLabel {
   max-width: 1080px;
-  margin: 40px auto 0;
-  text-align: left;
+  margin: 28px auto 0;
+  text-align: center;
 }
 .fromText {
   color: var(--green-deep);
-  font: 400 60px/1.06 var(--serif);
+  font: 400 clamp(44px, 5vw, 60px)/1.08 var(--serif);
   letter-spacing: -0.035em;
   text-wrap: balance;
+}
+.recipientName {
+  font-style: italic;
 }
 .headerDetails {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 18px;
-  margin-top: 16px;
+  margin-top: 10px;
+  justify-content: center;
 }
 .byline {
   color: var(--text-mid);
-  font-size: 14px;
+  font-size: 16px;
 }
 .savedLink {
   display: inline-flex;
@@ -38,17 +42,21 @@
 .folio {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 18px;
   max-width: 1080px;
   min-width: 0;
-  margin: 36px auto 0;
+  margin: 28px auto 0;
+}
+.wrap:is([data-reveal='sealed'], [data-reveal='opening']) .folio {
+  margin-top: 6px;
 }
 @media screen and (min-width: 801px) {
   .wrap .folio:has(.letterSide) {
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
-    column-gap: 52px;
+    column-gap: clamp(32px, 4vw, 52px);
+    row-gap: 18px;
     align-items: start;
   }
   .wrap .letterSide {
@@ -65,6 +73,59 @@
   max-width: 860px;
   min-width: 0;
   margin-inline: auto;
+  text-align: center;
+  border-radius: var(--folio-radius);
+}
+.folio:has(.letterSide) .gardenPlot {
+  position: relative;
+  background: var(--letter-paper);
+  padding: clamp(7px, 1vw, 12px) clamp(7px, 1vw, 12px) 0;
+  border-radius: 12px 26px 12px 12px;
+  box-shadow:
+    0 1px 2px #563f2726,
+    0 12px 25px -16px #4437244a;
+}
+.folio:has(.letterSide) .gardenPlot::before {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+  width: clamp(64px, 23%, 108px);
+  height: clamp(16px, 1.6vw, 23px);
+  top: -6px;
+  left: 7%;
+  rotate: -5deg;
+  z-index: 2;
+  background: repeating-linear-gradient(112deg, #e5ad92a8 0 5px, #ffe7bfbf 5px 10px);
+  clip-path: polygon(0 0, 100% 0, 98% 25%, 100% 50%, 98% 75%, 100% 100%, 0 100%, 2% 75%, 0 50%, 2% 25%);
+}
+.skip,
+.caption button {
+  min-height: 44px;
+  font: 500 14px/1.45 var(--sans);
+  background: none;
+  border: none;
+  color: var(--green-mid);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.caption {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+  padding-inline: 6px;
+  color: var(--text-mid);
+  font-size: 13px;
+}
+.caption button {
+  font-size: 13px;
+}
+.caption button span {
+  margin-left: 3px;
+}
+.wrap:is([data-reveal='sealed'], [data-reveal='opening']) .gardenPlot {
+  max-width: 500px;
 }
 .letterSide {
   width: 100%;
@@ -77,15 +138,7 @@
   --stamp-width: clamp(58px, 7vw, 92px);
   padding: 24px 30px 26px;
   text-align: left;
-  opacity: 0;
-  transform: translateY(10px);
-  transition:
-    opacity 0.8s ease,
-    transform 0.8s ease;
-}
-.messageWrap.visible {
-  opacity: 1;
-  transform: none;
+  scroll-margin-block-start: 18px;
 }
 .messageText,
 .sig,
@@ -95,6 +148,7 @@
   overflow-wrap: anywhere;
 }
 .messageText {
+  white-space: pre-wrap;
   color: var(--green-deep);
   font: var(--type-letter);
   letter-spacing: -0.012em;
@@ -137,6 +191,9 @@
   font-size: clamp(30px, 3vw, 36px);
   line-height: 1.6;
 }
+.readingNote[data-large='true'] ~ [data-open] p {
+  font-size: clamp(26px, 3vw, 32px);
+}
 .cta {
   min-width: 0;
   display: flex;
@@ -148,14 +205,12 @@
   padding-top: 16px;
   border-top: 1px solid var(--letter-line);
   text-align: center;
-  opacity: 0;
-  transition: opacity 1s ease 0.4s;
-}
-.cta.visible {
-  opacity: 1;
 }
 .ctaBtn {
   composes: primary from './FlowerPost.module.css';
+}
+.ctaBtn svg {
+  flex: none;
 }
 .ctaShareBtn {
   min-height: 44px;
@@ -244,47 +299,31 @@
 .ctaSubLink:hover {
   color: var(--green-deep);
 }
-.tapHint {
-  margin: 10px 0 0;
-  color: var(--text-mid);
-  text-align: center;
-  font-size: 12px;
-  animation: waitingIn 0.6s ease 0.26s both;
-}
 .legendWrap,
 .threadWrap {
   width: 100%;
   min-width: 0;
   max-width: 640px;
   margin-inline: auto;
-  opacity: 0;
-  transform: translateY(8px);
-  transition:
-    opacity 0.8s ease 0.2s,
-    transform 0.8s ease 0.2s;
+  scroll-margin-block-start: 18px;
+  border-radius: 16px;
 }
 .threadWrap {
   max-width: 1034px;
 }
-.legendWrap.visible,
-.threadWrap.visible {
-  opacity: 1;
-  transform: none;
-}
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal='blooming'][data-gentle='false'] .gardenPlot {
+    animation: rise 420ms var(--ease-arrive) backwards;
   }
-  to {
-    opacity: 1;
-    transform: none;
+  [data-reveal='blooming'][data-gentle='false'] .messageWrap {
+    animation: rise 360ms 100ms var(--ease-arrive) backwards;
   }
 }
-@keyframes waitingIn {
+@keyframes rise {
   from {
-    opacity: 0;
-    translate: 0 6px;
+    opacity: 0.3;
+    translate: 0 18px;
+    rotate: -1deg;
   }
   to {
     opacity: 1;
@@ -300,17 +339,18 @@
 @media (max-width: 800px) {
   .topLabel {
     padding-inline: 4px;
-    margin-top: 24px;
+    margin-top: 18px;
   }
   .fromText {
-    font-size: 42px;
-  }
-  .recipientName {
-    display: block;
+    font-size: clamp(32px, 9vw, 44px);
   }
   .folio {
     margin-top: 26px;
-    gap: 26px;
+    gap: 20px;
+  }
+  .wrap .letterSide,
+  .wrap .gardenPlot {
+    max-width: 600px;
   }
   .messageWrap {
     padding: 20px 24px 24px;
@@ -324,7 +364,7 @@
     padding-inline: 18px;
   }
   .byline {
-    font-size: 13px;
+    font-size: 14px;
   }
   .cta {
     gap: 10px 20px;
@@ -334,16 +374,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wrap,
-  .tapHint {
-    animation: none;
-  }
-  .messageWrap,
-  .legendWrap,
-  .cta,
-  .threadWrap {
-    transition: none;
-  }
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none;
@@ -376,9 +406,11 @@
     opacity: 1;
     transform: none;
   }
-  .wrap button:not([aria-controls='flower-peek']),
+  .wrap button:not([aria-controls='flower-peek'], .legendWrap button),
   .cta,
-  .tapHint,
+  .caption,
+  .skip,
+  .folio:has(.letterSide) .gardenPlot::before,
   .savedLink {
     display: none !important;
   }
@@ -402,8 +434,23 @@
 .inlinePreview .letterSide {
   padding-inline: 4px;
 }
-.inlinePreview .legendWrap {
-  padding-inline: 10px;
+.letterSide .legendWrap {
+  margin-top: 20px;
+  padding-inline: 4px;
+}
+@media (max-width: 355px) {
+  .caption {
+    justify-content: center;
+  }
+  .caption > span {
+    display: none;
+  }
+}
+.inlinePreview .caption {
+  justify-content: center;
+}
+.inlinePreview .caption > span {
+  display: none;
 }
 .previewBar {
   display: flex;

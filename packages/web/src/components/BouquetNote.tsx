@@ -5,16 +5,16 @@ import styles from './BouquetNote.module.css'
 
 interface Props {
   note: string
-  start?: boolean
+  instant?: boolean
 }
 
 // ~22ms reads as a brisk stream: fast enough not to test patience, slow enough to feel written.
 const TYPE_MS = 22
 
-export default function BouquetNote({ note, start = true }: Props) {
+export default function BouquetNote({ note, instant = false }: Props) {
   const text = note.trim()
   const parts = useMemo(() => graphemes(text), [text])
-  const reduced = prefersReducedMotion()
+  const reduced = instant || prefersReducedMotion()
   const [count, setCount] = useState(reduced ? parts.length : 0)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
@@ -22,10 +22,6 @@ export default function BouquetNote({ note, start = true }: Props) {
     if (!parts.length) return
     if (reduced) {
       setCount(parts.length)
-      return
-    }
-    if (!start) {
-      setCount(0)
       return
     }
     setCount(0)
@@ -41,7 +37,7 @@ export default function BouquetNote({ note, start = true }: Props) {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current)
     }
-  }, [parts, start, reduced])
+  }, [parts, reduced])
 
   if (!text) return null
 

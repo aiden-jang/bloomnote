@@ -87,16 +87,19 @@ it('sends a feeling without creating a watering gesture', async () => {
   expect(hasWatered('AbCdEf')).toBe(false)
 })
 
-it.each([new Response('', { status: 503 }), new Response('invalid json')])(
-  'does not remember a feeling after an unsuccessful response',
-  async (response) => {
-    const setItem = vi.fn()
-    vi.stubGlobal('localStorage', { getItem: () => null, setItem })
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response))
-    expect(await sendFeeling('AbCdEf', 'love')).toBeNull()
-    expect(setItem).not.toHaveBeenCalled()
-  },
-)
+it.each([
+  new Response('', { status: 503 }),
+  new Response('invalid json'),
+  Response.json({ waters: 3, feelings: { comfort: 1 } }),
+  Response.json({ waters: 3, feelings: { love: 0 } }),
+  Response.json({ waters: 3, feelings: { love: 'yes' } }),
+])('does not remember a feeling after an unsuccessful response', async (response) => {
+  const setItem = vi.fn()
+  vi.stubGlobal('localStorage', { getItem: () => null, setItem })
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response))
+  expect(await sendFeeling('AbCdEf', 'love')).toBeNull()
+  expect(setItem).not.toHaveBeenCalled()
+})
 
 it('distinguishes an empty recap from an incomplete one', async () => {
   const request = vi

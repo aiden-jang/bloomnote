@@ -26,7 +26,7 @@ export default function Watering({ gardenId, from, onWatered, occasion }: Props)
   const [watered, setWatered] = useState<'saved' | 'poured' | null>(() =>
     hasWatered(gardenId) ? 'saved' : null,
   )
-  const [busy, setBusy] = useState(false)
+  const [pending, setPending] = useState<Feeling | 'water' | null>(null)
   const [feeling, setFeeling] = useState<{ kind: Feeling; fresh: boolean } | null>(() => {
     const saved = rememberedFeeling(gardenId)
     return saved ? { kind: saved, fresh: false } : null
@@ -56,7 +56,7 @@ export default function Watering({ gardenId, from, onWatered, occasion }: Props)
     if (watered || busyRef.current) return
     busyRef.current = true
     interacted.current = true
-    setBusy(true)
+    setPending('water')
     // The gesture and drops happen on tap; a failed count update never asks for another watering.
     setWatered('poured')
     playWater()
@@ -65,14 +65,14 @@ export default function Watering({ gardenId, from, onWatered, occasion }: Props)
     const n = await sendWater(gardenId)
     if (n !== null) setWaters(n)
     busyRef.current = false
-    setBusy(false)
+    setPending(null)
   }
 
   const respond = async (next: Feeling): Promise<void> => {
     if (feeling || busyRef.current) return
     busyRef.current = true
     interacted.current = true
-    setBusy(true)
+    setPending(next)
     setError(null)
     const response = await sendFeeling(gardenId, next)
     if (response) {
@@ -81,7 +81,7 @@ export default function Watering({ gardenId, from, onWatered, occasion }: Props)
       setWaters((current) => Math.max(current, response.waters))
     } else setError('Couldn’t send that feeling. Try again.')
     busyRef.current = false
-    setBusy(false)
+    setPending(null)
   }
 
   const echoes = Object.entries(feelings).filter(
@@ -97,12 +97,12 @@ export default function Watering({ gardenId, from, onWatered, occasion }: Props)
             <div className={styles.flight} aria-hidden>
               {feeling.fresh &&
                 !gentle &&
-                Array.from({ length: 10 }, (_, i) => (
+                Array.from({ length: 6 }, (_, i) => (
                   <i
                     key={i}
                     style={
                       {
-                        '--feeling-deg': `${i * 36 + 8}deg`,
+                        '--feeling-deg': `${i * 60 + 8}deg`,
                         '--feeling-delay': `${(i % 3) * 0.07}s`,
                       } as CSSProperties
                     }
@@ -117,14 +117,19 @@ export default function Watering({ gardenId, from, onWatered, occasion }: Props)
         ) : (
           <div role="group" aria-label="send a feeling back">
             <div className={styles.prompt}>
-              <span>Send {name} a feeling</span>
+              <span aria-live="polite">
+                {pending && pending !== 'water'
+                  ? `Sending ${FEELING_COPY[pending].sent}…`
+                  : `Send ${name} a feeling`}
+              </span>
             </div>
             <div className={styles.feelingsChips}>
               {choices.map((kind) => (
                 <button
                   key={kind}
                   type="button"
-                  disabled={busy}
+                  disabled={pending !== null}
+                  aria-busy={pending === kind}
                   onClick={() => void respond(kind)}
                   style={tone(kind)}
                 >
@@ -146,7 +151,7 @@ export default function Watering({ gardenId, from, onWatered, occasion }: Props)
           type="button"
           className={styles.btn}
           onClick={() => void water()}
-          disabled={busy || !!watered}
+          disabled={pending !== null || !!watered}
           data-poured={watered === 'poured'}
         >
           <FeelingMark kind="water" />

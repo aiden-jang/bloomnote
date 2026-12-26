@@ -70,7 +70,7 @@ export function SecretNote({ secret }: { secret: string }) {
       </button>
       <div className={styles.note} id={id} hidden={!open}>
         {open && (
-          <p>
+          <p dir="auto">
             {secret}
             <svg viewBox="0 0 80 80" aria-hidden="true" focusable="false">
               <Sprig x={28} y={70} s={0.75} angle={20} />

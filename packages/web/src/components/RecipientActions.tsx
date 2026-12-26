@@ -10,12 +10,10 @@ import styles from './RecipientView.module.css'
 export default function RecipientActions({
   gardenData,
   gardenId,
-  msgVisible,
   onReplay,
 }: {
   gardenData: GardenData
   gardenId: string
-  msgVisible: boolean
   onReplay: () => void
 }) {
   const { from } = gardenData
@@ -25,11 +23,7 @@ export default function RecipientActions({
   const remixHref = buildRemixUrl(gardenId)
   const handleReplyClick = () => trackReplyStarted()
   return (
-    <div
-      className={`${styles.cta} ${msgVisible ? styles.visible : ''}`}
-      aria-hidden={!msgVisible}
-      style={{ visibility: msgVisible ? 'visible' : 'hidden' }}
-    >
+    <div className={styles.cta}>
       {shareError && (
         <div className={styles.shareFallback}>
           <p role="alert">{shareError}</p>
@@ -40,7 +34,15 @@ export default function RecipientActions({
         </div>
       )}
       <a href={remixHref} className={styles.ctaBtn} onClick={handleReplyClick}>
-        {from ? `grow ${from} a garden` : 'grow one back'}
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M21 20c-1-5-5-7-12-7v4L2 10l7-7v4c9 0 12 5 12 13Z"
+            stroke="currentColor"
+            strokeWidth="1.65"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span>{from ? `grow ${from} a garden` : 'grow one back'}</span>
       </a>
       <button
         type="button"

@@ -21,6 +21,7 @@ import { formatGardenDate } from '../lib/formatDate'
 import { playChime } from '../sound'
 import { hasWatered } from '../lib/water'
 import { prefersReducedMotion } from '../lib/motion'
+import { occasionTone } from '../lib/occasions'
 import styles from './RecipientView.module.css'
 
 interface Props {
@@ -29,11 +30,7 @@ interface Props {
   preview?: boolean
 }
 
-/* Long enough to cross the gap to the panel on purpose, short enough that leaving still feels
-   like letting go. */
-const FLOWER_PANEL_GRACE_MS = 260
-
-type Phase = 'sealed' | 'opening' | 'blooming'
+type Phase = 'sealed' | 'opening' | 'blooming' | 'reading'
 
 export default function RecipientView({ gardenData, gardenId, preview = false }: Props) {
   const { flowers, message, secret, from, to, bouquetNote, previous, createdAt, occasion, mood } = gardenData
@@ -52,7 +49,18 @@ export default function RecipientView({ gardenData, gardenId, preview = false }:
     }
   }, [user, gardenId, preview])
   const [phase, setPhase] = useState<Phase>('sealed')
-  const [msgVisible, setMsgVisible] = useState(false)
+  const [twoColumns, setTwoColumns] = useState(false)
+  // Keep the focus order consistent with the page when the meanings move below the letter.
+  useEffect(() => {
+    if (preview) return
+    const wide = window.matchMedia('screen and (min-width: 801px)')
+    const sync = () => setTwoColumns(wide.matches)
+    sync()
+    wide.addEventListener('change', sync)
+    return () => wide.removeEventListener('change', sync)
+  }, [preview])
+  const opened = phase === 'blooming' || phase === 'reading'
+  const gentle = occasionTone(occasion) === 'sensitive'
   // Re-key rather than reverse: the bloom timeline is local animation state, and replaying
   // should grow the same garden again.
   const [bloomVersion, setBloomVersion] = useState(0)
@@ -68,39 +76,55 @@ export default function RecipientView({ gardenData, gardenId, preview = false }:
 
   const headingRef = useRef<HTMLHeadingElement>(null)
   const packetRef = useRef<HTMLButtonElement>(null)
+  const letterRef = useRef<HTMLDivElement>(null)
+  const meaningsRef = useRef<HTMLDivElement>(null)
+  const skipRef = useRef<HTMLButtonElement>(null)
 
-  const handleOpen = (): void => {
-    setPhase(prefersReducedMotion() ? 'blooming' : 'opening')
-    playChime()
-    if (!preview) trackGardenBloomed()
+  const handleOpen = (direct = false): void => {
+    if (phase === 'sealed' && !preview) trackGardenBloomed()
+    if (direct) {
+      setPhase('reading')
+    } else {
+      setPhase(prefersReducedMotion() || gentle ? 'blooming' : 'opening')
+      playChime()
+    }
   }
 
   useEffect(() => {
     if (phase === 'opening') {
+      skipRef.current?.focus({ preventScroll: true })
+      const skip = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') setPhase('reading')
+      }
+      window.addEventListener('keydown', skip)
       const timer = setTimeout(() => setPhase('blooming'), GIFT_OPEN_MS)
-      return () => clearTimeout(timer)
+      return () => {
+        clearTimeout(timer)
+        window.removeEventListener('keydown', skip)
+      }
     }
     if (phase === 'blooming') headingRef.current?.focus()
+    if (phase === 'reading') {
+      letterRef.current?.focus({ preventScroll: true })
+      letterRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    }
   }, [phase])
 
   const handleReplayBloom = (): void => {
-    if (revealTimer.current) clearTimeout(revealTimer.current)
     focusFlower(null)
-    setMsgVisible(false)
     setBloomVersion((version) => version + 1)
+    plot.current?.focus({ preventScroll: true })
+    plot.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
     playChime()
   }
 
   const [focused, setFocused] = useState<number | null>(null)
 
   const panelPinned = useRef(false)
-  const releaseTimer = useRef<number | null>(null)
+  const legendButton = useRef<HTMLButtonElement | null>(null)
   const focusFlower = useCallback((index: number | null) => {
     panelPinned.current = false
-    if (releaseTimer.current !== null) {
-      window.clearTimeout(releaseTimer.current)
-      releaseTimer.current = null
-    }
+    legendButton.current = null
     setFocused(index)
   }, [])
   const previewFlower = useCallback(
@@ -109,34 +133,22 @@ export default function RecipientView({ gardenData, gardenId, preview = false }:
     },
     [focusFlower],
   )
-  const releaseFlower = useCallback(() => {
-    if (panelPinned.current) return
-    if (releaseTimer.current !== null) window.clearTimeout(releaseTimer.current)
-    releaseTimer.current = window.setTimeout(() => {
-      releaseTimer.current = null
-      /* A panel holding focus stays open. Someone typing a memory has their hands off the mouse, and
-         a drifting pointer must not close what they are writing in. */
-      if (panelPinned.current || document.activeElement?.closest('[data-flower-peek]')) return
-      setFocused(null)
-    }, FLOWER_PANEL_GRACE_MS)
-  }, [])
-  useEffect(
-    () => () => {
-      if (releaseTimer.current !== null) window.clearTimeout(releaseTimer.current)
-    },
-    [],
-  )
-
-  const [flowerTapped, setFlowerTapped] = useState(false)
-  useEffect(() => {
-    if (focused !== null) setFlowerTapped(true)
-  }, [focused])
+  const exploreFlower = (index: number, button: HTMLButtonElement) => {
+    legendButton.current = button
+    panelPinned.current = true
+    setFocused(index)
+    requestAnimationFrame(() => {
+      const detail = plot.current?.querySelector<HTMLElement>('[data-flower-peek]')
+      detail?.focus({ preventScroll: true })
+      detail?.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'instant' : 'smooth' })
+    })
+  }
 
   /* Render the PNG before the tap: navigator.share needs the gesture still live. */
   useEffect(() => {
-    if (preview || !msgVisible || flowers.length === 0) return
+    if (preview || !opened || flowers.length === 0) return
     prewarmGardenImage({ flowers, from, to, occasion })
-  }, [msgVisible, flowers, from, to, preview, occasion])
+  }, [opened, flowers, from, to, preview, occasion])
 
   const [watered, setWatered] = useState(() => !preview && !!gardenId && hasWatered(gardenId))
   const plot = useRef<HTMLDivElement>(null)
@@ -147,30 +159,31 @@ export default function RecipientView({ gardenData, gardenId, preview = false }:
     garden.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'instant' : 'smooth' })
   }
 
-  const revealTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  useEffect(() => {
-    if (phase !== 'blooming') return
-    // The sender's words arrive promptly, independently of the number of flowers.
-    revealTimer.current = setTimeout(() => setMsgVisible(true), prefersReducedMotion() ? 0 : 1200)
-    return () => {
-      if (revealTimer.current) clearTimeout(revealTimer.current)
-    }
-  }, [phase, bloomVersion])
-  const handleAllBloomed = useCallback(() => setMsgVisible(true), [])
-
   const rewrap = () => {
     setPhase('sealed')
-    setMsgVisible(false)
     focusFlower(null)
-    setFlowerTapped(false)
-    setBloomVersion((version) => version + 1)
+    setBloomVersion(0)
     requestAnimationFrame(() => packetRef.current?.focus())
   }
+
+  const meanings = opened && flowers.length > 0 && (
+    <div
+      className={styles.legendWrap}
+      ref={meaningsRef}
+      tabIndex={-1}
+      role="group"
+      aria-label="Flower meanings"
+    >
+      <FlowerLegend flowers={flowers} focused={focused} onExplore={exploreFlower} />
+    </div>
+  )
 
   return (
     <div
       data-letter-page={preview ? undefined : 'recipient'}
       data-recipient-preview={preview || undefined}
+      data-reveal={phase}
+      data-gentle={gentle}
       className={preview ? styles.inlinePreview : styles.wrap}
       onPointerDownCapture={({ target }) => {
         if (target instanceof Element && target.closest('[data-flower-peek]')) panelPinned.current = true
@@ -180,7 +193,7 @@ export default function RecipientView({ gardenData, gardenId, preview = false }:
       }}
     >
       {!preview && <LetterHeader />}
-      {preview && phase === 'blooming' && (
+      {preview && opened && (
         <div className={styles.previewBar}>
           <span>Recipient preview</span>
           <button type="button" onClick={rewrap}>
@@ -188,7 +201,7 @@ export default function RecipientView({ gardenData, gardenId, preview = false }:
           </button>
         </div>
       )}
-      {(!preview || phase === 'blooming') && (
+      {(!preview || opened) && (
         <RecipientHeader
           from={from}
           to={to}
@@ -199,58 +212,85 @@ export default function RecipientView({ gardenData, gardenId, preview = false }:
       )}
 
       <div className={styles.folio}>
-        <div className={styles.gardenPlot} ref={plot}>
-          {phase !== 'blooming' ? (
-            <GiftPacket
-              from={from}
-              to={to}
-              count={flowers.length}
-              opening={phase === 'opening'}
-              onOpen={handleOpen}
-              buttonRef={packetRef}
-              flowers={flowers}
-              occasion={occasion}
-              wrap={preview || typeof window === 'undefined' ? null : readGiftWrap(window.location.search)}
-              preview={preview}
-            />
+        <div className={styles.gardenPlot} ref={plot} tabIndex={-1}>
+          {!opened ? (
+            <>
+              <GiftPacket
+                from={from}
+                to={to}
+                count={flowers.length}
+                opening={phase === 'opening'}
+                onOpen={() => handleOpen()}
+                buttonRef={packetRef}
+                flowers={flowers}
+                occasion={occasion}
+                wrap={preview || typeof window === 'undefined' ? null : readGiftWrap(window.location.search)}
+                preview={preview}
+              />
+              {(!preview || phase === 'opening') && (
+                <button type="button" className={styles.skip} ref={skipRef} onClick={() => handleOpen(true)}>
+                  read the note now
+                </button>
+              )}
+            </>
           ) : (
-            <GardenScene
-              recipient={{ from, to }}
-              flowers={flowers}
-              autoBloom={phase === 'blooming'}
-              onAllBloomed={handleAllBloomed}
-              focused={focused}
-              onFocus={focusFlower}
-              onPreview={previewFlower}
-              watered={watered}
-              journalGardenId={preview ? undefined : gardenId}
-              readOnly={preview}
-              occasion={occasion}
-              mood={mood}
-              key={`recipient-${bloomVersion}`}
-            />
-          )}
-          {msgVisible && flowers.length > 0 && !flowerTapped && (
-            <p className={styles.tapHint}>tap a flower to see what it means</p>
+            <>
+              <GardenScene
+                recipient={{ from, to }}
+                flowers={flowers}
+                autoBloom
+                instant={bloomVersion === 0 && (phase === 'reading' || gentle)}
+                focused={focused}
+                onFocus={focusFlower}
+                onPreview={previewFlower}
+                returnTo={legendButton}
+                watered={watered}
+                journalGardenId={preview ? undefined : gardenId}
+                readOnly={preview}
+                occasion={occasion}
+                mood={mood}
+                key={`recipient-${bloomVersion}`}
+              />
+              {flowers.length > 0 && (
+                <div className={styles.caption}>
+                  <span>tap a flower to explore</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      meaningsRef.current?.focus({ preventScroll: true })
+                      meaningsRef.current?.scrollIntoView({
+                        block: 'start',
+                        behavior: prefersReducedMotion() ? 'instant' : 'smooth',
+                      })
+                    }}
+                  >
+                    flower meanings <span aria-hidden>↓</span>
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
 
-        {/* Everything below the plot renders only after the garden is opened. While sealed these would
-          sit at opacity 0, present and focusable but invisible. */}
-        {phase === 'blooming' && (
+        {opened && (
           <>
+            {twoColumns && meanings}
             <div className={styles.letterSide}>
               <div
-                className={`${styles.messageWrap} ${msgVisible ? styles.visible : ''}`}
-                aria-hidden={!msgVisible}
-                style={{ visibility: msgVisible ? 'visible' : 'hidden' }}
+                className={styles.messageWrap}
+                ref={letterRef}
+                tabIndex={-1}
+                role="region"
+                aria-label="The letter"
               >
                 <span className={styles.paperMark} aria-hidden="true">
                   <PaperFlower />
                 </span>
                 {message ? (
                   <ReadingSize>
-                    <p className={styles.messageText}>{message}</p>
+                    <p className={styles.messageText} dir="auto">
+                      {message}
+                    </p>
                     {from && <p className={styles.sig}>{from}</p>}
                   </ReadingSize>
                 ) : (
@@ -258,12 +298,13 @@ export default function RecipientView({ gardenData, gardenId, preview = false }:
                     a garden, for you.
                   </p>
                 )}
-                {bouquetNote && <BouquetNote note={bouquetNote} start={msgVisible} />}
+                {bouquetNote && <BouquetNote note={bouquetNote} instant={phase === 'reading' || gentle} />}
                 {secret && <SecretNote key={gardenId} secret={secret} />}
                 {grownOn && <p className={styles.grownOn}>grown {grownOn}</p>}
               </div>
 
-              {!preview && msgVisible && gardenId && (
+              {!twoColumns && meanings}
+              {!preview && gardenId && (
                 <Watering
                   key={gardenId}
                   from={from}
@@ -273,34 +314,12 @@ export default function RecipientView({ gardenData, gardenId, preview = false }:
                 />
               )}
               {!preview && (
-                <RecipientActions
-                  gardenData={gardenData}
-                  gardenId={gardenId}
-                  msgVisible={msgVisible}
-                  onReplay={handleReplayBloom}
-                />
+                <RecipientActions gardenData={gardenData} gardenId={gardenId} onReplay={handleReplayBloom} />
               )}
-            </div>
-            <div
-              className={`${styles.legendWrap} ${msgVisible ? styles.visible : ''}`}
-              aria-hidden={!msgVisible}
-              style={{ visibility: msgVisible ? 'visible' : 'hidden' }}
-            >
-              <FlowerLegend
-                flowers={flowers}
-                focused={focused}
-                onFocus={focusFlower}
-                onPreview={previewFlower}
-                onFocusRelease={releaseFlower}
-              />
             </div>
 
             {!preview && previous && (
-              <div
-                className={`${styles.threadWrap} ${msgVisible ? styles.visible : ''}`}
-                aria-hidden={!msgVisible}
-                style={{ visibility: msgVisible ? 'visible' : 'hidden' }}
-              >
+              <div className={styles.threadWrap}>
                 <MemoryTrail previous={previous} current={gardenData} />
               </div>
             )}
