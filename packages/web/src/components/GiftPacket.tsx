@@ -1,6 +1,7 @@
 import { useId, type CSSProperties, type RefObject } from 'react'
 import GiftPacketEnvelope, { PacketBunch } from './GiftPacketEnvelope'
 import { lazyWithReload } from '../lib/lazyWithReload'
+import { occasionTone } from '../lib/occasions'
 import type { GiftWrap } from '../lib/giftWrap'
 import type { FlowerSpec } from '../garden'
 import styles from './GiftPacket.module.css'
@@ -18,6 +19,7 @@ export default function GiftPacket({
   preview = false,
   buttonRef,
   flowers,
+  occasion,
   wrap,
 }: {
   from: string
@@ -28,11 +30,16 @@ export default function GiftPacket({
   preview?: boolean
   buttonRef?: RefObject<HTMLButtonElement>
   flowers?: FlowerSpec[] | undefined
+  occasion?: string | undefined
   wrap?: GiftWrap | null
 }) {
   const id = useId()
   const actionLabel = preview ? 'preview the opening' : 'open the garden'
   const bunch = opening && flowers ? flowers : []
+  const post =
+    preview && !wrap && flowers?.length
+      ? { flowers, to: to || 'you', playful: occasionTone(occasion) === 'ordinary' }
+      : undefined
   return (
     <button
       type="button"
@@ -40,6 +47,7 @@ export default function GiftPacket({
       className={styles.packet}
       style={{ '--gift-open-ms': `${GIFT_OPEN_MS}ms` } as CSSProperties}
       data-opening={opening}
+      data-post={post ? true : undefined}
       onClick={onOpen}
       disabled={opening}
       aria-label={actionLabel}
@@ -57,7 +65,7 @@ export default function GiftPacket({
           </span>
         </span>
       ) : (
-        <GiftPacketEnvelope flowers={bunch} />
+        <GiftPacketEnvelope flowers={bunch} post={post} />
       )}
       <span className={styles.meta}>
         <span id={id} className={styles.address}>

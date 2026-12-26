@@ -3,26 +3,6 @@ import { prefersReducedMotion } from '../lib/motion'
 import type { FlowerSpec } from '../garden'
 import styles from './Composer.module.css'
 
-export function Spinner() {
-  return (
-    <span className={styles.spinner} aria-hidden>
-      <svg width="20" height="26" viewBox="0 0 20 26" fill="none">
-        <line
-          x1="10"
-          y1="26"
-          x2="10"
-          y2="10"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          className={styles.sproutStem}
-        />
-        <path d="M 10 14 Q 17 9, 14 16 Q 11 15, 10 14" fill="currentColor" className={styles.sproutLeaf} />
-      </svg>
-    </span>
-  )
-}
-
 /* Don't merge this with the plot's ambient drift. That one loops forever and belongs to the
    scene; this one falls once, when a garden is finished. */
 const FALL_MS = 4200

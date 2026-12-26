@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import ClayHead from './ClayHead'
+import { FlowerHead } from './FlowerSVG'
 import type { FlowerSpec } from '../garden'
 
 const cosmos: FlowerSpec = {
@@ -43,7 +44,7 @@ export function Star({ x, y, r }: { x: number; y: number; r: number }) {
   )
 }
 
-export function WaxSeal({ red = false }: { red?: boolean }) {
+export function WaxSeal({ red = false, flower }: { red?: boolean; flower?: FlowerSpec | undefined }) {
   const id = 'wax' + useId().replace(/:/g, '')
   const colors = red
     ? ['#fb9072', '#c14b37', '#81251f', '#661813']
@@ -76,6 +77,10 @@ export function WaxSeal({ red = false }: { red?: boolean }) {
           <Sprig x={-7} y={19} s={0.5} angle={18} />
           <Star x={11} y={6} r={5} />
           <Star x={-13} y={-10} r={3} />
+        </g>
+      ) : flower ? (
+        <g transform="rotate(-12) translate(-31 -31)" data-flower-seal="">
+          <FlowerHead flower={flower} size={62} />
         </g>
       ) : (
         <g transform="scale(.68) rotate(-14)">

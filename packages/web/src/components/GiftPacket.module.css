@@ -36,6 +36,94 @@
   inset: 0 0 -4%;
   background: radial-gradient(ellipse closest-side, #f3cb803d 0%, #ffeba950 52%, transparent);
 }
+.envelope > svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.packet[data-post] {
+  container-type: inline-size;
+}
+.packet[data-post] .meta {
+  padding: 4px 0 0;
+  gap: 12px;
+}
+.packet[data-post] .to {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.packet[data-post] .cta {
+  margin-top: 0;
+}
+.tag {
+  position: absolute;
+  top: 75%;
+  left: 50%;
+  translate: -50% 0;
+  rotate: 2deg;
+  width: fit-content;
+  min-width: 34%;
+  max-width: 60%;
+  padding: 1.1cqw 5.2cqw;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--green-deep);
+  background: linear-gradient(165deg, #fffef7, #fff2d9);
+  border: 1px solid #a177484d;
+  border-radius: 1cqw;
+  box-shadow:
+    0 1cqw 1.5cqw #64322223,
+    inset 0 0 0 0.6cqw #fffdf5;
+  font: italic 450 5.2cqw/1.25 var(--serif);
+}
+.tag::before {
+  content: '';
+  position: absolute;
+  left: 1.9cqw;
+  top: 50%;
+  translate: 0 -50%;
+  width: 1.2cqw;
+  height: 1.2cqw;
+  border-radius: 50%;
+  background: #a67e4a;
+  box-shadow: 0 0 0 0.35cqw #e3bc75;
+}
+.packet[data-opening='true'] .tag {
+  animation: away 210ms both;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .packet[data-opening='false'] .picture[data-finish='true'] {
+    animation: settle 560ms var(--ease-arrive) both;
+  }
+  .packet[data-opening='false'] .picture[data-finish='true'] .stamp {
+    animation: pressSeal 360ms 200ms cubic-bezier(0.22, 0.85, 0.36, 1.2) backwards;
+  }
+}
+@keyframes settle {
+  from {
+    transform: translateY(-12px) rotate(3deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes pressSeal {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) rotate(14deg) scale(1.35);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.95);
+  }
+  to {
+    transform: none;
+  }
+}
 .envelope,
 .mini {
   position: relative;

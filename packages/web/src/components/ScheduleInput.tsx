@@ -203,7 +203,8 @@ export default function ScheduleInput({ open, value, error, onOpen, onChange, on
         </div>
 
         <p className={styles.scheduleSummary}>
-          Share the link yourself. The garden stays sealed until the time you choose.
+          You share the link yourself. The envelope opens at the time you choose, but anyone with the link can
+          access the note earlier.
         </p>
         <div className={styles.schedulePresets}>
           {presetChips.map((chip) => (

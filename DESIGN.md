@@ -39,22 +39,29 @@ beside the headline on phones so the letter stays put as the writer types.
 
 The bee wears a petal hat on click, tap or keyboard activation. Sympathy and get-well notes
 keep the pot and plant still and omit the face, bee and sparkles. Reduced motion shows each
-pose immediately. While the garden grows, the live meadow and Cancel button
-appear above the sender's note on paper. The finished composer presents an addressed
-ivory packet with a clay flower sticker and small specimens of the chosen flowers. On desktop
-the packet sits beside the sharing controls. On phones it appears above them. Its inline
+pose immediately. As the garden grows, seeds settle, leaves unfurl and stems rise in a
+small meadow. The bee visits the flower on the desk. As soon as the design arrives, the
+chosen flowers replace the buds while the garden saves. Cancel and the original note
+stay in place. A fast response can skip any of these poses.
+
+The sender sees a blush envelope with a name tag, the saved flowers peeking out and
+one of those flowers on the wax seal. Sympathy and get-well gifts use ivory paper and
+skip the finishing flourish. The recipient's sealed packet keeps the flowers a surprise.
+On desktop the packet sits beside the sharing controls. On phones it appears above them. Its inline
 preview reuses the recipient view. Opening it reveals the saved garden, original note, optional
 secret and meanings. A rewrap action restores focus to the packet. The ready heading receives focus after
 generation. The growing and ready headings begin at the same height. Focus changes without
 scrolling an already visible heading. The result panel crossfades in place, with a short entrance
 fade where view transitions are unavailable and an immediate handoff under reduced motion.
-Primary sharing sits above the selectable garden link. Image saving, different
-flowers and another garden remain secondary. The actual recipient link is available separately.
-A failed reroll retains the previous gift.
+Share garden is primary where native sharing is available. Elsewhere Copy link is primary.
+The selectable URL, copy action and actual recipient link remain available in either case.
+Gift wrap and image saving sit together above different flowers and make another.
+Replacement flowers get their own link. A failed reroll restores the previous gift and link.
 
 The sender preview does not record recipient visits, received-library entries, reactions or flower
-journal edits. The sender's scheduled-gift screen displays its saved opening time with year and timezone;
-the sender can preview the future opening without changing when the actual recipient link opens.
+journal edits. The sender's scheduled-gift screen displays its saved opening time with year and
+timezone. The sender can preview the opening early. Scheduling controls the reveal. Anyone
+with the link can still access the note and any secret before the opening time.
 
 On desktop the open meadow sits to the left of the letter, with flower meanings below
 the meadow. On phones the garden leads, followed by the letter and meanings. The garden has

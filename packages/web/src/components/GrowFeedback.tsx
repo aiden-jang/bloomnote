@@ -2,7 +2,6 @@ import { occasionTone } from '../lib/occasions'
 import type { ReactNode } from 'react'
 import { useResultHeading } from '../lib/useResultHeading'
 import { supportsViewTransition } from '../lib/viewTransition'
-import { Spinner } from './ComposerBloom'
 import DeskPlant from './DeskPlant'
 import styles from './GardenResult.module.css'
 
@@ -35,10 +34,9 @@ export default function GrowFeedback({
         <DeskPlant stage="bloom" playful={playful} />
       </div>
       <div>
-        <div className={styles.designingRow} role="status" aria-live="polite">
-          <Spinner />
-          <span>{statusText || 'choosing flowers…'}</span>
-        </div>
+        <p className={styles.designingRow} role="status">
+          {statusText || 'choosing flowers…'}
+        </p>
         <div className={styles.garden}>{scene}</div>
         <button className={styles.cancelBtn} onClick={onCancel}>
           cancel

@@ -62,6 +62,9 @@ describe('ready-to-give presentation', () => {
     expect(html).not.toContain(garden.message)
     expect(html).not.toContain(garden.secret)
     expect(html).toContain('data-recipient-preview="true"')
+    expect(html).toContain('data-tucked')
+    expect(html).toContain('data-flower-seal')
+    expect(html).not.toContain(garden.flowers[0]!.meaning)
     expect(html).not.toContain('data-letter-page="recipient"')
   })
 
@@ -102,7 +105,11 @@ describe('ready-to-give presentation', () => {
     expect(fallback).toContain(`value="${props.shareUrl}"`)
     expect(fallback).toContain('copy link')
     expect(fallback).not.toContain('>share garden<')
-    expect(card({ canShare: true })).toContain('>share garden<')
+    const native = card({ canShare: true })
+    expect(native).toContain('>share garden<')
+    expect(native).toContain('>copy link<')
+    expect(native).toContain('aria-describedby="link-access"')
+    expect(native).toContain('Anyone with it can read the note and its secret.')
   })
 
   it('distinguishes a scheduled recipient link from the sender’s available preview', () => {
@@ -114,11 +121,12 @@ describe('ready-to-give presentation', () => {
     expect(html).toContain(`href="${props.shareUrl}"`)
   })
 
-  it('keeps the previous link and error visible while replacement flowers are unavailable', () => {
+  it('withholds the previous link during a reroll and restores it on failure', () => {
     const html = card({ isRerolling: true, statusText: 'choosing different flowers…' })
     expect(html).toContain('role="status"')
     expect(html).toContain('choosing different flowers…')
     expect(html).not.toContain('data-recipient-preview')
+    expect(html).not.toContain(props.shareUrl)
     expect(card({ errorText: 'Your previous garden is still available.' })).toContain(
       `value="${props.shareUrl}"`,
     )

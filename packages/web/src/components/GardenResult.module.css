@@ -8,7 +8,7 @@
 .shareCard {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px 58px;
+  gap: 12px clamp(28px, 5vw, 58px);
   max-width: 1080px;
   align-items: start;
 }
@@ -78,8 +78,12 @@
   max-width: 52ch;
   overflow-wrap: anywhere;
   color: var(--text-mid);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
+}
+.scheduleConfirm + .scheduleConfirm {
+  padding-left: 14px;
+  border-left: 3px solid var(--letter-backing);
 }
 .garden {
   margin: 50px 0 28px;
@@ -88,11 +92,22 @@
 }
 .recipientPreview {
   min-width: 0;
+}
+.recipientPreview:has(h3) {
   padding: 22px 16px;
   border: 1px solid #d1dacb;
   border-radius: 22px;
   background: #f3f5ed;
   box-shadow: inset 0 1px #ffffffaa;
+}
+.replacing {
+  justify-items: center;
+  text-align: center;
+  color: var(--text-mid);
+}
+.replacing > [data-plant] {
+  max-width: 320px;
+  margin: auto;
 }
 .paper {
   min-width: 0;
@@ -107,68 +122,69 @@
   .shareCard > * {
     grid-column: 2;
   }
-  .shareCard > .recipientPreview {
+  .shareCard > .recipientPreview,
+  .shareCard > .replacing {
     grid-column: 1;
     grid-row: 1 / span 4;
   }
 }
 .urlBox {
-  display: grid;
-  gap: 9px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 10px;
   min-width: 0;
   color: var(--text-mid);
+  margin-top: 10px;
 }
-.urlLabel,
-.urlStatus {
-  font-size: 13px;
+.urlLabel {
+  font-size: 14px;
+  font-weight: 500;
 }
 .urlText {
   width: 100%;
   min-width: 0;
   min-height: 46px;
-  padding: 12px;
-  border: 1px solid #c5d0bd;
-  border-radius: 8px;
-  background: #fffdf899;
+  padding: 12px 14px;
+  border: 1px solid #bfcfb9;
+  border-radius: 14px;
+  background: #fffdf8cc;
   color: var(--green-deep);
   font: 400 14px/1.5 var(--sans);
 }
 .shareActions {
   display: grid;
-  gap: 8px;
-  margin-top: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 10px;
+  margin-top: 22px;
+}
+.shareBtn {
+  composes: primary from './FlowerPost.module.css';
+  width: 100%;
 }
 .wrapLink {
   composes: secondary from './FlowerPost.module.css';
 }
-.shareActionsPrimary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 18px;
-}
-.shareActionsPrimary > button {
-  flex: 1 1 140px;
-}
-.shareActionsPrimary > .shareBtn {
-  flex-grow: 2;
-}
-.shareBtn {
-  composes: primary from './FlowerPost.module.css';
-}
-.copyBtn {
-  composes: primary from './FlowerPost.module.css';
-}
-.copyBtnSecondary {
+.saveImage {
   composes: secondary from './FlowerPost.module.css';
 }
-.shareActions > .copyBtnSecondary {
-  background: transparent;
-  border: 0;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.shareActions :is(.wrapLink, .saveImage) {
+  font-size: 14px;
+  font-weight: 500;
+  background: #fffdf78a;
+  border-radius: 16px;
+  padding: 10px 6px;
+  gap: 7px;
+}
+.shareActions :is(.wrapLink, .saveImage):hover {
+  background: var(--letter-paper);
+}
+.shareActions svg {
+  flex: none;
 }
 .shareMore {
+  grid-column: 1 / -1;
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
@@ -179,6 +195,7 @@
 .rerollBtn,
 .resetBtn,
 .cancelBtn,
+.inlineCopy,
 .fullRevealPreview {
   display: inline-flex;
   justify-content: center;
@@ -204,13 +221,10 @@
   overflow-wrap: anywhere;
 }
 .designingRow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+  line-height: 26px;
   margin-top: 24px;
   color: var(--text-mid);
-  font-size: 14px;
+  font-size: 15px;
 }
 .growingAside {
   margin-top: 20px;
@@ -231,16 +245,25 @@
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+.inlineCopy {
+  font-weight: 600;
+  color: var(--green-deep);
+}
 .fullRevealPreview {
-  display: flex;
-  width: fit-content;
-  margin-top: 8px;
   font-size: 13px;
 }
 @media (max-width: 800px) {
   .shareTitle {
-    font-size: 40px;
+    font-size: clamp(32px, 9.4vw, 42px);
     line-height: 1.12;
+  }
+  .shareCard {
+    max-width: 540px;
+    gap: 14px;
+  }
+  .scheduleConfirm {
+    font-size: 14px;
+    line-height: 1.45;
   }
   .designingPanel {
     grid-template-columns: minmax(0, 1fr);
@@ -274,10 +297,15 @@
   .shareMore {
     gap: 8px 12px;
   }
-  .recipientPreview {
-    margin-top: 8px;
+  .recipientPreview:has(h3) {
     padding: 12px 8px;
     border-radius: 18px;
+  }
+}
+@media (max-width: 355px) {
+  .shareActions :is(.wrapLink, .saveImage) {
+    flex-direction: column;
+    gap: 2px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

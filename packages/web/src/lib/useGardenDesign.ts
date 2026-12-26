@@ -104,10 +104,12 @@ export function useGardenDesign(remixSeed: GardenData | undefined): GardenDesign
       if (designingRef.current) return
       designingRef.current = true
       setRerollAttempt(0)
+      // A fast response can arrive before the view transition captures the writing desk.
+      say('planting the seeds…')
+      setGarden(null)
       withViewTransition(() => {
         setPhase('designing')
         setErrorText(null)
-        say('choosing flowers…')
       })
 
       const ctrl = new AbortController()
@@ -126,7 +128,7 @@ export function useGardenDesign(remixSeed: GardenData | undefined): GardenDesign
 
         // Don't fall back to a self-contained URL here. It costs the user the garden they waited
         // five seconds for, but a share link that silently half-works is worse.
-        say('saving the garden…')
+        say('wrapping your garden…')
 
         const shortId = await createShortGarden(
           data,
@@ -169,6 +171,7 @@ export function useGardenDesign(remixSeed: GardenData | undefined): GardenDesign
           durationMs: Math.round(performance.now() - startedAt),
         })
       } catch (err) {
+        setGarden(null)
         if (ctrl.signal.aborted) {
           // Capturing the draft for a view transition while restoring focus can crash WebKit.
           setPhase('idle')
@@ -221,6 +224,7 @@ export function useGardenDesign(remixSeed: GardenData | undefined): GardenDesign
         const result = await designGarden(request(fields), { signal: ctrl.signal })
         ctrl.signal.throwIfAborted()
         const data = buildGardenData(fields, result)
+        say('wrapping the new flowers…')
 
         const shortId = await createShortGarden(
           data,

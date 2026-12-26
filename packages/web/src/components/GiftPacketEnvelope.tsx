@@ -1,6 +1,7 @@
 import { useId, type CSSProperties } from 'react'
 import { drawableFlower, type FlowerSpec } from '../garden'
 import { FlowerHead } from './FlowerSVG'
+import ClayPaint, { useClayPaint } from './ClayPaint'
 import { Sprig, Star, WaxSeal } from './WaxSeal'
 import styles from './GiftPacket.module.css'
 
@@ -45,121 +46,201 @@ export function PacketBunch({ flowers }: { flowers: FlowerSpec[] }) {
   )
 }
 
-export default function GiftPacketEnvelope({ flowers }: { flowers: FlowerSpec[] }) {
-  const id = 'packet' + useId().replace(/:/g, '')
+type Post = { flowers: FlowerSpec[]; to: string; playful: boolean }
+
+function TuckedFlowers({ flowers, playful }: Post) {
+  const { id, paint } = useClayPaint()
+  const bunch = flowers.slice(0, 5)
+  const spacing = bunch.length > 3 ? 84 : 108
   return (
-    <span className={styles.picture} aria-hidden="true">
-      <span className={styles.light} />
-      <svg viewBox="0 0 600 406" className={styles.envelope} fill="none" focusable="false">
-        <defs>
-          <linearGradient id={id + '-lining'} x2=".15" y2="1">
-            <stop stopColor="#183a3b" />
-            <stop offset="1" stopColor="#719075" />
-          </linearGradient>
-          <linearGradient id={id + '-shell'} x1=".2" y1="0" x2=".7" y2="1">
-            <stop stopColor="#fffdfa" />
-            <stop offset=".6" stopColor="#eee4cc" />
-            <stop offset="1" stopColor="#dfd0b4" />
-          </linearGradient>
-          <linearGradient id={id + '-flap'} x1=".18" y1="0" x2=".8" y2="1">
-            <stop stopColor="#fffef5" />
-            <stop offset=".58" stopColor="#faf4e4" />
-            <stop offset="1" stopColor="#f3e9ce" />
-          </linearGradient>
-          <pattern width="58" height="31" patternUnits="userSpaceOnUse" id={id + '-grain'}>
-            {Array.from({ length: 50 }, (_, i) => (
-              <circle
-                key={i}
-                r=".62"
-                cx={(i * 13.13) % 58}
-                cy={(1 + Math.cos(i * 36.12)) * 15}
-                fill="#704a22"
-                opacity=".11"
-              />
-            ))}
-          </pattern>
-        </defs>
-        <g className={styles.body}>
-          <g className={styles.back}>
-            <rect x="51" y="65" rx="7" width="498" height="304" fill={`url(#${id}-lining)`} />
-            <g color="#ffe9bb">
-              {(
-                [
-                  [106, 94, 6],
-                  [141, 151, 3],
-                  [218, 90, 4],
-                  [489, 92, 4],
-                  [436, 149, 5],
-                  [324, 113, 5],
-                ] as const
-              ).map(([x, y, r]) => (
-                <Star key={x} x={x} y={y} r={r} />
-              ))}
-            </g>
-            <path
-              d="M51 65H549L316 218Q300 230 284 218Z"
-              fill={`url(#${id}-lining)`}
-              className={styles.flapInner}
-            />
-          </g>
-          <PacketBunch flowers={flowers} />
-          <g className={styles.front}>
-            <path
-              d="M51 69L300 228 549 69V362Q549 369 542 369H58Q51 369 51 362Z"
-              fill={`url(#${id}-shell)`}
-              stroke="#d1c3aa"
-            />
-            <path
-              d="M53 365L280 193Q300 179 320 193L547 365Q546 369 542 369H58Q54 369 53 365Z"
-              fill={`url(#${id}-flap)`}
-              stroke="#d9c8aa"
-            />
-            <path d="M63 364L284 199Q300 187 316 199L537 364" stroke="#fff" />
-            <path
-              d="M51 69L300 228 549 69V362Q549 369 542 369H58Q51 369 51 362Z"
-              fill={`url(#${id}-grain)`}
-            />
-            <g color="#8e976e" opacity=".83">
-              <Sprig x={85} y={337} angle={-13} s={0.73} />
-              <Sprig x={85} y={337} angle={21} s={0.5} />
-              <Sprig x={500} y={347} angle={12} s={0.69} />
-              <Sprig x={500} y={347} angle={-30} s={0.48} />
-            </g>
-            <path d="M165 317Q300 306 435 317" stroke="#b5a67d" strokeDasharray="2 5" />
-            <g color="#b18d51">
-              <Star x={299} y={336} r={9} />
-              <Star x={283} y={337} r={3} />
-              <Star x={315} y={337} r={3} />
-            </g>
-          </g>
-          <g className={styles.lid}>
-            <path
-              d="M51 72Q51 65 59 65H541Q549 65 549 72L316 231Q300 243 284 231Z"
-              fill={`url(#${id}-flap)`}
-              stroke="#d1c1a8"
-              strokeWidth="1.3"
-            />
-            <path
-              d="M51 72Q51 65 59 65H541Q549 65 549 72L316 231Q300 243 284 231Z"
-              fill={`url(#${id}-grain)`}
-            />
-            <path d="M76 78H524L310 221Q300 227 290 221Z" stroke="#c7aa77" strokeWidth="1.1" />
-            <path d="M79 81H521" stroke="#fffcf6" />
-            <g color="#af8955">
-              <path d="M304 103a16 16 0 1 0 13 25 16 16 0 0 1-13-25" fill="currentColor" />
-              <Star x={313} y={112} r={5} />
-              <Star x={267} y={126} r={3.4} />
-              <Star x={337} y={126} r={3.4} />
-              <path d="M241 125Q217 122 195 113M362 125Q383 122 405 113" stroke="currentColor" />
-            </g>
-          </g>
-          <g transform="translate(300 222) scale(1.15)">
-            <g className={styles.stamp}>
-              <WaxSeal />
-            </g>
-          </g>
+    <g className={styles.trimmings} data-tucked="">
+      <ClayPaint id={id} colors={{ leaf: '#93b86d' }} />
+      {[1, -1].map((side) => (
+        <g key={side} transform={`translate(300 0) scale(${side} 1)`}>
+          <path d="M-87 112Q-153 102-194-24Q-91-7-87 112" fill={paint('leaf')} />
+          <path d="M-117 80Q-196 110-238 25Q-170 18-117 80" fill={paint('leaf')} />
+          <path
+            d="M-108 80Q-153 10-179-9M-146 70Q-191 40-218 34"
+            stroke="#486442"
+            strokeWidth="3"
+            opacity=".5"
+          />
         </g>
-      </svg>
+      ))}
+      {bunch.map((flower, i) => {
+        const offset = i - (bunch.length - 1) / 2
+        const x = 300 + spacing * offset
+        const y = 7 + 18 * Math.abs(offset) + (i % 2 ? 0 : 10)
+        const size = (bunch.length > 3 ? 133 : 172) - Math.abs(offset) * 16
+        return (
+          <g key={i} transform={`translate(${x} ${y}) rotate(${offset * 13})`}>
+            <path d="M0 0V105" stroke={flower.stemColor} strokeWidth="7" />
+            <g transform={`translate(${-size / 2} ${-size / 2})`}>
+              <FlowerHead flower={flower} size={size} />
+            </g>
+          </g>
+        )
+      })}
+      {playful && (
+        <g color="#e3a444">
+          <Star x={98} y={-23} r={13} />
+          <Star x={80} y={-8} r={6} />
+          <Star x={498} y={-8} r={9} />
+        </g>
+      )}
+    </g>
+  )
+}
+
+export default function GiftPacketEnvelope({
+  flowers,
+  post,
+}: {
+  flowers: FlowerSpec[]
+  post?: Post | undefined
+}) {
+  const id = 'packet' + useId().replace(/:/g, '')
+  const pink = post?.playful
+  const seam = pink ? '#c67e75' : '#c7aa77'
+  return (
+    <span className={styles.picture} aria-hidden="true" data-finish={pink}>
+      <span className={styles.light} />
+      <span className={styles.envelope}>
+        <svg viewBox={post ? '0 -88 600 492' : '0 0 600 406'} fill="none" focusable="false">
+          <defs>
+            <linearGradient id={id + '-lining'} x2=".15" y2="1">
+              <stop stopColor="#183a3b" />
+              <stop offset="1" stopColor="#719075" />
+            </linearGradient>
+            <linearGradient id={id + '-shell'} x1=".2" y1="0" x2=".7" y2="1">
+              <stop stopColor={pink ? '#ffdfcf' : '#fffdfa'} />
+              <stop offset=".6" stopColor={pink ? '#f6b9ac' : '#eee4cc'} />
+              <stop offset="1" stopColor={pink ? '#e39894' : '#dfd0b4'} />
+            </linearGradient>
+            <linearGradient id={id + '-flap'} x1=".18" y1="0" x2=".8" y2="1">
+              <stop stopColor={pink ? '#ffe6d8' : '#fffef5'} />
+              <stop offset=".58" stopColor={pink ? '#ffcebd' : '#faf4e4'} />
+              <stop offset="1" stopColor={pink ? '#f1aca9' : '#f3e9ce'} />
+            </linearGradient>
+            <pattern width="58" height="31" patternUnits="userSpaceOnUse" id={id + '-grain'}>
+              {Array.from({ length: 50 }, (_, i) => (
+                <circle
+                  key={i}
+                  r=".62"
+                  cx={(i * 13.13) % 58}
+                  cy={(1 + Math.cos(i * 36.12)) * 15}
+                  fill="#704a22"
+                  opacity=".11"
+                />
+              ))}
+            </pattern>
+          </defs>
+          <g className={styles.body}>
+            {post && <TuckedFlowers {...post} />}
+            <g className={styles.back}>
+              <rect x="51" y="65" rx="7" width="498" height="304" fill={`url(#${id}-lining)`} />
+              {(!post || pink) && (
+                <g color="#ffe9bb">
+                  {(
+                    [
+                      [106, 94, 6],
+                      [141, 151, 3],
+                      [218, 90, 4],
+                      [489, 92, 4],
+                      [436, 149, 5],
+                      [324, 113, 5],
+                    ] as const
+                  ).map(([x, y, r]) => (
+                    <Star key={x} x={x} y={y} r={r} />
+                  ))}
+                </g>
+              )}
+              <path
+                d="M51 65H549L316 218Q300 230 284 218Z"
+                fill={`url(#${id}-lining)`}
+                className={styles.flapInner}
+              />
+            </g>
+            <PacketBunch flowers={flowers} />
+            <g className={styles.front}>
+              <path
+                d="M51 69L300 228 549 69V362Q549 369 542 369H58Q51 369 51 362Z"
+                fill={`url(#${id}-shell)`}
+                stroke={pink ? seam : '#d1c3aa'}
+              />
+              <path
+                d="M53 365L280 193Q300 179 320 193L547 365Q546 369 542 369H58Q54 369 53 365Z"
+                fill={`url(#${id}-flap)`}
+                stroke={pink ? seam : '#d9c8aa'}
+              />
+              <path d="M63 364L284 199Q300 187 316 199L537 364" stroke="#fff" />
+              <path
+                d="M51 69L300 228 549 69V362Q549 369 542 369H58Q51 369 51 362Z"
+                fill={`url(#${id}-grain)`}
+              />
+              <g color="#8e976e" opacity=".83">
+                <Sprig x={85} y={337} angle={-13} s={0.73} />
+                <Sprig x={85} y={337} angle={21} s={0.5} />
+                <Sprig x={500} y={347} angle={12} s={0.69} />
+                <Sprig x={500} y={347} angle={-30} s={0.48} />
+              </g>
+              {!post && (
+                <>
+                  <path d="M165 317Q300 306 435 317" stroke="#b5a67d" strokeDasharray="2 5" />
+                  <g color="#b18d51">
+                    <Star x={299} y={336} r={9} />
+                    <Star x={283} y={337} r={3} />
+                    <Star x={315} y={337} r={3} />
+                  </g>
+                </>
+              )}
+            </g>
+            <g className={styles.lid}>
+              <path
+                d="M51 72Q51 65 59 65H541Q549 65 549 72L316 231Q300 243 284 231Z"
+                fill={`url(#${id}-flap)`}
+                stroke={pink ? seam : '#d1c1a8'}
+                strokeWidth="1.3"
+              />
+              <path
+                d="M51 72Q51 65 59 65H541Q549 65 549 72L316 231Q300 243 284 231Z"
+                fill={`url(#${id}-grain)`}
+              />
+              <path
+                d="M76 78H524L310 221Q300 227 290 221Z"
+                stroke={seam}
+                strokeWidth="1.4"
+                strokeDasharray={post ? '5 5' : undefined}
+              />
+              <path d="M79 81H521" stroke="#fffcf6" />
+              {post ? (
+                <g transform="translate(300 122)" stroke={seam} strokeWidth="2" strokeLinecap="round">
+                  <path d="M-84-8Q-56 2-28 2M84-8Q56 2 28 2" />
+                  <path d="M0 11C-28-5-9-21 0-7C9-21 28-5 0 11" fill={seam} stroke="none" />
+                </g>
+              ) : (
+                <g color="#af8955">
+                  <path d="M304 103a16 16 0 1 0 13 25 16 16 0 0 1-13-25" fill="currentColor" />
+                  <Star x={313} y={112} r={5} />
+                  <Star x={267} y={126} r={3.4} />
+                  <Star x={337} y={126} r={3.4} />
+                  <path d="M241 125Q217 122 195 113M362 125Q383 122 405 113" stroke="currentColor" />
+                </g>
+              )}
+            </g>
+            <g transform="translate(300 222) scale(1.15)">
+              <g className={styles.stamp}>
+                <WaxSeal flower={post?.flowers[0]} />
+              </g>
+            </g>
+          </g>
+        </svg>
+        {post && (
+          <span className={styles.tag}>
+            for <bdi>{post.to}</bdi>
+          </span>
+        )}
+      </span>
     </span>
   )
 }

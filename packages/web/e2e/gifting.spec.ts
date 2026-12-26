@@ -15,9 +15,9 @@ const flowers: GardenData['flowers'] = ['Cosmos', 'Dahlia', 'Bluebell'].map((nam
 const note = 'saved you the good strawberries. and the sunny seat by the window.'
 const secret = 'the last one is definitely yours.'
 
-async function fixture(page: Page) {
+async function fixture(page: Page, waitForSave?: Promise<void>) {
   const state = { designs: 0, saves: 0, receives: 0, reactions: 0, garden: null as GardenData | null }
-  await page.route('**/api/**', (route) => {
+  await page.route('**/api/**', async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname
     if (path === '/api/me')
@@ -36,6 +36,7 @@ async function fixture(page: Page) {
     if (path === '/api/garden' && request.method() === 'POST') {
       state.saves++
       state.garden = request.postDataJSON() as GardenData
+      await waitForSave
       return route.fulfill({ json: { id: state.saves === 1 ? 'AbCdEf' : 'BcDeFg' } })
     }
     if (path === '/api/garden') return route.fulfill({ json: { garden: state.garden } })
@@ -85,6 +86,39 @@ test('forecast flowers follow the mood and occasion without growing or saving a 
   await expect(page.getByLabel('your note', { exact: true })).toHaveValue(note)
   expect(state.designs).toBe(0)
   expect(state.saves).toBe(0)
+})
+
+test('the chosen flowers appear during saving and carry through to the sealed sender preview', async ({
+  page,
+}) => {
+  let finish!: () => void
+  const saving = new Promise<void>((resolve) => {
+    finish = resolve
+  })
+  await fixture(page, saving)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await write(page)
+  try {
+    await page.getByRole('button', { name: /^grow .+ garden$/i }).click()
+    await expect(page.getByText('wrapping your garden…', { exact: true })).toBeVisible()
+    await expect(page.getByText(note, { exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'cancel', exact: true })).toBeEnabled()
+    await expect(page.getByLabel('Garden link', { exact: true })).toHaveCount(0)
+    for (const flower of flowers) {
+      await expect(page.locator(`[data-clay="${flower.name.toLowerCase()}"]`)).toBeVisible()
+    }
+  } finally {
+    finish()
+  }
+  const preview = page.getByRole('region', { name: 'Recipient preview', exact: true })
+  await expect(preview.locator('[data-tucked] [data-clay]')).toHaveCount(flowers.length)
+  await expect(preview.locator('[data-flower-seal] [data-clay="cosmos"]')).toBeVisible()
+  await expect(preview.getByText(note, { exact: true })).toHaveCount(0)
+  await expect(page.getByLabel('Garden link', { exact: true })).toHaveValue(/\/g\/AbCdEf$/)
+  await expect(page.getByRole('link', { name: 'open recipient link' })).toHaveAttribute(
+    'href',
+    /\/g\/AbCdEf$/,
+  )
 })
 
 for (const width of [320, 1440]) {
@@ -138,6 +172,7 @@ for (const width of [320, 1440]) {
     await page.screenshot({ path: test.info().outputPath(`gift-preview-${width}.png`), fullPage: true })
     await page.goto('/g/AbCdEf')
     await expect.poll(() => state.receives).toBeGreaterThan(0)
+    await expect(page.locator('[data-tucked], [data-flower-seal]')).toHaveCount(0)
     await page.getByRole('button', { name: 'open the garden', exact: true }).click()
     await expect(page.getByText(note, { exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Water the garden', exact: true })).toBeVisible()
@@ -152,6 +187,9 @@ test('a scheduled gift previews now while its real recipient link remains sealed
   await page.getByRole('button', { name: 'tomorrow', exact: true }).click()
   await page.getByRole('button', { name: /^grow .+ garden$/i }).click()
   await expect(page.getByText('You can preview the opening now.', { exact: false })).toBeVisible()
+  await expect(page.getByLabel('Garden link', { exact: true })).toHaveAccessibleDescription(
+    /Anyone with it can read the note and its secret, even before the envelope opens/,
+  )
   await page.getByRole('button', { name: 'preview the opening', exact: true }).click()
   await expect(page.getByText(note, { exact: true })).toBeVisible()
   expect(new Date(state.garden!.unlockAt!).getTime()).toBeGreaterThan(Date.now())

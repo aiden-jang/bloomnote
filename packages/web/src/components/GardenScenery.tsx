@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { RitualTime } from '../lib/rituals'
 import type { Placement } from '../lib/scene'
 import ClayPaint, { useClayPaint } from './ClayPaint'
@@ -150,19 +151,29 @@ export function SproutRow({ gentle }: { gentle: boolean }) {
       aria-hidden="true"
       data-gentle={gentle}
     >
-      <ClayPaint id={id} colors={{ leaf: '#9fc769', pink: '#ff9fae', gold: '#ffca56', lilac: '#bcb8ee' }} />
+      <ClayPaint
+        id={id}
+        colors={{ seed: '#ba7643', leaf: '#9fc769', pink: '#ff9fae', gold: '#ffca56', lilac: '#bcb8ee' }}
+      />
       {['gold', 'pink', 'lilac', 'gold', 'pink'].map((color, index) => (
-        <g key={index} style={{ animationDelay: `${index * 160}ms` }}>
+        <g key={index} style={{ '--seed-delay': `${index * 160}ms` } as CSSProperties}>
           <g
             transform={`translate(${46 + index * 72} 108) scale(${[0.72, 0.94, 0.86, 1, 0.7][index]}) rotate(${(index - 2) * 4})`}
           >
-            <path d="M0 0Q4-32 -4-76" stroke="#568246" strokeWidth="4" fill="none" />
-            <path d="M1-28Q-25-27-32-48Q-7-52 1-28" fill={paint('leaf')} />
-            <path d="M0-41Q24-41 29-65Q5-64 0-41" fill={paint('leaf')} />
-            <g transform="translate(-4 -80) rotate(-8)">
-              <ellipse cy="-3" rx="13" ry="17" fill={paint(color)} />
-              <path d="M-16-9Q-5-6 0 7Q4-6 16-9C16 20-16 20-16-9" fill={paint(color)} />
-              <path d="M-12 7Q-7 6 0 12Q7 6 12 7Q6 16 0 16Q-7 16-12 7" fill={paint('leaf')} />
+            <ellipse className={styles.seedDrop} cy="-6" rx="6" ry="8" fill={paint('seed')} />
+            <g className={styles.shoot}>
+              <path d="M0 0Q4-32 -4-76" stroke="#568246" strokeWidth="4" fill="none" />
+              <g className={styles.leaves}>
+                <path d="M1-28Q-25-27-32-48Q-7-52 1-28" fill={paint('leaf')} />
+                <path d="M0-41Q24-41 29-65Q5-64 0-41" fill={paint('leaf')} />
+              </g>
+              <g transform="translate(-4 -80) rotate(-8)">
+                <g className={styles.bud}>
+                  <ellipse cy="-3" rx="13" ry="17" fill={paint(color)} />
+                  <path d="M-16-9Q-5-6 0 7Q4-6 16-9C16 20-16 20-16-9" fill={paint(color)} />
+                  <path d="M-12 7Q-7 6 0 12Q7 6 12 7Q6 16 0 16Q-7 16-12 7" fill={paint('leaf')} />
+                </g>
+              </g>
             </g>
           </g>
         </g>

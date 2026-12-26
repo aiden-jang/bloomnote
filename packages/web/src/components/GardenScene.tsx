@@ -35,6 +35,19 @@ export const BLOOM_STAGGER_MS = 500
 
 const BLOOM_HOLD_MS = 1000
 
+function GrowingRow({ flowers, gentle }: { flowers: FlowerSpec[]; gentle: boolean }) {
+  if (flowers.length === 0) return <SproutRow gentle={gentle} />
+  return (
+    <div className={styles.picked} aria-hidden="true" data-gentle={gentle}>
+      {flowers.map((flower, index) => (
+        <span key={index}>
+          <FlowerSVG flower={flower} index={index} bloomed staticRender />
+        </span>
+      ))}
+    </div>
+  )
+}
+
 interface Props {
   variant?: 'plot' | 'meadow'
   flowers: FlowerSpec[]
@@ -114,7 +127,7 @@ export default function GardenScene({
   const flowerSig = flowers.map((f) => f.name).join('|')
 
   useEffect(() => {
-    if (!autoBloom) return
+    if (!autoBloom || sprouting) return
 
     if (prefersReducedMotion()) {
       setBloomedCount(placed.length)
@@ -139,10 +152,10 @@ export default function GardenScene({
     }
 
     return () => timers.forEach(clearTimeout)
-  }, [autoBloom, flowerSig, placed.length, onAllBloomed, silent, stagger])
+  }, [autoBloom, flowerSig, placed.length, onAllBloomed, silent, stagger, sprouting])
 
   const drifters =
-    !recipient && !gentle && autoBloom && flowers.length > 0
+    !recipient && !sprouting && !gentle && autoBloom && flowers.length > 0
       ? PETAL_DRIFTERS.map((cfg, i) => {
           const flower = flowers[i % flowers.length]!
           return {
@@ -152,8 +165,6 @@ export default function GardenScene({
           }
         })
       : []
-
-  const waiting = sprouting && flowers.length === 0
 
   const sceneRef = useRef<HTMLDivElement>(null)
   useSceneMotion(sceneRef)
@@ -207,7 +218,7 @@ export default function GardenScene({
         <div
           className={[
             styles.scene,
-            waiting && styles.sceneCompact,
+            sprouting && styles.sceneCompact,
             variant === 'meadow' && styles.sceneMeadow,
             clay && styles.sceneClay,
           ]
@@ -217,7 +228,7 @@ export default function GardenScene({
           style={sceneStyle}
         >
           <div className={styles.sky} />
-          {isNight && !waiting && (
+          {isNight && !sprouting && (
             <div className={styles.stars} aria-hidden>
               {STARS.map(([left, top, delay]) => (
                 <span
@@ -228,7 +239,7 @@ export default function GardenScene({
               ))}
             </div>
           )}
-          {aura && autoBloom && flowers.length > 0 && (
+          {aura && autoBloom && !sprouting && flowers.length > 0 && (
             <div className={`${styles.aura} ${aura.className}`} aria-hidden>
               {aura.marks.map((mark, index) => (
                 <span key={`${mood}-${index}`} style={{ animationDelay: `${index * 430}ms` }}>
@@ -239,33 +250,38 @@ export default function GardenScene({
           )}
           <div className={styles.garden}>
             {sealed && placed.length > 0 && <SeedBed placements={placed} />}
-            {waiting && <SproutRow gentle={gentle} />}
-            <GardenBee
-              placements={placed}
-              active={autoBloom && bloomedCount >= placed.length}
-              occasion={occasion}
-              clay={clay}
-            />
-            {placed.map((p, i) => (
-              <button
-                {...flowerControl(i)}
-                key={placementKey(p.spec, i)}
-                className={
-                  focused === i
-                    ? `${styles.flowerSlot} ${styles.flowerSlotOn}`
-                    : focused !== null
-                      ? `${styles.flowerSlot} ${styles.flowerSlotOff}`
-                      : styles.flowerSlot
-                }
-                style={{
-                  left: `${p.left}%`,
-                  zIndex: focused === i ? 20 : p.zIndex,
-                  ['--depth' as string]: String(p.depth),
-                }}
-              >
-                <FlowerSVG flower={p.spec} index={i} bloomed={i < bloomedCount} swayDelay={i} />
-              </button>
-            ))}
+            {sprouting ? (
+              <GrowingRow flowers={flowers} gentle={gentle} />
+            ) : (
+              <>
+                <GardenBee
+                  placements={placed}
+                  active={autoBloom && bloomedCount >= placed.length}
+                  occasion={occasion}
+                  clay={clay}
+                />
+                {placed.map((p, i) => (
+                  <button
+                    {...flowerControl(i)}
+                    key={placementKey(p.spec, i)}
+                    className={
+                      focused === i
+                        ? `${styles.flowerSlot} ${styles.flowerSlotOn}`
+                        : focused !== null
+                          ? `${styles.flowerSlot} ${styles.flowerSlotOff}`
+                          : styles.flowerSlot
+                    }
+                    style={{
+                      left: `${p.left}%`,
+                      zIndex: focused === i ? 20 : p.zIndex,
+                      ['--depth' as string]: String(p.depth),
+                    }}
+                  >
+                    <FlowerSVG flower={p.spec} index={i} bloomed={i < bloomedCount} swayDelay={i} />
+                  </button>
+                ))}
+              </>
+            )}
           </div>
           {sealed && (
             <div className={styles.moteLayer} aria-hidden>

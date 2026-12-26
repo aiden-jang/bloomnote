@@ -689,56 +689,6 @@
   color: #7f1d1d;
 }
 
-.spinner {
-  display: inline-flex;
-  color: var(--green-mid);
-}
-
-.sproutStem {
-  transform-origin: 10px 26px;
-  animation: sproutStem 2.4s ease-in-out infinite;
-}
-
-.sproutLeaf {
-  transform-origin: 10px 14px;
-  animation: sproutLeaf 2.4s ease-in-out infinite;
-}
-
-/* Safe to stop: the keyframes start from scaleY(0)/scale(0) but the SVG underneath is authored
-   full size, so with the animation off the stem draws its whole length. */
-@media (prefers-reduced-motion: reduce) {
-  .sproutStem,
-  .sproutLeaf {
-    animation: none;
-  }
-}
-
-@keyframes sproutStem {
-  0%,
-  100% {
-    transform: scaleY(0);
-  }
-  35%,
-  75% {
-    transform: scaleY(1);
-  }
-}
-
-@keyframes sproutLeaf {
-  0%,
-  30%,
-  80%,
-  100% {
-    opacity: 0;
-    transform: scale(0);
-  }
-  50%,
-  70% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 @media print {
   .section,
   .helperRow,
