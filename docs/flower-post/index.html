@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Bloomnote · Flower Post studies</title>
+    <link rel="icon" href="../../packages/web/public/favicon.svg" />
+    <link rel="stylesheet" href="study.css" />
+    <link rel="stylesheet" href="motion.css" />
+    <script defer src="art.js"></script>
+    <script defer src="study.js"></script>
+  </head>
+  <body>
+    <header class="review">
+      <h1>Bloomnote <span>Design studies</span></h1>
+      <div class="switch" role="group" aria-label="Direction">
+        <button data-theme="post" aria-pressed="true">Flower Post</button>
+        <button data-theme="picnic" aria-pressed="false">Picnic Club</button>
+        <button data-theme="night" aria-pressed="false">Moonlit Mail</button>
+      </div>
+      <div class="settings">
+        <button id="phone" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="6" y="2" width="12" height="20" rx="3" />
+            <path d="M11 18h2" /></svg
+          >Phone
+        </button>
+        <details>
+          <summary>Options</summary>
+          <div class="menu">
+            <label><input type="checkbox" id="quiet" /> Sympathy</label>
+            <label><input type="checkbox" id="still" /> Reduce motion</label>
+            <button id="reset">Restore sample note</button>
+          </div>
+        </details>
+      </div>
+    </header>
+    <main>
+      <div id="canvas" data-theme="post" data-step="write">
+        <div class="scene">
+          <svg class="horizon" aria-hidden="true" viewBox="0 0 1200 320" preserveAspectRatio="none">
+            <use href="#valley" />
+          </svg>
+          <div class="brand">
+            <svg viewBox="-33 -33 66 66" aria-hidden="true"><use href="#bloom" /></svg>bloomnote
+          </div>
+          <div class="layout">
+            <div class="intro">
+              <div class="title">
+                <h2 id="headline">A note. <br />With flowers.</h2>
+                <p id="sub">Write someone a note. We’ll grow a garden from the details.</p>
+              </div>
+              <div class="companion">
+                <svg viewBox="0 0 360 278" role="img" aria-label="A little potted plant">
+                  <use href="#ground" />
+                  <use href="#pot" />
+                  <g class="sprout">
+                    <use href="#stalk" />
+                    <g class="leaves"><use href="#foliage" /></g>
+                    <g transform="translate(162 65) rotate(-12)">
+                      <g class="bud"><use href="#bud" /></g>
+                      <g class="petals"><use href="#bloom" transform="scale(1.94)" /></g>
+                    </g>
+                  </g>
+                  <use href="#face" class="fun" />
+                  <g class="bee fun"><use href="#bee" /></g>
+                  <use href="#sparks" class="fun" />
+                </svg>
+                <button
+                  class="bee-touch fun"
+                  aria-label="Give the bee a petal hat"
+                  aria-pressed="false"
+                ></button>
+              </div>
+            </div>
+            <div class="work">
+              <section id="writing" aria-label="Write a note">
+                <div class="sheet">
+                  <div class="paper">
+                    <svg class="stamp" viewBox="0 0 126 86" aria-hidden="true"><use href="#stamp" /></svg>
+                    <div class="to">
+                      <label for="recipient">Dear</label>
+                      <input
+                        id="recipient"
+                        value="Sam"
+                        maxlength="60"
+                        placeholder="their name"
+                        autocomplete="off"
+                      />,
+                    </div>
+                    <label for="words">your note</label>
+                    <textarea
+                      id="words"
+                      maxlength="400"
+                      rows="3"
+                      aria-describedby="hint count"
+                      placeholder="I saw something that made me think of you."
+                    >
+Thanks for the soup and the terrible advice. I needed both.</textarea>
+                    <div class="meta">
+                      <span id="hint">One specific detail goes a long way.</span><span id="count"></span>
+                    </div>
+                    <div class="sign">
+                      <label
+                        >from (optional)<input
+                          id="sender"
+                          value="Alex"
+                          placeholder="your name"
+                          maxlength="60"
+                          autocomplete="off"
+                      /></label>
+                      <button class="secret" aria-expanded="false" aria-controls="aside">
+                        <svg viewBox="0 0 60 45" aria-hidden="true"><use href="#mini" /></svg
+                        ><span>add a secret</span>
+                      </button>
+                    </div>
+                    <textarea
+                      id="aside"
+                      maxlength="140"
+                      aria-label="Secret note"
+                      placeholder="One more thing…"
+                      rows="2"
+                      hidden
+                    ></textarea>
+                  </div>
+                </div>
+                <button class="primary" id="grow">grow Sam’s garden</button>
+                <p class="hint" id="help">Preview only. Nothing will be sent.</p>
+              </section>
+              <section id="growing" aria-label="Garden growing" hidden>
+                <div class="sheet">
+                  <div class="paper">
+                    <svg class="meadow" viewBox="0 0 460 220" aria-hidden="true"></svg>
+                    <p class="prose"></p>
+                  </div>
+                </div>
+                <button class="secondary" id="cancel">back to writing</button>
+              </section>
+              <section id="wrapped" aria-label="Wrapped letter" hidden>
+                <button class="package" aria-label="Open the garden">
+                  <svg viewBox="0 0 500 365" aria-hidden="true">
+                    <use href="#parcel-back" />
+                    <g class="insert"><use href="#tucked" /></g>
+                    <use href="#pocket" />
+                    <g class="flap"><use href="#fold" /></g>
+                    <g class="seal"><use href="#wax" /></g>
+                  </svg>
+                  <span class="primary">open the garden <span aria-hidden="true">→</span></span>
+                </button>
+              </section>
+              <section id="opened" aria-label="Open letter" hidden>
+                <div class="sheet">
+                  <div class="paper">
+                    <svg
+                      class="meadow"
+                      viewBox="0 0 460 220"
+                      aria-label="Pink, golden and lavender flowers"
+                      role="img"
+                    ></svg>
+                    <p class="prose"></p>
+                    <p id="signature"></p>
+                    <details hidden>
+                      <summary>a secret for you</summary>
+                      <p class="prose"></p>
+                    </details>
+                  </div>
+                </div>
+                <button class="secondary" id="again">rewrap</button>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="switch" role="group" aria-label="Preview moment">
+          <button data-step="write" aria-pressed="true">Write</button>
+          <button data-step="grow" aria-pressed="false">Grow</button>
+          <button data-step="wrap" aria-pressed="false">Wrap</button>
+          <button data-step="open" aria-pressed="false">Open</button>
+        </div>
+        <button id="play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6" /></svg>Play
+          sequence
+        </button>
+        <span role="status" class="sr"></span>
+      </div>
+    </main>
+  </body>
+</html>

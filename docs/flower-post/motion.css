@@ -1,0 +1,159 @@
+#canvas[data-step='write'] .petals,
+#canvas:not([data-step='write']) .bud,
+.empty .sprout,
+.seedling .bud {
+  display: none;
+}
+.seedling .sprout {
+  scale: 0.68;
+}
+.seedling .leaves {
+  transform: translate(-14px, -35px);
+}
+.sprout {
+  transform-origin: 177px 158px;
+}
+.bee {
+  transform-origin: 267px 65px;
+}
+.flap {
+  transform-origin: 250px 94px;
+}
+.seal {
+  transform-origin: 250px 219px;
+}
+.scene .bee-touch:focus-visible {
+  outline-color: var(--flight);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #canvas:not(.still, .quiet) {
+    .sprout {
+      transition: scale 0.36s ease-out;
+      animation: unfurl 0.48s ease-out both;
+    }
+    .leaves {
+      transition: transform 0.36s ease-out;
+    }
+    .bud {
+      animation: unfurl 0.36s ease-out both;
+    }
+    .petals {
+      animation: unfurl 0.52s ease-out both;
+    }
+    .bee {
+      animation: hover-bee 5s ease-in-out infinite;
+    }
+    .companion:has(.bee-touch:is(:hover, :focus)) .bee,
+    &.hatted .bee {
+      animation-play-state: paused;
+    }
+    .primary:active {
+      transform: translateY(2px);
+    }
+    .primary {
+      transition:
+        transform 0.14s,
+        filter 0.14s;
+    }
+    .shoot {
+      animation: unfurl 0.7s cubic-bezier(0.24, 0.78, 0.38, 1.16) calc(0.16s * var(--i)) both;
+    }
+    .package svg {
+      animation: arrive 0.44s ease-out both;
+    }
+    .package:hover .seal {
+      transform: rotate(6deg);
+    }
+    .seal {
+      transition: transform 0.24s;
+    }
+    .opening .seal {
+      animation: release 0.23s ease-in both;
+    }
+    .opening .flap {
+      animation: lift 0.52s 0.18s ease-in-out both;
+    }
+    .opening .insert {
+      animation: peek 0.42s 0.54s ease-out both;
+    }
+    #opened .sheet {
+      animation: arrive 0.46s ease-out both;
+    }
+  }
+  #canvas[data-step='grow']:not(.still, .quiet) {
+    .petals {
+      animation-delay: 0.34s;
+    }
+    .bee {
+      animation: land 1.9s ease-in-out both;
+    }
+    .trail {
+      visibility: hidden;
+    }
+  }
+}
+@keyframes hover-bee {
+  0%,
+  100% {
+    transform: translateY(1px);
+  }
+  50% {
+    transform: translate(-4px, -6px) rotate(-6deg);
+  }
+}
+@keyframes land {
+  0% {
+    transform: translate(0, 0);
+  }
+  38% {
+    transform: translate(-31px, -35px) rotate(-18deg);
+  }
+  67% {
+    transform: translate(-51px, -12px) rotate(-7deg);
+  }
+  100% {
+    transform: translate(-36px, -24px);
+  }
+}
+@keyframes unfurl {
+  from {
+    transform: scale(0.2, 0.02);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(15px) rotate(-1deg);
+  }
+}
+@keyframes release {
+  to {
+    transform: translateY(-18px) scale(0.76);
+    opacity: 0;
+  }
+}
+@keyframes lift {
+  0% {
+    transform: scaleY(1);
+  }
+  72% {
+    transform: scaleY(-0.48);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(-0.58);
+    opacity: 0;
+  }
+}
+@keyframes peek {
+  to {
+    transform: translateY(-48px);
+  }
+}

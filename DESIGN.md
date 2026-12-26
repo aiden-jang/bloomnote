@@ -1,5 +1,8 @@
 # Bloomnote UI
 
+For the proposed visual refresh, see the [Flower Post studies](docs/flower-post/README.md).
+The rest of this guide describes the shipping app.
+
 Bloomnote pairs soft clay flowers with botanical stationery: warm ivory paper, deep forest-green
 controls and restrained sage surroundings. Flower color carries the blush, lilac and golden accents.
 Fraunces carries expressive headings, notes and signatures; DM Sans carries
