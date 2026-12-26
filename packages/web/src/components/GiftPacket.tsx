@@ -15,7 +15,7 @@ export default function GiftPacket({
   count,
   opening,
   onOpen,
-  actionLabel = 'open the garden',
+  preview = false,
   buttonRef,
   flowers,
   wrap,
@@ -25,12 +25,13 @@ export default function GiftPacket({
   count: number
   opening: boolean
   onOpen: () => void
-  actionLabel?: string
+  preview?: boolean
   buttonRef?: RefObject<HTMLButtonElement>
   flowers?: FlowerSpec[] | undefined
   wrap?: GiftWrap | null
 }) {
   const id = useId()
+  const actionLabel = preview ? 'preview the opening' : 'open the garden'
   const bunch = opening && flowers ? flowers : []
   return (
     <button
@@ -66,7 +67,7 @@ export default function GiftPacket({
             {from ? ' from ' + from : ', chosen for you.'}
           </span>
         </span>
-        <span className={styles.cta}>
+        <span className={`${styles.cta} ${preview ? styles.preview : styles.open}`}>
           {opening ? 'Opening…' : actionLabel}
           <svg
             viewBox="0 0 24 24"

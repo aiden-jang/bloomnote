@@ -1,7 +1,15 @@
 # Bloomnote UI
 
-For the proposed visual refresh, see the [Flower Post studies](docs/flower-post/README.md).
-The rest of this guide describes the shipping app.
+The shared Flower Post styles come from the [Flower Post studies](docs/flower-post/README.md).
+The animated companion, picnic and moonlit treatments remain studies.
+
+The writing desk, open letter and library use a continuous sage wash. Use the tokens in
+`packages/web/src/index.css` and compose the sheet, stamp, primary and secondary styles from
+`packages/web/src/components/FlowerPost.module.css`. The writing, growing and reading sheets
+share a level ivory face and a skewed blush backing. Only the backing tilts so long notes stay in
+the viewport horizontally. Print and forced colors strip the decoration. Press motion is opt-in
+under the no-preference media query. The sender previews with a secondary control. Opening the
+gift as a recipient and sharing it as a sender each get a filled control on their own screens.
 
 Bloomnote pairs soft clay flowers with botanical stationery: warm ivory paper, deep forest-green
 controls and restrained sage surroundings. Flower color carries the blush, lilac and golden accents.
@@ -114,7 +122,8 @@ keep their supplied names, meanings and colors, using a drawable fallback silhou
 New flower art is versioned so original and botanical gifts keep their existing appearance.
 Scene, specimen and export art share geometry and scoped paints. New square keepsakes and link
 previews use the open meadow, while previous gifts retain their export compositions. Ivory letters
-use soft corners, a folded edge and a small flower mark clear of the text-size control.
+use a perforated stamp clear of the text-size control. Its bloom repeats in the wordmark and
+stays separate from the saved garden artwork.
 Archive swatch previews share the clay material without claiming to reproduce a complete saved garden.
 
 Keep unmarked flowers on the original renderer, version 2 on botanical art and version 3

@@ -210,7 +210,7 @@ export default function RecipientView({ gardenData, gardenId, preview = false }:
               buttonRef={packetRef}
               flowers={flowers}
               wrap={preview || typeof window === 'undefined' ? null : readGiftWrap(window.location.search)}
-              actionLabel={preview ? 'preview the opening' : 'open the garden'}
+              preview={preview}
             />
           ) : (
             <GardenScene

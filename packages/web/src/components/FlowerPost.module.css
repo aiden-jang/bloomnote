@@ -1,0 +1,117 @@
+.sheet {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--folio-radius);
+}
+
+.sheet::before,
+.sheet::after {
+  content: '';
+  position: absolute;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Skew only the backing so a long letter never widens the page. */
+.sheet::before {
+  z-index: -2;
+  inset: 3px -4px -6px 2px;
+  transform: skewY(2deg);
+  background: var(--letter-backing);
+  box-shadow: 0 15px 29px -12px #322a2033;
+}
+
+.sheet::after {
+  z-index: -1;
+  inset: 0;
+  background: var(--letter-paper);
+  box-shadow:
+    0 2px 5px #48302012,
+    0 0 0 1px #4830200d;
+}
+
+.paperMark {
+  position: absolute;
+  top: clamp(12px, 1.4vw, 18px);
+  right: 4%;
+  width: var(--stamp-width);
+  pointer-events: none;
+  filter: drop-shadow(1px 2px 1px #4d2c181c);
+}
+
+.paperMark svg {
+  display: block;
+  width: 100%;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 52px;
+  max-width: 100%;
+  padding: 12px var(--space-3);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: 600 16px/1.4 var(--sans);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.primary {
+  color: var(--letter-paper);
+  background: var(--green-deep);
+  box-shadow:
+    0 4px 8px #203c2312,
+    inset 0 -3px 0 #19372044;
+}
+
+.primary:hover:not(:disabled) {
+  background: #2d624c;
+}
+
+.secondary {
+  color: var(--green-deep);
+  background: var(--letter-paper);
+  border-color: var(--letter-line);
+  min-height: 46px;
+  font-size: 15px;
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--letter-ground);
+}
+
+.primary:disabled,
+.secondary:disabled {
+  cursor: not-allowed;
+  box-shadow: none;
+  color: var(--text-mid);
+  background: #d9e5d7;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .primary,
+  .secondary {
+    transition:
+      background-color var(--motion-press),
+      translate var(--motion-press);
+  }
+  :is(.primary, .secondary):active:not(:disabled) {
+    translate: 0 1px;
+  }
+}
+
+@media print, (forced-colors: active) {
+  .sheet::before,
+  .sheet::after,
+  .paperMark {
+    display: none;
+  }
+  .sheet {
+    background: var(--letter-paper);
+  }
+}

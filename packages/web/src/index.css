@@ -43,32 +43,45 @@
     1
   );
 
-  --green-deep: #234c3a;
+  --green-deep: #214d3b;
   --green-mid: #3e6750;
   --green-light: #85a38b;
   --green-pale: #dddcd0;
   --cream: #eef2eb;
-  --text-dark: #234634;
-  --text-mid: #536754;
+  --text-dark: var(--green-deep);
+  --text-mid: #4b6657;
   /* Helper lines and captions carry real text; this clears 4.5:1 on both paper surfaces. */
-  --text-light: #606f5d;
+  --text-light: #586b5a;
   --text-deep: var(--text-dark);
   /* Small error messages must clear 4.5:1 on both sage and ivory. */
-  --error: #b54040;
+  --error: #a53636;
   --line: var(--green-pale);
 
-  --letter-paper: #fffdf8;
-  --letter-desk: #e9eee7;
+  --letter-paper: #fffdf7;
+  --letter-desk: #e8efe4;
+  --letter-backing: #f6c4c5;
+  --desk-light:
+    radial-gradient(ellipse at 22% 72%, #fdf3cfad, transparent 36%),
+    linear-gradient(115deg, #d7e5d8, transparent 30%, #faf8e47a 57%, transparent 74%), var(--letter-desk);
   --letter-ground: var(--cream);
   --letter-line: #cfd8c9;
   --letter-width: 1200px;
   --folio-paper: var(--letter-paper);
   --folio-gutter: clamp(16px, 4vw, 40px);
-  --folio-radius: 14px;
+  --folio-radius: 18px;
 
-  --pink-deep: #995168;
+  --pink-deep: #98445a;
   --serif: 'Fraunces', 'Playfair Display', Georgia, serif;
   --sans: 'DM Sans', system-ui, sans-serif;
+  --type-caption: clamp(13px, 1.1vw, 14px);
+  --type-letter: 400 clamp(21px, 2.1vw, 27px) / 1.5 var(--serif);
+  --type-signature: italic 400 clamp(22px, 2vw, 26px) / 1.4 var(--serif);
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --motion-press: 150ms;
+  --motion-arrive: 420ms;
+  --ease-arrive: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html,
@@ -89,6 +102,14 @@ body {
   background-attachment: fixed;
   color: var(--text-dark);
   -webkit-font-smoothing: antialiased;
+}
+
+@media screen {
+  #root:has([data-letter-page='writing'], [data-letter-page='recipient'], [data-letter-page='library']) {
+    min-height: 100%;
+    height: auto;
+    background: var(--desk-light) no-repeat;
+  }
 }
 
 body::after {
@@ -209,7 +230,7 @@ p {
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root),
   ::view-transition-new(root) {
-    animation-duration: 420ms;
+    animation-duration: var(--motion-arrive);
     animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
 }

@@ -1,7 +1,3 @@
-:global(body:has([data-letter-page='recipient'])) {
-  background: var(--letter-ground);
-}
-
 .wrap {
   max-width: var(--letter-width);
   margin: 0 auto;
@@ -77,29 +73,15 @@
   margin-inline: auto;
 }
 .messageWrap {
-  position: relative;
+  composes: sheet from './FlowerPost.module.css';
+  --stamp-width: clamp(58px, 7vw, 92px);
   padding: 24px 30px 26px;
-  border: 1px solid var(--letter-line);
-  border-radius: 5px 18px 5px 5px;
-  background: var(--letter-paper);
-  box-shadow: 0 20px 44px -30px #3b53374a;
   text-align: left;
   opacity: 0;
   transform: translateY(10px);
   transition:
     opacity 0.8s ease,
     transform 0.8s ease;
-}
-.messageWrap::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto auto;
-  width: 18px;
-  height: 18px;
-  border-left: 1px solid var(--letter-line);
-  border-bottom: 1px solid var(--letter-line);
-  border-radius: 0 16px 0 3px;
-  background: linear-gradient(45deg, var(--letter-paper), var(--letter-ground));
 }
 .messageWrap.visible {
   opacity: 1;
@@ -114,37 +96,36 @@
 }
 .messageText {
   color: var(--green-deep);
-  font: 400 26px/1.55 var(--serif);
+  font: var(--type-letter);
   letter-spacing: -0.012em;
   padding-right: 12px;
 }
 .paperMark {
-  position: absolute;
-  top: 18px;
-  right: 16px;
-  pointer-events: none;
-  rotate: 12deg;
+  composes: paperMark from './FlowerPost.module.css';
+}
+.messageWrap > .messageText {
+  padding-top: 50px;
 }
 .sig {
   margin-top: 20px;
   color: var(--green-deep);
-  font: italic 400 23px/1.3 var(--serif);
+  font: var(--type-signature);
 }
 .grownOn {
   margin-top: 18px;
-  font-size: 12px;
+  font-size: var(--type-caption);
   color: var(--text-mid);
 }
 .readingSize {
   display: block;
-  margin: 0 36px 8px auto;
+  margin: 0 var(--stamp-width) 12px auto;
   min-height: 44px;
   padding: 6px 0 6px 12px;
   border: 0;
   background: transparent;
   color: var(--green-mid);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--type-caption);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -174,30 +155,7 @@
   opacity: 1;
 }
 .ctaBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 50px;
-  max-width: 100%;
-  padding: 12px 22px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--green-deep);
-  color: var(--letter-paper);
-  font: 500 14px/1.5 var(--sans);
-  text-align: center;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-  transition:
-    transform 0.15s,
-    background 0.15s;
-}
-.ctaBtn:hover {
-  background: var(--green-mid);
-  transform: translateY(-1px);
-}
-.ctaBtn:active {
-  transform: translateY(1px);
+  composes: primary from './FlowerPost.module.css';
 }
 .ctaShareBtn {
   min-height: 44px;
@@ -358,8 +316,7 @@
     padding: 20px 24px 24px;
   }
   .messageText {
-    font-size: 24px;
-    line-height: 1.5;
+    font-size: clamp(20px, 5.7vw, 24px);
   }
 }
 @media (max-width: 600px) {

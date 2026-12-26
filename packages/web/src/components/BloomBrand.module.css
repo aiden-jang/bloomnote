@@ -1,7 +1,7 @@
 .brand {
   display: inline-flex;
-  align-items: baseline;
-  gap: 7px;
+  align-items: center;
+  gap: var(--space-1);
   color: var(--green-deep);
   font-family: var(--serif);
   font-size: 29px;
@@ -9,10 +9,10 @@
   letter-spacing: -1.2px;
   text-decoration: none;
 }
-.brand span {
-  color: var(--pink-deep);
-  font-family: var(--sans);
-  font-size: 23px;
+.brand svg {
+  width: 1.05em;
+  height: 1.05em;
+  rotate: -12deg;
 }
 @media (max-width: 800px) {
   .brand {
@@ -28,8 +28,5 @@
   [data-compact-header] .brand {
     font-size: clamp(19px, 6vw, 23px);
     gap: 4px;
-  }
-  [data-compact-header] .brand span {
-    font-size: clamp(15px, 4.65vw, 18px);
   }
 }

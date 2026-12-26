@@ -122,7 +122,7 @@ for (const width of [320, 1440]) {
   })
 }
 
-for (const width of [320, 390, 1440]) {
+for (const width of [320, 390, 840, 1440]) {
   test(`the desk fits the garden preview and writing area with one hint at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -166,6 +166,14 @@ for (const width of [320, 390, 1440]) {
     await expect(preview).toHaveCount(0)
     await expect(hint).toHaveText('One specific detail goes a long way.')
     await expect(note).toHaveValue('My note stays exactly as written.')
+    await recipient.fill('W'.repeat(60))
+    const stamp = page.locator('[class*="paperMark"]')
+    const nameBox = (await recipient.boundingBox())!
+    expect(nameBox.x + nameBox.width).toBeLessThanOrEqual((await stamp.boundingBox())!.x)
+    await note.fill('A little longer. '.repeat(23))
+    await page.getByPlaceholder('your name').focus()
+    expect(await note.evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true)
+    await expect(page.getByRole('button', { name: /grow .* garden/i })).toHaveCSS('transition-duration', '0s')
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   })
 }
