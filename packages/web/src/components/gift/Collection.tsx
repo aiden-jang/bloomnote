@@ -19,11 +19,11 @@ type Props = {
 
 const pageSize = 12
 
-const Tile = memo(function Tile({ name, paper, ribbon, seal }: GiftWrap & { name: string }) {
+const Tile = memo(function Tile({ name, design, paper, ribbon, seal }: GiftWrap & { name: string }) {
   return (
     <div className="gw-tile" data-tone={paper} aria-hidden="true">
       <Foliage />
-      <Parcel mini name={name} paper={paper} ribbon={ribbon} seal={seal} />
+      <Parcel mini design={design} name={name} paper={paper} ribbon={ribbon} seal={seal} />
     </div>
   )
 })

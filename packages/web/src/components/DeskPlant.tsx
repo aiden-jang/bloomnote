@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import { usePetalHat } from '../lib/usePetalHat'
+import DeskSeason from './DeskSeason'
 import ClayBee from './ClayBee'
 import ClayPaint, { useClayPaint } from './ClayPaint'
 import { PostBloom } from './PaperFlower'
@@ -123,17 +124,7 @@ export default memo(function DeskPlant({ stage, playful }: Props) {
             />
           </>
         )}
-        <ellipse cx="101" cy="251" rx="8" ry="4" fill={paint('blush')} transform="rotate(-14 101 251)" />
-        <ellipse cx="289" cy="243" rx="6" ry="3" fill={paint('gold')} />
-        <svg x="238" y="228" width="40" height="34">
-          <PostBloom />
-        </svg>
-        <g transform="translate(74 242) scale(1 .65)">
-          {Array.from({ length: 8 }, (_, i) => (
-            <ellipse key={i} cy="-9" rx="4" ry="8" transform={`rotate(${45 * i})`} fill="#fffdf1" />
-          ))}
-          <circle r="5" fill={paint('gold')} />
-        </g>
+        <DeskSeason />
         {stage !== 'pot' && (
           <g className={styles.shoot}>
             <path

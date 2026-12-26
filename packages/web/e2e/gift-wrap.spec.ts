@@ -197,3 +197,51 @@ test('failed reads can retry or return to the collection without showing a stale
   await button(page, 'Choose another garden').click()
   await expect(page.getByRole('button', { name: /For Vera/ })).toBeVisible()
 })
+
+test('Flower Post keeps the chosen design through exports, sharing and reopening', async ({ page }) => {
+  const state = await setup(page, true)
+  await page.setViewportSize({ width: 320, height: 740 })
+  await page.goto('/mine?gift=wrap#' + second.id)
+  for (const label of [
+    'Strawberry Milk',
+    'Sunday Picnic',
+    'Lavender Letter',
+    'Matcha Garden',
+    'Classic Bloomnote',
+    'Midnight Meadow',
+  ]) {
+    await button(page, label).click()
+    await expect(button(page, label)).toHaveAttribute('aria-pressed', 'true')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  }
+  await expect(page).toHaveURL(/wrap=midnight0#BcDeFg$/)
+  await page.reload()
+  await expect(button(page, 'Midnight Meadow')).toHaveAttribute('aria-pressed', 'true')
+  await button(page, 'Story').click()
+  const story = button(page, 'View full story')
+  await expect(story.locator('[data-design="midnight"]')).toHaveCount(1)
+  await expect(story).not.toContainText(/Vera|Nico|kite/)
+  await savePng(page, 'story', 1080, 1920)
+  await button(page, 'Postcard').click()
+  const card = button(page, 'Turn postcard over')
+  await expect(card.locator('[data-design="midnight"]')).toHaveCount(1)
+  await card.click()
+  await expect(card.locator('[data-design="midnight"]')).toHaveCount(1)
+  await expect(card).toContainText('SCAN TO OPEN')
+  await button(page, 'Message').click()
+  await expect(page.locator('[data-parcel]')).toHaveAttribute('data-parcel', 'midnight')
+  await page.getByRole('textbox', { name: 'Message', exact: true }).fill('')
+  await button(page, 'Copy link').click()
+  const url = new URL('/g/' + second.id + '?wrap=midnight0', page.url()).href
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(url)
+  await button(page, 'Wrap').click()
+  await button(page, 'Honey').click()
+  await expect(page.locator('[data-parcel]')).toHaveAttribute('data-parcel', '020')
+  expect(state.writes).toEqual([])
+  await page.goto(url)
+  await expect(button(page, 'open the garden').locator('[data-parcel]')).toHaveAttribute(
+    'data-parcel',
+    'midnight',
+  )
+  await expect(page.getByText(note)).toHaveCount(0)
+})

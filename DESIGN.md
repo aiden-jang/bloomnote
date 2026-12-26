@@ -118,7 +118,13 @@ Each calendar month and its downloadable recap share a flower palette. A print i
 the month, year and artwork. Totals for gardens sent and responses received so far are opt-in.
 Names, notes, garden links and journal entries stay off the print.
 
-Gift wrap opens from the share screen or the sent collection. The message preview pairs
+Gift wrap opens from the share screen or the sent collection. A Flower Post design carries
+the same paper and motif to the sealed gift, story frame and postcard. Mix your own returns
+to independent paper, ribbon and wax choices. The link holds either the design name or the
+original three material digits, followed by the cover choice. A sealed preview uses shared
+artwork tagged “For you.” The preview title still identifies the recipient.
+
+The message preview pairs
 a short caption with the wrapped link. A story shows the flowers against a choice of skies,
 with the recipient’s name off by default. Printable postcards have separate controls for
 names and a QR code. The code grants anyone who scans it access to the original garden,
@@ -166,8 +172,13 @@ the hat, then resumes its quiet flight. Reduced motion keeps it still and remove
 animation. Sympathy and get-well gardens omit the bee; unrecognized occasions have no hat joke.
 The interaction is local and temporary, with no saved status, upkeep or network write.
 
+The writing desk follows the local calendar. Blossoms arrive in March, daisies in June,
+leaves in September and berries in December. These details need no location permission.
+The desk changes independently of saved gardens and their artwork.
+
 ## Public artwork
 
+The pink flower in the wordmark repeats on a forest-green app icon and the site share card.
 Edit `packages/web/public/favicon.svg` or `packages/web/public/og.svg`, then run
 `pnpm --filter @bloomnote/web run gen-icons` or `pnpm --filter @bloomnote/web run gen-og`.
 Commit the resulting PNGs. The install manifest references the desktop and phone images

@@ -52,3 +52,19 @@ it('keeps the original image for unwrapped, garden-cover and invalid links', asy
 it('leaves the site default on garden covers without an uploaded image', async () => {
   await preview(url + '?wrap=2211', 'https://bloomnote.aidenjang.com/og.png')
 })
+
+it.each(['strawberry', 'picnic', 'lavender', 'midnight', 'matcha', 'classic'])(
+  'serves shared stationery for %s while keeping the garden cover available',
+  async (design) => {
+    const path = 'https://x/gift-wrap/' + design + '.png'
+    const link = url + '?wrap=' + design
+    const page = await preview(link + '0', path)
+    expect(page).toContain('property="og:url" content="' + link + '0"')
+    const png = await SELF.fetch(path)
+    expect(png.headers.get('content-type')).toContain('image/png')
+    const bytes = new DataView(await png.arrayBuffer())
+    expect([bytes.getUint32(16), bytes.getUint32(20)]).toEqual([1200, 630])
+    await testEnv.GARDENS.put('og:' + id, new Uint8Array([1, 2, 3]))
+    await preview(link + '1', uploaded)
+  },
+)

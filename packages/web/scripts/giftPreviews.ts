@@ -3,6 +3,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { renderAsync } from '@resvg/resvg-js'
 import type { Plugin } from 'vite'
+import { wrapDesigns, type GiftWrap } from '../../../shared/giftWrap'
 import { giftPreviewPath } from '../../../shared/linkPreview'
 import Parcel from '../src/components/gift/Parcel'
 import { compressPng } from './compressPng'
@@ -16,8 +17,8 @@ const fontFiles = [
 const font = { fontFiles, loadSystemFonts: !fontFiles.length, serifFamily: 'DejaVu Serif' }
 
 // The title carries the recipient's name. Every garden with these materials shares one public PNG.
-async function render(paper: number, ribbon: number, seal: number) {
-  const parcel = renderToStaticMarkup(createElement(Parcel, { name: 'you', paper, ribbon, seal }))
+async function render(wrap: Omit<GiftWrap, 'cover'>) {
+  const parcel = renderToStaticMarkup(createElement(Parcel, { name: 'you', ...wrap }))
   const card = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
     <defs><linearGradient id="paper" x2="1" y2="1">
       <stop stop-color="#f9edda"/><stop offset="1" stop-color="#d8c1a0"/>
@@ -32,10 +33,13 @@ async function render(paper: number, ribbon: number, seal: number) {
 
 export function giftPreviews(): Plugin {
   const previews = new Map<string, () => Promise<Buffer>>()
+  function add(wrap: Omit<GiftWrap, 'cover'>) {
+    previews.set(giftPreviewPath(wrap), () => render(wrap))
+  }
   for (let paper = 0; paper < 3; paper++)
     for (let ribbon = 0; ribbon < 3; ribbon++)
-      for (let seal = 0; seal < 3; seal++)
-        previews.set(giftPreviewPath(paper, ribbon, seal), () => render(paper, ribbon, seal))
+      for (let seal = 0; seal < 3; seal++) add({ paper, ribbon, seal })
+  for (const design of wrapDesigns) add({ design, paper: 0, ribbon: 0, seal: 0 })
   return {
     name: 'gift-previews',
     async generateBundle() {

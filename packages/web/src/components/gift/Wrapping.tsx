@@ -4,6 +4,7 @@ import { OgCard } from '../../lib/imageCards'
 import { useShareActions } from '../../lib/useShareActions'
 import type { StudioProps } from './GiftStudio'
 import Parcel from './Parcel'
+import DesignPicker from './DesignPicker'
 import { Blossom, Icon, Sheet, Stage } from './Primitives'
 
 const materials = [
@@ -30,7 +31,15 @@ function Opening({ garden, close }: { garden: GardenData; close: () => void }) {
 export function Wrap({ garden, options, update, next }: StudioProps & { next: () => void }) {
   const [modal, show] = useState<'opening' | 'zoom' | null>(null)
   const name = garden.to?.trim() || 'you'
-  const parcel = <Parcel name={name} paper={options.paper} ribbon={options.ribbon} seal={options.seal} />
+  const parcel = (
+    <Parcel
+      design={options.design}
+      name={name}
+      paper={options.paper}
+      ribbon={options.ribbon}
+      seal={options.seal}
+    />
+  )
   const open = () => show('opening')
   return (
     <section className="gw-desk">
@@ -42,37 +51,36 @@ export function Wrap({ garden, options, update, next }: StudioProps & { next: ()
           Preview opening <Icon kind="next" w={16} />
         </button>
       </Stage>
-      <div className="gw-inside">
+      <div className="gw-inside gw-wrapping">
         <small className="gw-kicker">For {name}</small>
         <h2>
           One last <em>touch.</em>
         </h2>
-        <p>Choose how your garden arrives.</p>
-        <div className="gw-materials">
-          {materials.map(({ key, label, choices }, i) => (
-            <div key={key} role="group" aria-label={label} className={'gw-sel gw-sel' + i}>
-              <span>
-                {label}
-                <small>{choices[options[key]]}</small>
-              </span>
-              <div>
-                {choices.map((title, tone) => (
-                  <button
-                    title={title}
-                    aria-label={title}
-                    key={title}
-                    type="button"
-                    data-tone={tone}
-                    aria-pressed={tone === options[key]}
-                    onClick={() => update({ [key]: tone })}
-                  >
-                    <i>{key === 'seal' ? ['✿', '☀', '✦'][tone] : ''}</i>
-                  </button>
-                ))}
-              </div>
+        <DesignPicker selected={options.design} select={(design) => update({ design })} />
+
+        {materials.map(({ key, label, choices }, i) => (
+          <div key={key} role="group" aria-label={label} className={'gw-sel gw-sel' + i}>
+            <span>
+              {label}
+              {!options.design && <small>{choices[options[key]]}</small>}
+            </span>
+            <div>
+              {choices.map((title, tone) => (
+                <button
+                  title={title}
+                  aria-label={title}
+                  key={title}
+                  type="button"
+                  data-tone={tone}
+                  aria-pressed={!options.design && tone === options[key]}
+                  onClick={() => update({ design: undefined, [key]: tone })}
+                >
+                  <i>{key === 'seal' ? ['✿', '☀', '✦'][tone] : ''}</i>
+                </button>
+              ))}
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
         <button type="button" className="gw-primary" onClick={next}>
           Preview message <Icon kind="next" w={20} />
         </button>
@@ -171,7 +179,7 @@ export function Message({ garden, options, update, url }: StudioProps) {
                 {cover ? (
                   <OgCard {...garden} />
                 ) : (
-                  <Parcel mini name="you" paper={paper} ribbon={ribbon} seal={seal} />
+                  <Parcel design={options.design} mini name="you" paper={paper} ribbon={ribbon} seal={seal} />
                 )}
               </div>
               <div>

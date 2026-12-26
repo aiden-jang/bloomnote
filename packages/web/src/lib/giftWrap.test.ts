@@ -30,6 +30,11 @@ describe('wrapping a garden', () => {
       '?wrap=0000&wrap=1111',
       '?wrap=1110%0A',
       '?wrap=121x',
+      '?wrap=picnic',
+      '?wrap=picnic2',
+      '?wrap=picnic0&wrap=0000',
+      '?wrap=toString0',
+      '?wrap=matcha0%0A',
     ])
       expect(readGiftWrap(search)).toBeNull()
     expect(readGiftWrap('?foo=bar&wrap=2011')).toEqual({ paper: 2, ribbon: 0, seal: 1, cover: 1 })
@@ -50,3 +55,18 @@ describe('wrapping a garden', () => {
     }
   })
 })
+
+it.each(['strawberry', 'picnic', 'lavender', 'midnight', 'matcha', 'classic'])(
+  'keeps both covers of %s on received postcards',
+  (design) => {
+    for (const cover of [0, 1]) {
+      const search = '?wrap=' + design + cover
+      const wrap = readGiftWrap(search)
+      expect(wrap).toMatchObject({ design, cover })
+      expect(wrapLink('/g/AbCdEf', wrap!)).toBe('/g/AbCdEf' + search)
+      expect(postcardLink('AbCdEf', search + '&other=private')).toBe(
+        '/mine?gift=print&wrap=' + design + cover + '#AbCdEf',
+      )
+    }
+  },
+)

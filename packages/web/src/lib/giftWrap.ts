@@ -1,5 +1,6 @@
 import { readGiftWrap, type GiftWrap } from '../../../../shared/giftWrap'
 export { readGiftWrap, type GiftWrap }
+export { wrapDesigns, type WrapDesign } from '../../../../shared/giftWrap'
 
 // A repeatable starting palette for older gifts, with no extra record of private links.
 export function materialsFor(id: string): GiftWrap {
@@ -7,8 +8,8 @@ export function materialsFor(id: string): GiftWrap {
   return { paper: tone, ribbon: tone, seal: tone, cover: 0 }
 }
 
-export function wrapCode({ paper, ribbon, seal, cover }: GiftWrap): string {
-  return [paper, ribbon, seal, cover].join('')
+export function wrapCode({ design, paper, ribbon, seal, cover }: GiftWrap): string {
+  return design ? design + cover : [paper, ribbon, seal, cover].join('')
 }
 
 export function wrapLink(base: string, wrap: GiftWrap): string {

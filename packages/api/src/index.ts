@@ -306,11 +306,7 @@ app.get('/g/:id', async (c) => {
   const id = c.req.param('id')
   // The public stationery image exists at build time, even when the sender never uploaded a card.
   const path =
-    wrap?.cover === 0
-      ? giftPreviewPath(wrap.paper, wrap.ribbon, wrap.seal)
-      : (await readOgImage(c.env, id))
-        ? `/og/${id}.png`
-        : null
+    wrap?.cover === 0 ? giftPreviewPath(wrap) : (await readOgImage(c.env, id)) ? `/og/${id}.png` : null
 
   const rewriter = new HTMLRewriter()
     .on('title', {

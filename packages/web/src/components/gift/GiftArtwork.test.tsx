@@ -3,6 +3,8 @@ import { expect, it } from 'vitest'
 import type { GardenData } from '../../garden'
 import { lilac } from '../almanacFlowers'
 import Postcard from './Postcard'
+import { wrapDesigns } from '../../lib/giftWrap'
+import { stationery } from './stationery'
 import Story from './Story'
 
 const garden: GardenData = {
@@ -70,14 +72,27 @@ it('fits long names at grapheme boundaries and tolerates incomplete old gardens'
   expect(print).not.toMatch(/NaN|undefined|\p{Surrogate}/u)
 })
 
+it.each(wrapDesigns)('keeps the %s stationery and garden colors on anonymous exports', (design) => {
+  const images = [
+    render(<Story garden={garden} signed={false} sky={0} design={design} />),
+    render(<Postcard garden={garden} signed={false} back={false} code={null} design={design} />),
+    render(<Postcard garden={garden} signed={false} back code={null} design={design} />),
+  ]
+  for (const svg of images) {
+    expect(svg).toContain(stationery[design].paper[1])
+    expect(svg).toContain('#dc35a7')
+    expect(svg).not.toMatch(/Private|Ari|Remy|SCAN TO OPEN|\/g\/|<image|<script/)
+  }
+})
+
 it('keeps each copy’s gradients, filters and reusable paths local to that artwork', () => {
   const print = render(
     <>
       {[0, 1].map((i) => (
-        <Story key={'s' + i} garden={garden} signed={false} sky={0} />
+        <Story key={'s' + i} design="lavender" garden={garden} signed={false} sky={0} />
       ))}
       {[0, 1].map((i) => (
-        <Postcard key={'p' + i} garden={garden} signed back={false} code={null} />
+        <Postcard key={'p' + i} design="lavender" garden={garden} signed back={false} code={null} />
       ))}
     </>,
   )

@@ -1,27 +1,16 @@
 import { useId, type ReactNode } from 'react'
 import { clipText } from '../../lib/graphemes'
+import type { WrapDesign } from '../../lib/giftWrap'
+import { papers, silks, waxes, stationery } from './stationery'
 import ParcelPaint from './ParcelPaint'
+import { PaperPrint } from './PaperPrint'
 
-const papers = [
-  ['#ffece3', '#f4cdc1', '#ebb4a6', '#b5695a', '#703628'],
-  ['#e6ecdc', '#bfcfba', '#9fbba7', '#60816c', '#293b26'],
-  ['#fffef4', '#f3e6cc', '#e4d3ac', '#ba9e67', '#785f36'],
-] as const
-const silks = [
-  ['#091d17', '#123128', '#275342', '#57806a', '#a4c1a4'],
-  ['#3d0917', '#60192a', '#9c4053', '#c96474', '#ffb8ab'],
-  ['#71491e', '#956631', '#cb9c59', '#edcd88', '#fff9dc'],
-] as const
-const waxes = [
-  ['#661612', '#a3281c', '#ce4128', '#ef6846', '#ffb48d'],
-  ['#783915', '#a66025', '#dc8a28', '#ffbb47', '#ffe09a'],
-  ['#493358', '#705177', '#a07da2', '#c098c7', '#f5d1ef'],
-] as const
 const range = (n: number) => Array.from({ length: n }, (_, i) => i)
 const wax =
   'M-45-4Q-47-17-39-23C-34-28-35-34-26-37S-15-47-4-45C7-43 7-48 16-44C24-42 26-36 31-33Q40-30 41-20C40-11 50-8 45 3C42 11 49 14 41 24C38 27 34 26 31 33Q27 43 16 42C9 42 8 48-3 46Q-14 43-20 43C-29 43-30 35-37 31Q-43 28-43 18C-42 11-50 7-45-4Z'
 const star = 'M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8Z'
 const flap = 'M31 58Q31 53 36 53H544Q549 53 549 58L310 236Q290 251 270 236Z'
+const sides = 'M31 58L290 241L549 58V367Q549 372 543 372H37Q31 372 31 367Z'
 const pocket = 'M31 367L260 183Q290 161 320 183L549 367Q549 372 543 372H37Q31 372 31 367Z'
 const vine =
   'M0 0Q10-49-10-106M3-25Q-18-32-21-57Q6-42 3-25ZM3-39Q6-62 27-68Q21-45 3-39ZM1-59Q-15-65-24-86Q-2-80 1-59ZM-2-76Q-2-92 11-101Q14-89-2-76ZM-6-93Q-26-104-20-121Q-6-117-6-93Z'
@@ -31,6 +20,7 @@ const rand = (i: number) => Math.abs(Math.sin(i * 21.7 + 39.4) * 912.148) % 1
 const tag = 'M0 0L23-31H166Q171-31 171-26V26Q171 31 166 31H23Z'
 
 interface ParcelProps {
+  design?: WrapDesign | undefined
   paper: number
   ribbon: number
   seal: number
@@ -40,12 +30,22 @@ interface ParcelProps {
   children?: ReactNode
 }
 
-export default function Parcel({ paper, ribbon, seal, name, mini = false, motion, children }: ParcelProps) {
+export default function Parcel({
+  design,
+  paper,
+  ribbon,
+  seal,
+  name,
+  mini = false,
+  motion,
+  children,
+}: ParcelProps) {
   const id = 'parcel' + useId().replace(/[^a-z0-9]/gi, '')
   const u = (k: string) => `url(#${id}${k})`
-  const p = papers[paper] ?? papers[0]
-  const s = silks[ribbon] ?? silks[0]
-  const w = waxes[seal] ?? waxes[0]
+  const theme = design && stationery[design]
+  const p = theme?.paper ?? papers[paper] ?? papers[0]
+  const s = theme?.silk ?? silks[ribbon] ?? silks[0]
+  const w = theme?.wax ?? waxes[seal] ?? waxes[0]
 
   const label = clipText(name.trim() || 'you', 16)
   const silhouette = (x: number, y: number, angle: number, scale: number, side = 1) => (
@@ -85,6 +85,9 @@ export default function Parcel({ paper, ribbon, seal, name, mini = false, motion
       <use href={'#' + id + 'pollen'} />
     </g>
   )
+  const accent = (x: number, y: number, size: number, angle: number) => (
+    <use href={'#' + id + 'motif'} transform={`translate(${x} ${y}) rotate(${angle}) scale(${size})`} />
+  )
   const lobe = (flip: number, angle: number, scale: number) => (
     <g transform={`rotate(${angle}) scale(${flip * scale} ${scale})`}>
       <path d={loop} fill={u('loop')} stroke={s[0]} strokeWidth=".5" />
@@ -116,14 +119,15 @@ export default function Parcel({ paper, ribbon, seal, name, mini = false, motion
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      data-parcel={`${paper}${ribbon}${seal}`}
+      data-parcel={design ?? `${paper}${ribbon}${seal}`}
       viewBox="0 0 580 420"
       width="100%"
       aria-hidden="true"
       focusable="false"
       style={{ display: 'block', overflow: 'visible' }}
     >
-      <ParcelPaint id={id} paper={p} silk={s} wax={w} seal={seal} mini={mini} />
+      <ParcelPaint id={id} paper={p} silk={s} wax={w} seal={theme?.seal ?? seal} mini={mini} />
+      {design && <PaperPrint design={design} id={id} />}
       <g className={motion?.body}>
         <g className={motion?.back}>
           <rect x="31" y="54" width="518" height="322" rx="6" fill={p[3]} filter={u('shadow2')} />
@@ -141,13 +145,14 @@ export default function Parcel({ paper, ribbon, seal, name, mini = false, motion
         </g>
         {children}
         <g className={motion?.front}>
-          {motion && (
-            <path d="M31 58L290 241L549 58V367Q549 372 543 372H37Q31 372 31 367Z" fill={u('base')} />
-          )}
+          {motion && <path d={sides} fill={u('base')} />}
+          {design && <path d={sides} fill={u('print')} />}
           <path d={pocket} fill={u('pocket')} filter={u('shadow0')} />
+          {design && <path d={pocket} fill={u('print')} />}
           <path d="M34 367L258 189M546 367L322 189" stroke="#fffef0" strokeWidth="2" opacity=".52" />
           <g className={motion?.lid}>
             <path d={flap} fill={u('flap')} filter={u('shadow1')} />
+            {design && <path d={flap} fill={u('print')} />}
             <path
               d="M37 58H543L309 232Q290 245 271 232Z"
               stroke="#fff8e4"
@@ -157,16 +162,18 @@ export default function Parcel({ paper, ribbon, seal, name, mini = false, motion
             />
             <path d="M61 64H519L304 224Q290 235 276 224Z" stroke={u('foil')} fill="none" strokeWidth="1.35" />
           </g>
-          <g opacity=".78">
-            {silhouette(64, 194, 7, 0.68)}
-            {silhouette(532, 191, -10, 0.64, -1)}
-            {silhouette(285, 195, -18, 1)}
-            {silhouette(299, 172, 9, 0.78, -1)}
-            {silhouette(77, 300, -18, 0.48)}
-            {silhouette(307, 347, -28, 0.47, -1)}
-            {silhouette(485, 358, 50, 0.46)}
-            {silhouette(102, 354, 59, 0.68)}
-          </g>
+          {!design && (
+            <g opacity=".78">
+              {silhouette(64, 194, 7, 0.68)}
+              {silhouette(532, 191, -10, 0.64, -1)}
+              {silhouette(285, 195, -18, 1)}
+              {silhouette(299, 172, 9, 0.78, -1)}
+              {silhouette(77, 300, -18, 0.48)}
+              {silhouette(307, 347, -28, 0.47, -1)}
+              {silhouette(485, 358, 50, 0.46)}
+              {silhouette(102, 354, 59, 0.68)}
+            </g>
+          )}
           {!mini && <rect x="31" y="53" width="518" height="319" rx="6" fill={u('grain')} opacity=".48" />}
           <g className={motion?.trimmings}>
             <g filter={u('shadow1')}>
@@ -190,17 +197,47 @@ export default function Parcel({ paper, ribbon, seal, name, mini = false, motion
               {sprigLeaf(425, 89, 7, 1.08, -1)}
               {sprigLeaf(336, 183, 83, 1)}
               {sprigLeaf(268, 257, -141, 0.74)}
-              {blossom(375, 44, 0.35, 'cream', 10)}
-              {blossom(456, 49, 0.56, 'cream', 12, 26)}
-              {blossom(298, 121, 0.39, 'blue', 5)}
-              {blossom(340, 74, 0.56, 'blue', 6)}
-              {blossom(497, 108, 0.43, 'cream', 10)}
-              {blossom(468, 139, 0.55, 'blue', 6)}
-              {blossom(360, 104, 1.08, 'cream', 12, 7)}
-              {blossom(413, 83, 1.52, 'cosmos', 9, 22)}
-              {blossom(414, 147, 0.68, 'cream', 11, 29)}
-              {blossom(349, 159, 0.64, 'cosmos', 9, 32)}
-              {blossom(385, 155, 0.38, 'blue', 6)}
+              {design && design !== 'classic' ? (
+                <>
+                  {blossom(375, 44, 0.36, 'cream', 10)}
+                  {blossom(298, 121, 0.38, 'cream', 9)}
+                  {blossom(497, 108, 0.49, 'cream', 11)}
+                  {blossom(360, 104, 1.04, design === 'lavender' ? 'blue' : 'cream', 11, 8)}
+                  {blossom(414, 147, 0.61, 'cream', 9, 29)}
+                  {blossom(385, 155, 0.36, 'cream', 7)}
+                  {design === 'midnight' ? (
+                    <>
+                      {blossom(456, 49, 0.6, 'blue', 6)}
+                      {blossom(340, 74, 0.55, 'cream', 10)}
+                      {blossom(468, 139, 0.65, 'blue', 6)}
+                      {blossom(349, 159, 0.65, 'blue', 6)}
+                      {accent(414, 84, 1.76, 6)}
+                    </>
+                  ) : (
+                    <>
+                      {accent(341, 72, 0.74, -16)}
+                      {accent(458, 53, 0.88, 27)}
+                      {accent(465, 137, 0.88, 25)}
+                      {accent(349, 159, 0.8, -22)}
+                      {accent(412, 84, 1.72, 14)}
+                    </>
+                  )}
+                </>
+              ) : (
+                <>
+                  {blossom(375, 44, 0.35, 'cream', 10)}
+                  {blossom(456, 49, 0.56, 'cream', 12, 26)}
+                  {blossom(298, 121, 0.39, 'blue', 5)}
+                  {blossom(340, 74, 0.56, 'blue', 6)}
+                  {blossom(497, 108, 0.43, 'cream', 10)}
+                  {blossom(468, 139, 0.55, 'blue', 6)}
+                  {blossom(360, 104, 1.08, 'cream', 12, 7)}
+                  {blossom(413, 83, 1.52, 'cosmos', 9, 22)}
+                  {blossom(414, 147, 0.68, 'cream', 11, 29)}
+                  {blossom(349, 159, 0.64, 'cosmos', 9, 32)}
+                  {blossom(385, 155, 0.38, 'blue', 6)}
+                </>
+              )}
             </g>
             <g filter={u('shadow0')}>
               <rect x="134" y="52" width="39" height="325" rx="2" fill={u('satin')} />

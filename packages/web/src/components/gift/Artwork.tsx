@@ -3,6 +3,7 @@ import { giftQr } from '../../lib/giftQr'
 import { downloadBlob, rasterize } from '../../lib/gardenImage'
 import type { StudioProps } from './GiftStudio'
 import { Icon, Sheet, Stage, Toggle } from './Primitives'
+import { stationery } from './stationery'
 import Postcard from './Postcard'
 import Story from './Story'
 
@@ -126,14 +127,14 @@ export default function Artwork({
   update,
 }: StudioProps & { page: 'story' | 'print' }) {
   const [zoom, setZoom] = useState(false)
-  const { sky, showName, signed, qr, back } = options
+  const { design, sky, showName, signed, qr, back } = options
   const code = useMemo(() => (page === 'print' && qr ? giftQr(url) : null), [page, qr, url])
   const flip = () => update({ back: !back })
   const open = () => setZoom(true)
   const name = garden.to?.trim()
-  const story = <Story garden={garden} sky={sky} signed={showName} />
-  const front = <Postcard garden={garden} back={false} signed={signed} code={null} />
-  const reverse = <Postcard garden={garden} back signed={signed} code={code} />
+  const story = <Story design={design} garden={garden} sky={sky} signed={showName} />
+  const front = <Postcard design={design} garden={garden} back={false} signed={signed} code={null} />
+  const reverse = <Postcard design={design} garden={garden} back signed={signed} code={code} />
   const card = back ? reverse : front
   const failed = qr && !code
   return (
@@ -146,7 +147,7 @@ export default function Artwork({
             </button>
           </Stage>
           <div className="gw-inside">
-            <small className="gw-kicker">Story · 9 × 16</small>
+            <small className="gw-kicker">{design ? stationery[design].label : 'Story'} · 9 × 16</small>
             <h2>
               Pick a <em>sky.</em>
             </h2>
@@ -155,7 +156,7 @@ export default function Artwork({
               {['Sunset', 'Midnight', 'Dawn'].map((title, i) => (
                 <button type="button" key={title} aria-pressed={i === sky} onClick={() => update({ sky: i })}>
                   <span aria-hidden="true">
-                    <Story garden={garden} sky={i} signed={false} />
+                    <Story design={design} garden={garden} sky={i} signed={false} />
                   </span>
                   {title}
                 </button>
@@ -191,7 +192,7 @@ export default function Artwork({
             </button>
           </Stage>
           <div className="gw-inside">
-            <small className="gw-kicker">Postcard · 6 × 4 in</small>
+            <small className="gw-kicker">{design ? stationery[design].label : 'Postcard'} · 6 × 4 in</small>
             <h2>
               Send it by <em>post.</em>
             </h2>

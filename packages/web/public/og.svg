@@ -11,7 +11,7 @@
   <rect width="1200" height="630" fill="url(#desk)"/>
   <!-- Fraunces outlines keep the wordmark and headline independent of system fonts. -->
   <g fill="#204635">
-    <g aria-label="bloomnote" transform="translate(76 202) scale(0.021 -0.021)">
+    <g aria-label="bloomnote" transform="translate(126 202) scale(0.021 -0.021)">
       <path transform="translate(0.00 0)" d="M374 1423L374 124L285 6Q252 -10 236 -16Q220 -22 204 -22Q186 -22 174.5 -11.5Q163 -1 163 21L163 1282Q163 1304 155.5 1314.5Q148 1325 131 1326L63 1329Q46 1332 39 1339Q32 1346 32 1358Q32 1371 40 1379Q48 1387 71 1395L237 1454Q269 1466 288.5 1470.5Q308 1475 322 1475Q348 1475 361 1461Q374 1447 374 1423ZM325 663L293 715Q370 831 471.5 895.5Q573 960 692 960Q810 960 902.5 899.5Q995 839 1048.5 733Q1102 627 1102 490Q1102 332 1039.5 217Q977 102 871.5 39.5Q766 -23 637 -23Q518 -23 425 35Q332 93 275 201L324 251Q375 161 447 114.5Q519 68 602 68Q681 68 744 111.5Q807 155 843.5 243.5Q880 332 880 466Q880 593 845 678Q810 763 749 806.5Q688 850 610 850Q529 850 457 803Q385 756 325 663Z"/>
       <path transform="translate(1097.29 0)" d="M422 1423L422 137Q422 110 432 96.5Q442 83 462 78L507 68Q525 63 533.5 54.5Q542 46 542 33Q542 18 531 9Q520 0 497 0L134 0Q112 0 101 9Q90 18 90 33Q90 45 98.5 53.5Q107 62 124 68L171 78Q191 84 201 97Q211 110 211 137L211 1282Q211 1304 203.5 1314.5Q196 1325 179 1326L111 1329Q94 1332 87 1339Q80 1346 80 1358Q80 1371 88 1379Q96 1387 119 1395L285 1454Q317 1466 336.5 1470.5Q356 1475 370 1475Q396 1475 409 1461Q422 1447 422 1423Z"/>
       <path transform="translate(1618.57 0)" d="M586 959Q733 959 845 896.5Q957 834 1020.5 723Q1084 612 1084 467Q1084 326 1019.5 215Q955 104 842 40.5Q729 -23 579 -23Q433 -23 321 40Q209 103 145.5 214Q82 325 82 469Q82 612 146 722Q210 832 323.5 895.5Q437 959 586 959ZM656 62Q740 74 792 130.5Q844 187 861.5 282.5Q879 378 858 507Q836 638 786.5 724Q737 810 666 848Q595 886 509 874Q426 862 373.5 805.5Q321 749 304 653.5Q287 558 308 429Q330 299 379.5 212.5Q429 126 500 88Q571 50 656 62Z"/>
@@ -44,7 +44,27 @@
       <path transform="translate(10835.55 0)" d="M242 -18Q202 -18 168 3Q134 24 114.5 58Q95 92 95 132Q95 174 114.5 208Q134 242 168 262Q202 282 242 282Q284 282 317.5 262Q351 242 370.5 208Q390 174 390 132Q390 92 370.5 58Q351 24 317.5 3Q284 -18 242 -18Z"/>
     </g>
   </g>
-  <path d="M282 194h19m-9.5-9.5v19m-7-16.5 14 14m0-14-14 14" fill="none" stroke="#b94f68" stroke-width="1.5"/>
+  <defs>
+    <radialGradient id="brand-petal" cx=".32" cy=".19" r=".88">
+      <stop stop-color="#ffe2d9"/>
+      <stop offset=".58" stop-color="#ff9fae"/>
+      <stop offset="1" stop-color="#df5b76"/>
+    </radialGradient>
+    <radialGradient id="brand-pollen" cx=".32" cy=".19" r=".88">
+      <stop stop-color="#fff2ad"/>
+      <stop offset=".58" stop-color="#ffc744"/>
+      <stop offset="1" stop-color="#d87c1e"/>
+    </radialGradient>
+  </defs>
+  <g transform="translate(96 187) rotate(-12) scale(.72)" fill="url(#brand-petal)">
+    <ellipse cy="-15" rx="11" ry="15.5" transform="rotate(0)"/>
+    <ellipse cy="-15" rx="11" ry="15.5" transform="rotate(60)"/>
+    <ellipse cy="-15" rx="11" ry="15.5" transform="rotate(120)"/>
+    <ellipse cy="-15" rx="11" ry="15.5" transform="rotate(180)"/>
+    <ellipse cy="-15" rx="11" ry="15.5" transform="rotate(240)"/>
+    <ellipse cy="-15" rx="11" ry="15.5" transform="rotate(300)"/>
+    <circle r="10" fill="url(#brand-pollen)"/>
+  </g>
   <!-- FlowerSVG, first example garden (cosmos, marigold, rose, sunflower), and Parcel in blush with green silk. -->
   <g transform="translate(716 194) rotate(-29) scale(1.9) translate(-40 -40)">
     <svg width="80" height="180" viewBox="0 0 80 180" aria-hidden="true" focusable="false" style="overflow:visible;animation:none;transform-origin:40px 180px">

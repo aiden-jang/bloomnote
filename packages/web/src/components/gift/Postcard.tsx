@@ -1,7 +1,10 @@
 import { useId } from 'react'
 import type { GardenData } from '../../garden'
+import type { WrapDesign } from '../../lib/giftWrap'
 import { fitCaption } from '../../lib/KeepsakePaper'
 import ArtFlower, { artName } from './ArtFlower'
+import { PaperPrint, PaperStamp } from './PaperPrint'
+import { stationery } from './stationery'
 
 const glint = 'M0 -9 Q0 -1 7 0 Q0 1 0 9 Q0 1 -7 0 Q0 -1 0 -9'
 const olive = ['#32604e', '#64866a', '#4f7753', '#98a568']
@@ -113,24 +116,29 @@ function Floral({ garden }: { garden: GardenData }) {
 }
 
 interface PostcardProps {
+  design?: WrapDesign | undefined
   garden: GardenData
   back: boolean
   signed: boolean
   code: { size: number; cells: string } | null
 }
 
-export default function Postcard({ garden, back, signed, code }: PostcardProps) {
+export default function Postcard({ design, garden, back, signed, code }: PostcardProps) {
   const id = 'post' + useId().replace(/[^a-z0-9]/gi, '')
   const name = signed ? artName(garden.to) : ''
   const sender = signed ? artName(garden.from) : ''
   const front = name || 'you'
   const greeting = 'Dear ' + (name || 'friend') + ','
   const signature = sender ? '— ' + sender : 'With love'
-  const ink = '#2a503e',
-    foil = '#b08341'
+  const theme = design && stationery[design]
+  const light = back && design === 'midnight'
+  const paper = light ? ['#dae0ee', '#f8faff', '#ebefff'] : theme?.paper
+  const ink = light ? '#182e55' : (theme?.ink ?? '#2a503e')
+  const foil = theme?.foil ?? '#b08341'
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
+      data-design={design}
       viewBox="0 0 600 400"
       width="1800"
       height="1200"
@@ -148,12 +156,40 @@ export default function Postcard({ garden, back, signed, code }: PostcardProps) 
           <path d="M-4 404V0H102Q316 0 316 188V400Z" />
         </clipPath>
         <linearGradient id={id + 'stock'} x1="0" y1="0" x2="1" y2=".5">
-          <stop stopColor="#f3ead1" />
-          <stop offset=".6" stopColor="#fffaf0" />
-          <stop offset="1" stopColor="#fbf3dd" />
+          <stop stopColor={paper?.[1] ?? '#f3ead1'} />
+          <stop offset=".6" stopColor={paper?.[0] ?? '#fffaf0'} />
+          <stop offset="1" stopColor={paper?.[1] ?? '#fbf3dd'} />
         </linearGradient>
       </defs>
       <rect width="600" height="400" fill={'url(#' + id + 'stock)'} />
+      {design && theme && (
+        <>
+          <PaperPrint design={design} id={id} />
+          <path fill={theme.paper[1]} fillRule="evenodd" d="M0 0H600V400H0Z M16 16V384H584V16Z" />
+          <rect
+            x="8"
+            y="8"
+            width="584"
+            height="384"
+            stroke={foil}
+            strokeWidth="2"
+            strokeDasharray="2 6"
+            strokeOpacity=".8"
+            fill="none"
+          />
+          {back && (
+            <rect
+              x="16"
+              y="16"
+              width="568"
+              height="368"
+              stroke={light ? ink : foil}
+              strokeWidth="1.2"
+              fill="none"
+            />
+          )}
+        </>
+      )}
       {!back ? (
         <>
           <g clipPath={'url(#' + id + 'arch)'}>
@@ -169,11 +205,16 @@ export default function Postcard({ garden, back, signed, code }: PostcardProps) 
             />
           </g>
           <Floral garden={garden} />
+          {design && (
+            <g transform="translate(446 67) scale(.98)">
+              <PaperStamp id={id} design={design} />
+            </g>
+          )}
           <g fill={foil}>
             {[
               [365, 164],
               [531, 279],
-              [474, 76],
+              [design ? 498 : 474, 76],
               [383, 278],
               [535, 117],
               [342, 74],
@@ -202,7 +243,15 @@ export default function Postcard({ garden, back, signed, code }: PostcardProps) 
               </text>
             </g>
           </g>
-          <rect x="14" y="14" width="572" height="372" fill="none" stroke="#d2a65e" strokeWidth="1.5" />
+          <rect
+            x="14"
+            y="14"
+            width="572"
+            height="372"
+            fill="none"
+            stroke={theme?.foil ?? '#d2a65e'}
+            strokeWidth="1.5"
+          />
         </>
       ) : (
         <>
@@ -232,6 +281,7 @@ export default function Postcard({ garden, back, signed, code }: PostcardProps) 
               bloomnote ✳
             </text>
           </g>
+          {design && <use href={'#' + id + 'motif'} transform="translate(258 349) rotate(15) scale(.68)" />}
           <g transform="translate(221 320) rotate(53) scale(.7)">
             <Clover x={0} y={80} r={-52} />
             <Clover x={0} y={88} r={58} c={0} />
@@ -273,8 +323,8 @@ export default function Postcard({ garden, back, signed, code }: PostcardProps) 
                 y="-54"
                 width="90"
                 height="108"
-                fill="#d9e1c5"
-                stroke="#a3b39a"
+                fill={theme?.paper[1] ?? '#d9e1c5'}
+                stroke={theme?.foil ?? '#a3b39a'}
                 strokeWidth="6"
                 strokeDasharray="4 5"
               />

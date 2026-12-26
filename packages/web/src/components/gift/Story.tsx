@@ -1,7 +1,9 @@
 import { memo, useId } from 'react'
 import type { GardenData } from '../../garden'
+import type { WrapDesign } from '../../lib/giftWrap'
 import { fitCaption } from '../../lib/KeepsakePaper'
 import ArtFlower, { artName } from './ArtFlower'
+import { StoryFrame } from './PaperPrint'
 
 const moods = [
   {
@@ -72,7 +74,17 @@ const heads = [
   [1, 262, 568, 1.07, 13],
   [3, 208, 578, 0.52, 22],
 ] as const
-function Story({ garden, sky, signed }: { garden: GardenData; sky: number; signed: boolean }) {
+function Story({
+  design,
+  garden,
+  sky,
+  signed,
+}: {
+  design?: WrapDesign | undefined
+  garden: GardenData
+  sky: number
+  signed: boolean
+}) {
   const name = signed ? artName(garden.to) || 'you' : ''
   const id = 'st' + useId().replace(/[^a-z0-9]/gi, '')
   const url = (s: string) => 'url(#' + id + s + ')'
@@ -81,6 +93,7 @@ function Story({ garden, sky, signed }: { garden: GardenData; sky: number; signe
   const sy = moon ? 283 : 319
   return (
     <svg
+      data-design={design}
       viewBox="0 0 360 640"
       width="1080"
       height="1920"
@@ -323,8 +336,14 @@ function Story({ garden, sky, signed }: { garden: GardenData; sky: number; signe
       </g>
       <rect y="565" width="360" height="75" fill={url('base')} />
       <g textAnchor="middle" fill="#fff9e8" fontFamily="Georgia,serif">
-        <path d={gleam} transform="translate(180 58) scale(.85)" fill={m.gold} />
-        <path d="M132 58H168M192 58H228" stroke={m.gold} strokeWidth=".65" />
+        {design ? (
+          <StoryFrame design={design} id={id} gold={m.gold} />
+        ) : (
+          <>
+            <path d={gleam} transform="translate(180 58) scale(.85)" fill={m.gold} />
+            <path d="M132 58H168M192 58H228" stroke={m.gold} strokeWidth=".65" />
+          </>
+        )}
         {signed ? (
           <text x="180" y="156" fontSize={fitCaption(`For ${name}`, 49, 302)} letterSpacing="-.03em">
             For <tspan fontStyle="italic">{name}</tspan>
